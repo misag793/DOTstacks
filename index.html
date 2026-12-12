@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head><meta charset="UTF-8"/><title>DOTstax</title>
@@ -15,15 +14,16 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 .tabs{display:flex;background:rgba(0,0,0,.3);padding:4px;border-radius:14px}.tab{flex:1;padding:8px;border:none;border-radius:10px;background:none;color:rgba(255,255,255,.6);font-weight:600;cursor:pointer;transition:.2s}.tab.on{background:rgba(255,255,255,.18);color:#fff}
 .inp{width:100%;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;outline:none;font-size:14px;transition:.2s}.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(56,189,248,.2)}
 .btn{padding:11px 18px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--a),#2563eb);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,.4);transition:.2s}.btn:hover{transform:translateY(-1px)}
+.sr-btn{padding:0 12px;height:38px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--a),#2563eb);color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;flex-shrink:0;display:none;align-items:center;justify-content:center}.sr-btn.show{display:inline-flex}
 .ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--b);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px;transition:.2s;display:inline-flex;align-items:center;justify-content:center}.ib:hover{background:rgba(255,255,255,.2)}
 .app{width:96vw;height:94vh;border-radius:30px;display:none;overflow:hidden;animation:pop .4s ease;transform:scale(var(--sc));transform-origin:center}
-.side{width:335px;border-right:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;background:rgba(0,0,0,.22)}
+.side{width:345px;border-right:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;background:rgba(0,0,0,.22)}
 .top{padding:15px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .me{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 8px;border-radius:14px;transition:.2s}.me:hover{background:rgba(255,255,255,.08)}
 .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a),#a855f7);display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.4);flex-shrink:0}
 .sec{padding:6px 14px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;opacity:.6}
-.list{flex:1;overflow-y:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px}
-.row{padding:10px 12px;border-radius:18px;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid transparent;transition:.2s}.row:hover{background:rgba(255,255,255,.08)}.row.on{background:rgba(255,255,255,.16);border-color:var(--b)}
+.list{flex:1;overflow-y:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px;contain:content}
+.row{padding:10px 12px;border-radius:18px;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid transparent;transition:.15s}.row:hover{background:rgba(255,255,255,.08)}.row.on{background:rgba(255,255,255,.16);border-color:var(--b)}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}.msgs{flex:1;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:62%;padding:11px 16px;border-radius:var(--rd);border:1px solid var(--b);font-size:14.5px;animation:pop .25s ease;backdrop-filter:blur(12px);word-break:break-word;white-space:pre-line}
 .out{align-self:flex-end;background:linear-gradient(135deg,rgba(56,189,248,.38),rgba(99,102,241,.38));border-bottom-right-radius:5px}
@@ -51,7 +51,7 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 <div id="auth" class="gl auth">
   <div class="logo"><b>●</b> DOTstax</div>
   <div class="tabs"><button id="t1" class="tab on" type="button">Вход</button><button id="t2" class="tab" type="button">Регистрация</button></div>
-  <div id="reg" style="display:none;flex-direction:column;gap:10px"><input id="rn" class="inp" placeholder="Имя"/><input id="ru" class="inp" placeholder="@username"/><input id="re" class="inp" type="email" placeholder="Почта (name@mail.com)"/></div>
+  <div id="reg" style="display:none;flex-direction:column;gap:10px"><input id="rn" class="inp" placeholder="Имя"/><input id="ru" class="inp" placeholder="@username (латиница, _)" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_@]/g,'')"/><input id="re" class="inp" type="email" placeholder="Почта (name@mail.com)"/></div>
   <input id="al" class="inp" placeholder="Логин"/><input id="ap" class="inp" type="password" placeholder="Пароль"/>
   <div id="otpBox" style="display:none;flex-direction:column;gap:8px"><div id="otpInfo" style="font-size:12px;color:var(--a);text-align:center"></div><input id="otpInp" class="inp" maxlength="6" placeholder="6-значный код с почты" style="text-align:center;letter-spacing:4px;font-weight:700"/></div>
   <div id="err" style="color:#fda4af;font-size:13px;text-align:center"></div>
@@ -64,12 +64,15 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
       <div id="pBtn" class="me"><div id="av" class="av">DS</div><div><b id="nm">User</b><div id="us" style="font-size:12px;color:var(--a)">@user</div></div></div>
       <div style="display:flex;gap:6px"><button id="add" class="ib" type="button" title="Новый чат">+</button><button id="dbBtn" class="ib" type="button" title="База пользователей">👥</button><button id="custBtn" class="ib" type="button" title="Кастом">🎨</button><button id="sBtn" class="ib" type="button" title="Настройки">⚙</button></div>
     </div>
-    <div style="padding:10px 12px 2px"><input id="sr" class="inp" placeholder="🔍 Поиск по @username, имени или чату..."/></div>
+    <div style="padding:10px 12px 2px;display:flex;gap:6px;align-items:center">
+      <input id="sr" class="inp" placeholder="⚡ Введи @username друга..." autocomplete="off"/>
+      <button id="srBtn" class="sr-btn" type="button">Поиск</button>
+    </div>
     <div class="sec">Чаты и бот</div>
-    <div id="cl" class="list" style="flex:0 1 auto;max-height:36%"></div>
+    <div id="cl" class="list" style="flex:0 1 auto;max-height:34%"></div>
     <div class="sec">Онлайн в сети (<span id="onCnt">0</span>)</div>
-    <div id="ol" class="list" style="flex:0 1 auto;max-height:28%"></div>
-    <div class="sec">Пользователи (@username)</div>
+    <div id="ol" class="list" style="flex:0 1 auto;max-height:26%"></div>
+    <div class="sec">Найденные и пользователи (@username)</div>
     <div id="ul" class="list"></div>
   </div>
   <div class="main">
@@ -78,7 +81,7 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
     <form id="mf" class="bar"><button id="picBtn" class="ib" type="button" title="Фото">🖼</button><input id="picFile" type="file" accept="image/*" style="display:none"/><button id="camBtn" class="ib" type="button" title="Камера">📷</button><button id="circBtn" class="ib" type="button" title="Кружочек">⚪</button><input id="mi" class="inp" placeholder="Сообщение в DOTstax (/sessions — сеансы)..." autocomplete="off"/><button class="btn" type="submit">➤</button></form>
   </div>
 </div>
-<div id="pm" class="mod"><div class="gl box"><div style="display:flex;justify-content:space-between"><b>Изменить профиль</b><button class="ib" type="button" onclick="pm.classList.remove('on')">✕</button></div><label style="font-size:12px;opacity:.7">Имя</label><input id="pn" class="inp" placeholder="Имя"/><label style="font-size:12px;opacity:.7">Юзернейм</label><input id="pu" class="inp" placeholder="@username"/><label style="font-size:12px;opacity:.7">Почта для 6-значного кода</label><input id="pe" class="inp" type="email" placeholder="name@mail.com"/><label style="font-size:12px;opacity:.7">Новый пароль</label><input id="pp" class="inp" type="password" placeholder="Оставьте пустым, если не меняете"/><div id="pErr" style="color:#fda4af;font-size:12.5px"></div><button id="ps" class="btn" type="button">Сохранить</button><button id="po" class="ib" type="button" style="width:100%;color:#fda4af">Выйти</button></div></div>
+<div id="pm" class="mod"><div class="gl box"><div style="display:flex;justify-content:space-between"><b>Изменить профиль</b><button class="ib" type="button" onclick="pm.classList.remove('on')">✕</button></div><label style="font-size:12px;opacity:.7">Имя</label><input id="pn" class="inp" placeholder="Имя"/><label style="font-size:12px;opacity:.7">Юзернейм (@username)</label><input id="pu" class="inp" placeholder="@username" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_@]/g,'')"/><label style="font-size:12px;opacity:.7">Почта для 6-значного кода</label><input id="pe" class="inp" type="email" placeholder="name@mail.com"/><label style="font-size:12px;opacity:.7">Новый пароль</label><input id="pp" class="inp" type="password" placeholder="Оставьте пустым, если не меняете"/><div id="pErr" style="color:#fda4af;font-size:12.5px"></div><button id="ps" class="btn" type="button">Сохранить</button><button id="po" class="ib" type="button" style="width:100%;color:#fda4af">Выйти</button></div></div>
 <div id="dbm" class="mod"><div class="gl box"><div style="display:flex;justify-content:space-between"><b>База пользователей</b><button class="ib" type="button" onclick="dbm.classList.remove('on')">✕</button></div><input id="dbSr" class="inp" placeholder="Поиск по @username, имени или логину..."/><div id="dbList" style="display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow-y:auto"></div><div style="display:flex;gap:8px"><button id="expBtn" class="btn" type="button" style="flex:1;padding:9px">Экспорт JSON</button><button id="impBtn" class="ib" type="button" style="flex:1;width:auto;font-size:13px">Импорт JSON</button><input id="impFile" type="file" accept=".json" style="display:none"/></div></div></div>
 <div id="sm" class="mod"><div class="gl box">
   <div style="display:flex;justify-content:space-between"><b>Настройки</b><button class="ib" type="button" onclick="sm.classList.remove('on')">✕</button></div>
@@ -114,8 +117,8 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 <div id="mediaMod" class="mod"><div class="gl box" style="text-align:center"><div style="display:flex;justify-content:space-between"><b id="mediaTitle">Камера</b><button id="mediaClose" class="ib" type="button">✕</button></div><video id="camVid" class="cam-prev" autoplay playsinline muted></video><div id="mediaHint" style="font-size:12.5px;opacity:.7"></div><div style="display:flex;gap:10px;justify-content:center"><button id="snapBtn" class="btn" type="button">📸 Сделать фото</button><button id="recBtn" class="btn" type="button" style="display:none">⏺ Начать кружочек</button></div></div></div>
 <script>
 const DB_KEY="dotstax_users_db_v3",KC="ds_cur_v3",KM="ds_mail_cfg",KW="ds_ws_url";
-let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
-let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,stream=null,recorder=null,chunks=[],langIdx=0;
+let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],serverDirectory=[],remoteMatches=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
+let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,stream=null,recorder=null,chunks=[],langIdx=0,dbCache=null,userIndex=[],srTimer=null;
 const langs=["Русский","English","Eesti"];
 function defaultWs(){return (location.protocol==="https:"?"wss://":"ws://")+(location.host||"localhost:3000")}
 function getWsUrl(){return localStorage.getItem(KW)||defaultWs()}
@@ -124,13 +127,65 @@ wsUrl.value=getWsUrl();
 function getMailCfg(){return JSON.parse(localStorage.getItem(KM)||"{}")}
 function saveMailCfg(){localStorage.setItem(KM,JSON.stringify({pub:ejsPub.value.trim(),srv:ejsSrv.value.trim(),tpl:ejsTpl.value.trim()}))}
 (()=>{const c=getMailCfg();if(c.pub)ejsPub.value=c.pub;if(c.srv)ejsSrv.value=c.srv;if(c.tpl)ejsTpl.value=c.tpl})()
-function ensureBot(u){if(!u.ch)u.ch=[];if(!u.ch.some(x=>x.id===999))u.ch.unshift({id:999,n:"DOTstax Sessions Bot",m:[{type:"text",t:"🤖 Бот активных сеансов DOTstax. Команда: /sessions",o:0}]});return u}
-function loadDB(){let db=JSON.parse(localStorage.getItem(DB_KEY)||"null");if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})};localStorage.setItem(DB_KEY,JSON.stringify(db))}Object.values(db).forEach(ensureBot);return db}
-const saveDB=d=>localStorage.setItem(DB_KEY,JSON.stringify(d));
+function normQuery(q){return (q||"").trim().toLowerCase().replace(/^@+/,"")}
+function parseHandle(u,fallback="user"){
+  const clean=String(u||"").trim().toLowerCase().replace(/^@+/,"").replace(/[^a-z0-9_]/g,"");
+  const base=clean||String(fallback||"user").toLowerCase().replace(/[^a-z0-9_]/g,"")||"user";
+  return "@"+base.slice(0,20);
+}
+function isHandleTaken(handle,excludeLogin=null){
+  const h=parseHandle(handle);
+  return Object.values(loadDB()).some(x=>x.l!==excludeLogin&&parseHandle(x.u,x.l)===h);
+}
+function ensureBot(u){
+  u.u=parseHandle(u.u,u.l);
+  if(!u.ch)u.ch=[];
+  if(!u.ch.some(x=>x.id===999))u.ch.unshift({id:999,n:"DOTstax Sessions Bot",m:[{type:"text",t:"🤖 Бот активных сеансов DOTstax. Команда: /sessions",o:0}]});
+  return u;
+}
+function rebuildIndex(){
+  const vals=Object.values(dbCache||{});
+  userIndex=vals.map(u=>{
+    const h=parseHandle(u.u,u.l);
+    return {ref:u,key:`${normQuery(h)} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l};
+  });
+}
+function loadDB(){
+  if(dbCache)return dbCache;
+  let db=JSON.parse(localStorage.getItem(DB_KEY)||"null");
+  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})};localStorage.setItem(DB_KEY,JSON.stringify(db))}
+  Object.values(db).forEach(ensureBot);dbCache=db;rebuildIndex();return dbCache;
+}
+const saveDB=d=>{dbCache=d;localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
 function sv(){if(!me)return;ensureBot(me);const db=loadDB();db[me.l]=me;saveDB(db)}
-async function pushMsg(item,targetCid=cid){const a=me.ch.find(c=>c.id===targetCid);if(!a)return;a.m.push(item);sv();draw()}
-function normQuery(q){return q.trim().toLowerCase().replace(/^@/,"")}
-function normHandle(u){let h=(u||"").trim().toLowerCase();if(!h)return"@user";return h.startsWith("@")?h:"@"+h}
+function sendWsAuth(){
+  if(!me||!ws||ws.readyState!==1)return;
+  me.u=parseHandle(me.u,me.l);
+  ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u,login:me.l}));
+}
+function requestServerSearch(rawQ){
+  const q=normQuery(rawQ);
+  if(!q||!ws||ws.readyState!==1)return;
+  ws.send(JSON.stringify({type:"search-user",query:q}));
+}
+function syncOnlineHandles(){
+  if(!me)return;
+  const onByHandle=new Map();
+  onlineUsers.forEach(u=>{
+    const h=parseHandle(u.user,u.login||u.id);
+    u.handle=h;
+    onByHandle.set(normQuery(h),u.id);
+  });
+  let changed=false;
+  me.ch.forEach(c=>{
+    if(c.peerHandle){
+      const freshId=onByHandle.get(normQuery(c.peerHandle))||null;
+      if(c.peerId!==freshId){c.peerId=freshId;changed=true}
+    }
+  });
+  if(changed)sv();
+}
+async function pushMsg(item,targetCid=cid){const a=me.ch.find(c=>c.id===targetCid);if(!a)return;a.m.push(item);sv();drawMsgs()}
 function resetAuthOtp(){pendingUser=null;pendingCode="";otpBox.style.display="none";otpInp.value="";go.textContent=isR?"Создать аккаунт":"Войти в DOTstax"}
 t1.onclick=()=>{isR=0;t1.classList.add("on");t2.classList.remove("on");reg.style.display="none";err.textContent="";resetAuthOtp()}
 t2.onclick=()=>{isR=1;t2.classList.add("on");t1.classList.remove("on");reg.style.display="flex";err.textContent="";resetAuthOtp()}
@@ -153,16 +208,19 @@ go.onclick=async()=>{
   const db=loadDB();
   if(pendingUser){
     if(otpInp.value.trim()!==pendingCode)return err.textContent="Неверный 6-значный код";
-    const u=db[pendingUser];recordSession(u);saveDB(db);
+    const u=ensureBot(db[pendingUser]);recordSession(u);saveDB(db);
     err.textContent="";localStorage.setItem(KC,u.l);resetAuthOtp();boot();return;
   }
-  const l=al.value.trim().toLowerCase(),p=ap.value;
+  const l=al.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,""),p=ap.value;
   if(!l||!p)return err.textContent="Введите логин и пароль";
   if(isR){
     if(db[l])return err.textContent="Логин занят";
     const em=re.value.trim();if(!em||!em.includes("@"))return err.textContent="Введите корректную почту";
-    const un=normHandle(ru.value)||"@"+l;
-    db[l]=ensureBot({l,p,n:rn.value.trim()||l,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
+    const rawHandle=ru.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
+    if(rawHandle&&rawHandle.length<3)return err.textContent="@username минимум 3 символа";
+    const un=parseHandle(rawHandle||l,l);
+    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже занят`;
+    db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
     saveDB(db);
   }else if(!db[l]||db[l].p!==p)return err.textContent="Неверный логин или пароль";
   const u=ensureBot(db[l]);
@@ -175,17 +233,26 @@ function connectWs(){
   if(!me)return;
   try{if(ws)ws.close()}catch(_){}
   ws=new WebSocket(getWsUrl());
-  ws.onopen=()=>{wsBadge.textContent="Онлайн";ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u}))};
-  ws.onclose=()=>{wsBadge.textContent="Оффлайн";onlineUsers=[];draw()};
+  ws.onopen=()=>{wsBadge.textContent="Онлайн";sendWsAuth();if(normQuery(sr.value))requestServerSearch(sr.value)};
+  ws.onclose=()=>{wsBadge.textContent="Оффлайн";onlineUsers=[];syncOnlineHandles();drawLists()};
   ws.onmessage=async ev=>{
     const d=JSON.parse(ev.data);
     if(d.type==="hello")myWsId=d.id;
-    else if(d.type==="users"){onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);draw()}
+    else if(d.type==="users"){
+      onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);
+      serverDirectory=(d.directory||[]).filter(u=>parseHandle(u.user)!==parseHandle(me.u,me.l));
+      syncOnlineHandles();drawLists();
+    }
+    else if(d.type==="search-result"){
+      remoteMatches=(d.matches||[]).filter(u=>parseHandle(u.user)!==parseHandle(me.u,me.l));
+      drawLists();
+    }
     else if(d.type==="chat"){
-      const handle=normHandle(d.fromUser||d.from);
-      let dm=me.ch.find(c=>c.peerId===d.from||c.peerHandle===handle);
+      const handle=parseHandle(d.fromUser,d.from);
+      let dm=me.ch.find(c=>c.peerHandle===handle||c.peerId===d.from);
       if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,peerHandle:handle,n:`${d.fromName||handle} (${handle})`,m:[]};me.ch.push(dm)}
-      dm.peerId=d.from;dm.m.push({type:d.msgType||"text",t:d.text||"",src:d.src||"",o:0});sv();draw();
+      dm.peerId=d.from;dm.peerHandle=handle;
+      dm.m.push({type:d.msgType||"text",t:d.text||"",src:d.src||"",o:0});sv();draw();
     }else if(d.type==="call-offer"){await answerCall(d)}
     else if(d.type==="call-answer"&&pc){await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));callSt.textContent="Связь HD активна"}
     else if(d.type==="ice"&&pc&&d.cand){try{await pc.addIceCandidate(new RTCIceCandidate(d.cand))}catch(_){}}
@@ -193,56 +260,140 @@ function connectWs(){
   };
 }
 function openDmByHandle(handle,displayName,wsId=null){
-  const h=normHandle(handle);
-  let dm=me.ch.find(c=>c.peerHandle===h||(wsId&&c.peerId===wsId));
-  if(!dm){dm={id:Date.now()+Math.random(),peerId:wsId||null,peerHandle:h,n:`${displayName||h} (${h})`,m:[]};me.ch.push(dm);sv()}
-  else if(wsId)dm.peerId=wsId;
+  const h=parseHandle(handle);
+  const onMatch=onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(h));
+  const resolvedWsId=wsId||(onMatch?onMatch.id:null);
+  const label=displayName&&!displayName.startsWith("@")?`${displayName} (${h})`:h;
+  let dm=me.ch.find(c=>c.peerHandle===h||(resolvedWsId&&c.peerId===resolvedWsId));
+  if(!dm){dm={id:Date.now()+Math.random(),peerId:resolvedWsId,peerHandle:h,n:label,m:[]};me.ch.push(dm);sv()}
+  else{dm.peerHandle=h;if(resolvedWsId)dm.peerId=resolvedWsId;sv()}
   cid=dm.id;peerWsId=dm.peerId||null;draw();
 }
-function draw(){
-  nm.textContent=me.n;us.textContent=normHandle(me.u);av.textContent=me.n.slice(0,2).toUpperCase();
-  const q=normQuery(sr.value);cl.innerHTML="";
-  me.ch.filter(c=>!q||c.n.toLowerCase().includes(q)||(c.peerHandle||"").toLowerCase().includes(q)||c.m.some(x=>(x.t||"").toLowerCase().includes(q))).forEach(c=>{
+function drawLists(){
+  loadDB();
+  const rawVal=sr.value.trim();
+  srBtn.classList.toggle("show",rawVal.length>0);
+  const q=normQuery(rawVal),f1=document.createDocumentFragment(),f2=document.createDocumentFragment(),f3=document.createDocumentFragment();
+
+  me.ch.forEach(c=>{
+    if(q&&!c.n.toLowerCase().includes(q)&&!normQuery(c.peerHandle||"").includes(q))return;
     const last=c.m.at(-1),prev=!last?"Пусто":last.type==="img"?"📷 Фото":last.type==="circle"?"⚪ Кружочек":last.t.split("\n")[0];
     const d=document.createElement("div");d.className="row"+(c.id===cid?" on":"");
     d.innerHTML=`<div class="av">${c.id===999?"🤖":c.n.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${c.n}</b><div style="font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</div></div>`;
-    d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;draw()};cl.appendChild(d);
+    d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;draw()};f1.appendChild(d);
   });
-  onCnt.textContent=onlineUsers.length;ol.innerHTML="";
-  onlineUsers.filter(u=>!q||u.name.toLowerCase().includes(q)||normQuery(u.user).includes(q)).forEach(u=>{
-    const h=normHandle(u.user);
+  cl.replaceChildren(f1);
+
+  const onlineMap=new Map();
+  let onShown=0;
+  onlineUsers.forEach(u=>{
+    const h=parseHandle(u.user,u.id);
+    onlineMap.set(normQuery(h),u.id);
+    if(q&&!u.name.toLowerCase().includes(q)&&!normQuery(h).includes(q))return;
+    onShown++;
     const d=document.createElement("div");d.className="row"+(peerWsId===u.id?" on":"");
     d.innerHTML=`<div class="av" style="background:linear-gradient(135deg,#10b981,#3b82f6)">${u.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${u.name}</b> <span style="color:var(--a);font-size:12px">${h}</span><div style="font-size:12px;color:#34d399">в сети</div></div>`;
-    d.onclick=()=>openDmByHandle(h,u.name,u.id);ol.appendChild(d);
+    d.onclick=()=>openDmByHandle(h,u.name,u.id);f2.appendChild(d);
   });
-  const known=Object.values(loadDB()).filter(x=>x.l!==me.l&&(!q||normQuery(x.u).includes(q)||x.n.toLowerCase().includes(q)||x.l.includes(q)));
-  ul.innerHTML="";
-  known.forEach(x=>{
-    const h=normHandle(x.u),on=onlineUsers.find(o=>normHandle(o.user)===h);
-    const d=document.createElement("div");d.className="row";
-    d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">${x.n.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${h}</b><div style="font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.n}${on?" • онлайн":""}</div></div>`;
-    d.onclick=()=>openDmByHandle(h,x.n,on?on.id:null);ul.appendChild(d);
+  onCnt.textContent=onShown;ol.replaceChildren(f2);
+
+  const merged=new Map();
+  for(let i=0;i<userIndex.length;i++){
+    const it=userIndex[i];
+    if(it.login===me.l)continue;
+    merged.set(normQuery(it.handle),{handle:it.handle,name:it.name,wsId:onlineMap.get(normQuery(it.handle))||null});
+  }
+  serverDirectory.forEach(u=>{
+    const h=parseHandle(u.user,u.login||u.id);
+    if(h===parseHandle(me.u,me.l))return;
+    const key=normQuery(h);
+    const prev=merged.get(key);
+    merged.set(key,{handle:h,name:u.name||prev?.name||h,wsId:u.id||onlineMap.get(key)||prev?.wsId||null});
   });
-  const a=me.ch.find(c=>c.id===cid);ml.innerHTML="";if(!a)return;ct.textContent=a.n;peerWsId=a.peerId||null;
-  a.m.forEach(x=>{const b=document.createElement("div");b.className="msg "+(x.o?"out":"in");if(x.type==="img"){const img=document.createElement("img");img.src=x.src;img.className="mimg";img.onclick=()=>window.open(x.src,"_blank");b.appendChild(img)}else if(x.type==="circle"){const v=document.createElement("video");v.src=x.src;v.className="circle-vid";v.controls=1;v.loop=1;b.appendChild(v)}else b.textContent=x.t;ml.appendChild(b)});ml.scrollTop=ml.scrollHeight;
+  remoteMatches.forEach(u=>{
+    const h=parseHandle(u.user,u.login||u.id);
+    if(h===parseHandle(me.u,me.l))return;
+    const key=normQuery(h);
+    const prev=merged.get(key);
+    merged.set(key,{handle:h,name:u.name||prev?.name||h,wsId:u.id||onlineMap.get(key)||prev?.wsId||null});
+  });
+
+  const foundItems=[];
+  merged.forEach(item=>{
+    const hay=`${normQuery(item.handle)} ${String(item.name||"").toLowerCase()}`;
+    if(!q||hay.includes(q))foundItems.push(item);
+  });
+
+  if(q&&!foundItems.length){
+    const directHandle=parseHandle(rawVal);
+    const d=document.createElement("div");d.className="row on";
+    d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">+</div><div style="min-width:0"><b>Открыть чат с ${directHandle}</b><div style="font-size:12px;color:var(--a)">Нажми или жми «Поиск»</div></div>`;
+    d.onclick=()=>openDmByHandle(directHandle,directHandle,null);f3.appendChild(d);
+  } else {
+    foundItems.forEach(item=>{
+      const d=document.createElement("div");d.className="row";
+      d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">${item.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${item.handle}</b><div style="font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.name}${item.wsId?" • онлайн":""}</div></div>`;
+      d.onclick=()=>openDmByHandle(item.handle,item.name,item.wsId);f3.appendChild(d);
+    });
+  }
+  ul.replaceChildren(f3);
 }
+function runSearchAction(){
+  clearTimeout(srTimer);
+  const rawVal=sr.value.trim();
+  if(!rawVal)return drawLists();
+  requestServerSearch(rawVal);
+  drawLists();
+  const q=normQuery(rawVal);
+  const onHit=onlineUsers.find(u=>normQuery(parseHandle(u.user,u.id)).includes(q)||u.name.toLowerCase().includes(q));
+  if(onHit)return openDmByHandle(parseHandle(onHit.user,onHit.id),onHit.name,onHit.id);
+  const dirHit=serverDirectory.find(u=>normQuery(parseHandle(u.user,u.login)).includes(q)||String(u.name||"").toLowerCase().includes(q));
+  if(dirHit)return openDmByHandle(parseHandle(dirHit.user,dirHit.login),dirHit.name,dirHit.id||null);
+  const dbHit=userIndex.find(it=>it.login!==me.l&&it.key.includes(q));
+  if(dbHit)return openDmByHandle(dbHit.handle,dbHit.name,null);
+  openDmByHandle(parseHandle(rawVal),parseHandle(rawVal),null);
+}
+function drawMsgs(){
+  const a=me.ch.find(c=>c.id===cid);if(!a){ml.replaceChildren();return}
+  ct.textContent=a.n;peerWsId=a.peerId||null;
+  const frag=document.createDocumentFragment();
+  a.m.forEach(x=>{const b=document.createElement("div");b.className="msg "+(x.o?"out":"in");if(x.type==="img"){const img=document.createElement("img");img.src=x.src;img.className="mimg";img.onclick=()=>window.open(x.src,"_blank");b.appendChild(img)}else if(x.type==="circle"){const v=document.createElement("video");v.src=x.src;v.className="circle-vid";v.controls=1;v.loop=1;b.appendChild(v)}else b.textContent=x.t;frag.appendChild(b)});
+  ml.replaceChildren(frag);ml.scrollTop=ml.scrollHeight;
+}
+function draw(){me.u=parseHandle(me.u,me.l);nm.textContent=me.n;us.textContent=me.u;av.textContent=me.n.slice(0,2).toUpperCase();drawLists();drawMsgs()}
 async function sendChatPayload(payload){
   const a=me.ch.find(c=>c.id===cid);if(!a)return;
   await pushMsg({...payload,o:1});
   if(ws&&ws.readyState===1){
-    const targetId=a.peerId||(a.peerHandle?onlineUsers.find(o=>normHandle(o.user)===a.peerHandle)?.id:null);
+    const targetId=a.peerId||(a.peerHandle?onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id:null);
     if(targetId)ws.send(JSON.stringify({type:"chat",to:targetId,...payload}));
+    else if(a.peerHandle)ws.send(JSON.stringify({type:"chat",toUser:a.peerHandle,...payload}));
     else if(a.id!==999)ws.send(JSON.stringify({type:"chat",...payload}));
   }
 }
-sr.oninput=draw;
+sr.oninput=()=>{
+  srBtn.classList.toggle("show",sr.value.trim().length>0);
+  clearTimeout(srTimer);
+  srTimer=setTimeout(()=>{drawLists();if(normQuery(sr.value))requestServerSearch(sr.value)},25);
+};
+sr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();runSearchAction()}};
+srBtn.onclick=runSearchAction;
 mf.onsubmit=async e=>{e.preventDefault();const v=mi.value.trim();if(!v)return;mi.value="";await sendChatPayload({msgType:"text",text:v});if(cid===999||v==="/sessions"){const list=(me.sessions||[]).map((s,i)=>`${i+1}. ${s.dev} — ${s.dt}`).join("\n")||"Нет сеансов";await pushMsg({type:"text",t:"🤖 Активные сеансы:\n"+list,o:0})}};
 mi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!swEnter.checked)e.preventDefault()}
 add.onclick=async()=>{const n=prompt("Название чата или @username:");if(!n)return;if(n.trim().startsWith("@"))return openDmByHandle(n.trim(),n.trim());const c={id:Date.now(),n,m:[]};me.ch.push(c);cid=c.id;sv();draw()}
-clr.onclick=()=>{const a=me.ch.find(c=>c.id===cid);if(a){a.m=[];sv();draw()}}
-function openProfile(){if(!me)return;sm.classList.remove("on");pn.value=me.n||"";pu.value=normHandle(me.u);pe.value=me.email||"";pp.value="";pErr.textContent="";pm.classList.add("on")}
+clr.onclick=()=>{const a=me.ch.find(c=>c.id===cid);if(a){a.m=[];sv();drawMsgs()}}
+function openProfile(){if(!me)return;sm.classList.remove("on");pn.value=me.n||"";pu.value=parseHandle(me.u,me.l);pe.value=me.email||"";pp.value="";pErr.textContent="";pm.classList.add("on")}
 pBtn.onclick=openProfile
-ps.onclick=()=>{if(!me)return;const n=pn.value.trim(),u=normHandle(pu.value),em=pe.value.trim(),p=pp.value;if(!n)return pErr.textContent="Имя не может быть пустым";if(!pu.value.trim())return pErr.textContent="Укажите @username";me.n=n;me.u=u;if(em)me.email=em;if(p)me.p=p;sv();draw();pm.classList.remove("on");if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u}))}
+ps.onclick=()=>{
+  if(!me)return;
+  const n=pn.value.trim(),rawH=pu.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,""),em=pe.value.trim(),p=pp.value;
+  if(!n)return pErr.textContent="Имя не может быть пустым";
+  if(rawH.length<3)return pErr.textContent="@username минимум 3 символа (латиница, цифры, _)";
+  const u=parseHandle(rawH,me.l);
+  if(isHandleTaken(u,me.l))return pErr.textContent=`Юзернейм ${u} уже занят`;
+  me.n=n;me.u=u;if(em)me.email=em;if(p)me.p=p;
+  sv();draw();pm.classList.remove("on");sendWsAuth();
+}
 po.onclick=()=>{localStorage.removeItem(KC);pm.classList.remove("on");boot()}
 sBtn.onclick=()=>sm.classList.add("on");custBtn.onclick=()=>cm.classList.add("on")
 function cycleLang(){langIdx=(langIdx+1)%langs.length;langLbl.textContent=langs[langIdx]}
@@ -288,7 +439,7 @@ function createPC(targetId){
 callBtn.onclick=async()=>{
   const a=me.ch.find(c=>c.id===cid);callPeer.textContent="Звонок: "+(a?a.n:"DOTstax");
   callSec=0;muted=0;muteBtn.textContent="🎙 Микрофон вкл";
-  callPeerId=peerWsId||(a?.peerHandle?onlineUsers.find(o=>normHandle(o.user)===a.peerHandle)?.id:null)||null;
+  callPeerId=peerWsId||(a?.peerHandle?onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id:null)||null;
   callSt.textContent=callPeerId?"Вызов собеседника...":"Выбери онлайн-юзера слева для звонка";
   try{localAudio=await getCleanAudio()}catch(_){localAudio=null;callSt.textContent="Без микрофона"}
   if(callPeerId&&ws&&ws.readyState===1){
@@ -324,7 +475,7 @@ hangBtn.onclick=async()=>{
   endCallUI(true);await sendChatPayload({msgType:"text",text:`📞 Голосовой звонок (${dur})`});
 }
 
-function renderDB(){const all=Object.values(loadDB()),q=normQuery(dbSr.value);dbList.innerHTML="";all.filter(x=>!q||normQuery(x.u).includes(q)||x.l.includes(q)||x.n.toLowerCase().includes(q)).forEach(x=>{const h=normHandle(x.u),card=document.createElement("div");card.className="ucard";card.innerHTML=`<div><b>${h}</b> • ${x.n}<div style="font-size:11px;opacity:.65">логин: ${x.l} • ${x.email||"—"}</div></div><div style="display:flex;gap:6px"><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px">Чат</button><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px">Войти</button></div>`;const [bChat,bLogin]=card.querySelectorAll("button");bChat.onclick=()=>{dbm.classList.remove("on");openDmByHandle(h,x.n)};bLogin.onclick=()=>{localStorage.setItem(KC,x.l);dbm.classList.remove("on");boot()};dbList.appendChild(card)})}
+function renderDB(){const all=Object.values(loadDB()),q=normQuery(dbSr.value),frag=document.createDocumentFragment();all.filter(x=>!q||normQuery(parseHandle(x.u,x.l)).includes(q)||x.l.includes(q)||x.n.toLowerCase().includes(q)).forEach(x=>{const h=parseHandle(x.u,x.l),card=document.createElement("div");card.className="ucard";card.innerHTML=`<div><b>${h}</b> • ${x.n}<div style="font-size:11px;opacity:.65">логин: ${x.l} • ${x.email||"—"}</div></div><div style="display:flex;gap:6px"><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px">Чат</button><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px">Войти</button></div>`;const [bChat,bLogin]=card.querySelectorAll("button");bChat.onclick=()=>{dbm.classList.remove("on");openDmByHandle(h,x.n)};bLogin.onclick=()=>{localStorage.setItem(KC,x.l);dbm.classList.remove("on");boot()};frag.appendChild(card)});dbList.replaceChildren(frag)}
 dbBtn.onclick=()=>{dbSr.value="";renderDB();dbm.classList.add("on")};dbSr.oninput=renderDB
 expBtn.onclick=()=>{const b=new Blob([JSON.stringify(Object.values(loadDB()),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dotstax_users.json";a.click()}
 impBtn.onclick=()=>impFile.click();impFile.onchange=async e=>{const f=e.target.files[0];if(!f)return;const list=JSON.parse(await f.text()),db=loadDB();if(Array.isArray(list))for(const u of list)if(u&&u.l)db[u.l]=ensureBot(u);saveDB(db);renderDB()}
