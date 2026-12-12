@@ -1774,10 +1774,11 @@
       for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 899899;
       return "#DS-" + String(100100 + h).padStart(6, "0");
     }
-    function collectAllTakenNumbers(excludeLogin) {
+    function collectAllTakenNumbers(excludeLogin, dbSnapshot) {
       const taken = new Map();
-      const db = loadDB();
+      const db = dbSnapshot || dbCache || {};
       Object.values(db).forEach(u => {
+        if (!u || typeof u !== "object") return;
         if (excludeLogin && u.l === excludeLogin) return;
         if (u.numId) taken.set(normalizeNumberId(u.numId), u.l || u.u);
       });
@@ -1791,21 +1792,24 @@
       });
       return taken;
     }
-    function ensureUniqueUserNumber(userObj) {
-      const taken = collectAllTakenNumbers(userObj.l);
+    function ensureUniqueUserNumber(userObj, dbSnapshot) {
+      if (!userObj || typeof userObj !== "object") return "#DS-000100";
+      const taken = collectAllTakenNumbers(userObj.l, dbSnapshot);
       let candidate = normalizeNumberId(userObj.numId);
       const isOwnerConflict = (num) => {
         const owner = taken.get(num);
-        return owner && owner !== userObj.l && owner !== userObj.u;
+        return Boolean(owner && owner !== userObj.l && owner !== userObj.u);
       };
       if (!candidate || isOwnerConflict(candidate)) {
         const base = hashToNumberCode((userObj.l || "") + "|" + (userObj.u || ""));
         let n = Number(base.replace(/\D/g, "")) || 100100;
+        let guard = 0;
         candidate = "#DS-" + String(n).padStart(6, "0");
-        while (isOwnerConflict(candidate)) {
+        while (isOwnerConflict(candidate) && guard < 10000) {
           n = (n + 1) % 999999;
           if (n < 100000) n = 100000;
           candidate = "#DS-" + String(n).padStart(6, "0");
+          guard++;
         }
       }
       userObj.numId = candidate;
@@ -2329,7 +2333,7 @@
     function saveWsCfg() { safeStorage.setItem(KW, (wsUrl && wsUrl.value.trim()) || defaultWs()); connectWs(); }
     if (wsUrl) wsUrl.value = getWsUrl();
 
-    /* БАЗА, @USERNAME И УНИКАЛЬНЫЕ НОМЕРА */
+    /* БАЗА, @USERNAME И УНИКАЛЬНЫЕ НОМЕРА (БЕЗ РЕКУРСИИ) */
     function normQuery(q) { return String(q || "").trim().toLowerCase().replace(/^@+/, ""); }
     function isSelfHandle(handle) { if (!me) return false; return normQuery(handle) === normQuery(parseHandle(me.u, me.l)); }
     function parseHandle(u, fallback = "user") {
@@ -2338,6 +2342,7 @@
       return "@" + base.slice(0, 20);
     }
     function dedupeSingleOwnerByHandle(dbObj) {
+      if (!dbObj || typeof dbObj !== "object") return {};
       const seenOwners = new Set();
       const seenNums = new Set();
       const entries = Object.entries(dbObj);
@@ -2348,9 +2353,11 @@
         if (!seenOwners.has(h)) { seenOwners.add(h); u.u = "@" + h; }
         else { delete dbObj[k]; return; }
         let num = normalizeNumberId(u.numId || hashToNumberCode(u.l || h));
-        while (seenNums.has(num)) {
+        let guard = 0;
+        while (seenNums.has(num) && guard < 10000) {
           const next = (Number(num.replace(/\D/g, "")) || 100100) + 1;
           num = "#DS-" + String(next).padStart(6, "0");
+          guard++;
         }
         seenNums.add(num);
         u.numId = num;
@@ -2359,13 +2366,15 @@
     }
     function isHandleTaken(handle, excludeLogin) {
       const h = parseHandle(handle);
-      return Object.values(loadDB()).some(x => x.l !== excludeLogin && parseHandle(x.u, x.l) === h);
+      const currentDb = dbCache || safeJsonParse(safeStorage.getItem(DB_KEY), {}) || {};
+      return Object.values(currentDb).some(x => x && x.l !== excludeLogin && parseHandle(x.u, x.l) === h);
     }
-    function ensureBot(u) {
+    function ensureBot(u, dbSnapshot) {
+      if (!u || typeof u !== "object") return u;
       u.u = parseHandle(u.u, u.l);
-      ensureUniqueUserNumber(u);
+      ensureUniqueUserNumber(u, dbSnapshot);
       if (!Array.isArray(u.ch)) u.ch = [];
-      if (!u.ch.some(x => x.id === 999)) {
+      if (!u.ch.some(x => x && x.id === 999)) {
         u.ch.unshift({
           id: 999,
           kind: "channel",
@@ -2375,6 +2384,7 @@
         });
       }
       u.ch.forEach(c => {
+        if (!c || typeof c !== "object") return;
         if (!c.kind) c.kind = (c.id === 999 || c.id === 1) ? "personal" : (c.peerHandle ? "personal" : "group");
         if (c.archived === undefined) c.archived = false;
         if (!c.customBg) c.customBg = "";
@@ -2386,6 +2396,7 @@
       const vals = Object.values(dbCache || {});
       const byHandle = new Map();
       vals.forEach(u => {
+        if (!u || typeof u !== "object") return;
         const h = parseHandle(u.u, u.l);
         const key = normQuery(h);
         const num = normalizeNumberId(u.numId || hashToNumberCode(u.l || h));
@@ -2409,7 +2420,7 @@
       let db = safeJsonParse(safeStorage.getItem(DB_KEY), null);
       if (!db || typeof db !== "object") {
         db = {
-          admin: ensureBot({
+          admin: {
             l: "admin",
             p: "1234",
             n: "Admin",
@@ -2419,29 +2430,30 @@
             sessions: [],
             created: new Date().toLocaleDateString("ru-RU"),
             ch: [{ id: 1, kind: "personal", archived: false, n: "Избранное", m: [{ type: "text", t: "Добро пожаловать в DOTstax!", o: 1 }] }]
-          })
+          }
         };
       }
-      Object.values(db).forEach(ensureBot);
-      dedupeSingleOwnerByHandle(db);
-      safeStorage.setItem(DB_KEY, JSON.stringify(db));
       dbCache = db;
+      Object.values(dbCache).forEach(u => ensureBot(u, dbCache));
+      dedupeSingleOwnerByHandle(dbCache);
+      safeStorage.setItem(DB_KEY, JSON.stringify(dbCache));
       rebuildIndex();
       return dbCache;
     }
     function saveDB(d) {
       const merged = { ...(dbCache || {}), ...(d || {}) };
-      dedupeSingleOwnerByHandle(merged);
       dbCache = merged;
+      Object.values(dbCache).forEach(u => ensureBot(u, dbCache));
+      dedupeSingleOwnerByHandle(dbCache);
       lastEmptyQueryKey = "";
-      safeStorage.setItem(DB_KEY, JSON.stringify(merged));
+      safeStorage.setItem(DB_KEY, JSON.stringify(dbCache));
       rebuildIndex();
     }
-    function sv() { if (!me) return; ensureBot(me); saveDB({ [me.l]: me }); }
+    function sv() { if (!me) return; ensureBot(me, dbCache); saveDB({ [me.l]: me }); }
     function sendWsAuth() {
       if (!me || !ws || ws.readyState !== 1) return;
       me.u = parseHandle(me.u, me.l);
-      ensureUniqueUserNumber(me);
+      ensureUniqueUserNumber(me, dbCache);
       ws.send(JSON.stringify({ type: "auth", name: me.n, user: me.u, numId: me.numId, birthYear: me.birthYear || "", login: me.l }));
     }
     function requestServerSearch(rawQ) {
@@ -2572,7 +2584,7 @@
             sessions: [],
             created: new Date().toLocaleDateString("ru-RU"),
             ch: [{ id: 1, kind: "personal", archived: false, n: "Избранное", m: [{ type: "text", t: "Добро пожаловать в DOTstax!", o: 1 }] }]
-          });
+          }, db);
           recordSession(createdUser);
           saveDB({ [l]: createdUser });
           safeStorage.setItem(KC, l);
@@ -2584,7 +2596,7 @@
           err.textContent = "Неверный логин или пароль";
           return;
         }
-        const loggedUser = ensureBot(db[l]);
+        const loggedUser = ensureBot(db[l], db);
         recordSession(loggedUser);
         saveDB({ [loggedUser.l]: loggedUser });
         safeStorage.setItem(KC, loggedUser.l);
@@ -2609,7 +2621,7 @@
         app.style.display = "none";
         return;
       }
-      me = ensureBot(db[l]);
+      me = ensureBot(db[l], db);
       saveDB({ [me.l]: me });
       cid = (me.ch[0] && me.ch[0].id) || 999;
       auth.style.display = "none";
@@ -2937,7 +2949,7 @@
     function draw() {
       if (!me) return;
       me.u = parseHandle(me.u, me.l);
-      ensureUniqueUserNumber(me);
+      ensureUniqueUserNumber(me, dbCache);
       nm.textContent = me.n;
       us.textContent = me.u;
       av.textContent = (me.n || me.u).slice(0, 2).toUpperCase();
@@ -3074,7 +3086,7 @@
       me.u = nu;
       me.birthYear = byVal;
       if (np) me.p = np;
-      ensureUniqueUserNumber(me);
+      ensureUniqueUserNumber(me, dbCache);
       sv();
       sendWsAuth();
       draw();
@@ -3116,8 +3128,8 @@
       r.onload = () => {
         const imp = safeJsonParse(r.result, null);
         if (imp && typeof imp === "object") {
-          const merged = { ...loadDB(), ...imp };
-          Object.values(merged).forEach(ensureBot);
+          const merged = { ...(loadDB()), ...imp };
+          Object.values(merged).forEach(u => ensureBot(u, merged));
           saveDB(merged);
           renderDbList(dbSr.value);
           drawLists();
