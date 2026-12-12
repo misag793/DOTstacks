@@ -2,19 +2,19 @@
 <html lang="ru">
 <head><meta charset="UTF-8"/><title>DOTstax</title>
 <style>
-:root{--g:rgba(255,255,255,.1);--b:rgba(255,255,255,.26);--a:#38bdf8;--c1:#2563eb;--c2:#9333ea;--c3:rgba(56,189,248,.18);--bl:24px;--sat:165%;--rd:20px;--sc:1}
+:root{--g:rgba(255,255,255,.1);--b:rgba(255,255,255,.26);--a:#38bdf8;--c1:#2563eb;--c2:#9333ea;--c3:rgba(56,189,248,.18);--bl:22px;--sat:160%;--rd:20px;--sc:1}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;align-items:center;justify-content:center;padding:12px}
-.bg{position:fixed;inset:-20%;z-index:0;background:radial-gradient(circle at 20% 25%,var(--c1),transparent 45%),radial-gradient(circle at 80% 75%,var(--c2),transparent 48%),radial-gradient(circle at 55% 35%,var(--c3),transparent 52%);filter:blur(65px);will-change:transform;animation:mv 16s ease-in-out infinite alternate;transition:background .35s ease,filter .35s ease}
-.bg.liquid{background:radial-gradient(circle at 15% 20%,var(--c1),transparent 42%),radial-gradient(circle at 85% 25%,var(--c2),transparent 45%),radial-gradient(circle at 50% 85%,var(--a),transparent 50%),radial-gradient(circle at 65% 45%,var(--c3),transparent 55%);filter:blur(55px);animation:liq 12s ease-in-out infinite alternate}
-.bg.aurora{background:radial-gradient(ellipse 75% 35% at 25% 22%,rgba(52,211,153,.55),transparent 65%),radial-gradient(ellipse 80% 40% at 70% 35%,rgba(56,189,248,.5),transparent 68%),radial-gradient(ellipse 70% 45% at 50% 78%,rgba(168,85,247,.45),transparent 70%);filter:blur(60px);animation:aur 14s ease-in-out infinite alternate}
+.bg{position:fixed;inset:-20%;z-index:0;background:radial-gradient(circle at 20% 25%,var(--c1),transparent 45%),radial-gradient(circle at 80% 75%,var(--c2),transparent 48%),radial-gradient(circle at 55% 35%,var(--c3),transparent 52%);filter:blur(60px);will-change:transform;animation:mv 18s ease-in-out infinite alternate;transition:background .35s ease,filter .35s ease}
+.bg.liquid{background:radial-gradient(circle at 15% 20%,var(--c1),transparent 42%),radial-gradient(circle at 85% 25%,var(--c2),transparent 45%),radial-gradient(circle at 50% 85%,var(--a),transparent 50%),radial-gradient(circle at 65% 45%,var(--c3),transparent 55%);filter:blur(52px);animation:liq 14s ease-in-out infinite alternate}
+.bg.aurora{background:radial-gradient(ellipse 75% 35% at 25% 22%,rgba(52,211,153,.55),transparent 65%),radial-gradient(ellipse 80% 40% at 70% 35%,rgba(56,189,248,.5),transparent 68%),radial-gradient(ellipse 70% 45% at 50% 78%,rgba(168,85,247,.45),transparent 70%);filter:blur(58px);animation:aur 16s ease-in-out infinite alternate}
 .bg.wp{background-size:cover;background-position:center;filter:blur(var(--wp-blur,0px)) brightness(.85);animation:none}
-@keyframes mv{to{transform:translate(3%,-2%) scale(1.06)}}
-@keyframes liq{0%{transform:translate(-2%,-2%) scale(1)}50%{transform:translate(2.5%,2%) scale(1.08)}100%{transform:translate(-1%,2.5%) scale(1.05)}}
-@keyframes aur{0%{transform:translateX(-3%)}100%{transform:translateX(3%)}}
+@keyframes mv{to{transform:translate(2.5%,-2%) scale(1.05)}}
+@keyframes liq{0%{transform:translate(-1.5%,-1.5%) scale(1)}50%{transform:translate(2%,1.5%) scale(1.06)}100%{transform:translate(-1%,2%) scale(1.04)}}
+@keyframes aur{0%{transform:translateX(-2.5%)}100%{transform:translateX(2.5%)}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes pulseRing{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(56,189,248,.55)}50%{transform:scale(1.08);box-shadow:0 0 0 18px rgba(56,189,248,0)}}
-.gl{position:relative;z-index:2;background:var(--g);backdrop-filter:blur(var(--bl)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--bl)) saturate(var(--sat));border:1px solid var(--b);box-shadow:0 20px 55px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.35);transition:background .25s ease,border-color .25s ease}
+.gl{position:relative;z-index:2;background:var(--g);backdrop-filter:blur(var(--bl)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--bl)) saturate(var(--sat));border:1px solid var(--b);box-shadow:0 20px 55px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease}
 .auth{width:390px;border-radius:30px;padding:30px;display:flex;flex-direction:column;gap:12px;animation:pop .35s ease}
 .logo{font-size:28px;font-weight:800;text-align:center}.logo b{color:var(--a);text-shadow:0 0 16px var(--a)}
 .tabs{display:flex;background:rgba(0,0,0,.3);padding:4px;border-radius:14px}.tab{flex:1;padding:8px;border:none;border-radius:10px;background:none;color:rgba(255,255,255,.6);font-weight:600;cursor:pointer;transition:.15s}.tab.on{background:rgba(255,255,255,.18);color:#fff}
@@ -139,8 +139,8 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
   <div class="krow"><span>Качество голоса</span><select id="qSel" class="inp" style="width:auto;padding:6px 10px"><option value="48000">HD Opus (48 kHz)</option><option value="24000">Эконом (24 kHz)</option></select></div>
   <div class="krow"><span>Акцентный цвет</span><input id="kAcc" type="color" value="#38bdf8" oninput="document.documentElement.style.setProperty('--a',this.value);saveCust()"/></div>
   <div class="krow"><span>Градиент 1 / Градиент 2</span><span><input id="kC1" type="color" value="#2563eb" oninput="document.documentElement.style.setProperty('--c1',this.value);saveCust()"/> <input id="kC2" type="color" value="#9333ea" oninput="document.documentElement.style.setProperty('--c2',this.value);saveCust()"/></span></div>
-  <div class="krow"><span>Размытие стекла: <b id="blV">24px</b></span><input id="blRng" type="range" min="8" max="42" value="24" oninput="setBlurVal(this.value)"/></div>
-  <div class="krow"><span>Насыщенность стекла: <b id="satV">165%</b></span><input id="satRng" type="range" min="100" max="240" value="165" oninput="setSatVal(this.value)"/></div>
+  <div class="krow"><span>Размытие стекла: <b id="blV">22px</b></span><input id="blRng" type="range" min="8" max="42" value="22" oninput="setBlurVal(this.value)"/></div>
+  <div class="krow"><span>Насыщенность стекла: <b id="satV">160%</b></span><input id="satRng" type="range" min="100" max="240" value="160" oninput="setSatVal(this.value)"/></div>
   <div class="krow"><span>Шрифт интерфейса</span><select id="kFont" class="inp" style="width:auto;padding:6px 10px" onchange="document.body.style.fontFamily=this.value;saveCust()"><option value='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'>System Glass</option><option value='"Trebuchet MS",sans-serif'>Geometric</option><option value='ui-monospace,Consolas,monospace'>Monospace</option></select></div>
   <div class="krow"><span>Свои обои (картинка)</span><span style="display:flex;gap:6px"><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="wpFile.click()">Загрузить</button><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="clearWallpaper()">Убрать</button></span><input id="wpFile" type="file" accept="image/*" style="display:none"/></div>
   <div style="font-size:12px;color:var(--a);padding-top:4px">EmailJS (6-значный код на почту)</div>
@@ -170,16 +170,16 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 <script>
 const DB_KEY="dotstax_users_db_v3",KC="ds_cur_v3",KM="ds_mail_cfg",KW="ds_ws_url",KCU="ds_custom_v1";
 let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],serverDirectory=[],remoteMatches=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
-let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,speakerOn=1,stream=null,recorder=null,chunks=[],langIdx=0,dbCache=null,userIndex=[],srTimer=null,listRaf=null;
+let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,speakerOn=1,stream=null,recorder=null,chunks=[],langIdx=0,dbCache=null,userIndex=[],srTimer=null,listRaf=null,lastEmptyQueryKey="";
 let incomingOffer=null,ringAudioCtx=null,ringInterval=null,isIncomingState=false,wallpaperData="";
 const langs=["Русский","English","Eesti"];
 const THEME_PRESETS={
-  glass:{name:"Glass Default",bgMode:"default",c1:"#2563eb",c2:"#9333ea",c3:"rgba(56,189,248,.18)",a:"#38bdf8",bl:24,sat:165,op:10,grad:"linear-gradient(135deg,#2563eb,#9333ea)"},
-  aurora:{name:"Aurora",bgMode:"aurora",c1:"#10b981",c2:"#a855f7",c3:"rgba(56,189,248,.28)",a:"#34d399",bl:26,sat:175,op:11,grad:"linear-gradient(135deg,#10b981,#38bdf8,#a855f7)"},
-  liquid:{name:"Liquid Glass",bgMode:"liquid",c1:"#0ea5e9",c2:"#ec4899",c3:"rgba(168,85,247,.32)",a:"#7dd3fc",bl:34,sat:205,op:15,grad:"linear-gradient(135deg,#7dd3fc,#c084fc,#f472b6)"},
-  emerald:{name:"Emerald",bgMode:"default",c1:"#059669",c2:"#0284c7",c3:"rgba(52,211,153,.2)",a:"#34d399",bl:24,sat:170,op:10,grad:"linear-gradient(135deg,#059669,#3b82f6)"},
-  sunset:{name:"Sunset",bgMode:"default",c1:"#ea580c",c2:"#db2777",c3:"rgba(251,146,60,.22)",a:"#fb923c",bl:24,sat:175,op:10,grad:"linear-gradient(135deg,#ea580c,#db2777)"},
-  midnight:{name:"Midnight",bgMode:"default",c1:"#1e293b",c2:"#09090b",c3:"rgba(148,163,184,.12)",a:"#94a3b8",bl:22,sat:150,op:9,grad:"linear-gradient(135deg,#334155,#09090b)"}
+  glass:{name:"Glass Default",bgMode:"default",c1:"#2563eb",c2:"#9333ea",c3:"rgba(56,189,248,.18)",a:"#38bdf8",bl:22,sat:160,op:10,grad:"linear-gradient(135deg,#2563eb,#9333ea)"},
+  aurora:{name:"Aurora",bgMode:"aurora",c1:"#10b981",c2:"#a855f7",c3:"rgba(56,189,248,.28)",a:"#34d399",bl:24,sat:170,op:11,grad:"linear-gradient(135deg,#10b981,#38bdf8,#a855f7)"},
+  liquid:{name:"Liquid Glass",bgMode:"liquid",c1:"#0ea5e9",c2:"#ec4899",c3:"rgba(168,85,247,.32)",a:"#7dd3fc",bl:32,sat:195,op:15,grad:"linear-gradient(135deg,#7dd3fc,#c084fc,#f472b6)"},
+  emerald:{name:"Emerald",bgMode:"default",c1:"#059669",c2:"#0284c7",c3:"rgba(52,211,153,.2)",a:"#34d399",bl:22,sat:165,op:10,grad:"linear-gradient(135deg,#059669,#3b82f6)"},
+  sunset:{name:"Sunset",bgMode:"default",c1:"#ea580c",c2:"#db2777",c3:"rgba(251,146,60,.22)",a:"#fb923c",bl:22,sat:170,op:10,grad:"linear-gradient(135deg,#ea580c,#db2777)"},
+  midnight:{name:"Midnight",bgMode:"default",c1:"#1e293b",c2:"#09090b",c3:"rgba(148,163,184,.12)",a:"#94a3b8",bl:20,sat:145,op:9,grad:"linear-gradient(135deg,#334155,#09090b)"}
 };
 
 function renderThemeGrid(){
@@ -227,7 +227,7 @@ function saveCust(forcedTheme){
   const data={
     theme,bgMode:mode,
     c1:kC1.value,c2:kC2.value,a:kAcc.value,
-    bl:Number(blRng?.value||24),sat:Number(satRng?.value||165),op:Number(opRng?.value||10),rd:Number(rdRng?.value||20),
+    bl:Number(blRng?.value||22),sat:Number(satRng?.value||160),op:Number(opRng?.value||10),rd:Number(rdRng?.value||20),
     font:kFont.value,ringtone:ringSel.value||"reflection",wp:wallpaperData||""
   };
   localStorage.setItem(KCU,JSON.stringify(data));
@@ -329,7 +329,7 @@ function loadDB(){
   if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})};localStorage.setItem(DB_KEY,JSON.stringify(db))}
   Object.values(db).forEach(ensureBot);dbCache=db;rebuildIndex();return dbCache;
 }
-const saveDB=d=>{dbCache=d;localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
+const saveDB=d=>{dbCache=d;lastEmptyQueryKey="";localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
 function sv(){if(!me)return;ensureBot(me);const db=loadDB();db[me.l]=me;saveDB(db)}
 function sendWsAuth(){
   if(!me||!ws||ws.readyState!==1)return;
@@ -422,18 +422,18 @@ function connectWs(){
   try{if(ws)ws.close()}catch(_){}
   ws=new WebSocket(getWsUrl());
   ws.onopen=()=>{wsBadge.textContent="Онлайн";sendWsAuth();if(normQuery(sr.value))requestServerSearch(sr.value)};
-  ws.onclose=()=>{wsBadge.textContent="Оффлайн";onlineUsers=[];syncOnlineHandles();scheduleLists()};
+  ws.onclose=()=>{wsBadge.textContent="Оффлайн";onlineUsers=[];lastEmptyQueryKey="";syncOnlineHandles();scheduleLists()};
   ws.onmessage=async ev=>{
     const d=JSON.parse(ev.data);
     if(d.type==="hello")myWsId=d.id;
     else if(d.type==="users"){
       onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);
       serverDirectory=(d.directory||[]).filter(u=>parseHandle(u.user)!==parseHandle(me.u,me.l));
-      syncOnlineHandles();scheduleLists();
+      lastEmptyQueryKey="";syncOnlineHandles();scheduleLists();
     }
     else if(d.type==="search-result"){
       remoteMatches=(d.matches||[]).filter(u=>parseHandle(u.user)!==parseHandle(me.u,me.l));
-      scheduleLists();
+      lastEmptyQueryKey="";scheduleLists();
     }
     else if(d.type==="chat"){
       const handle=parseHandle(d.fromUser,d.from);
@@ -467,19 +467,11 @@ function drawLists(){
   loadDB();
   const rawVal=sr.value.trim();
   srBtn.classList.toggle("show",rawVal.length>0);
-  const q=normQuery(rawVal),f1=document.createDocumentFragment(),f2=document.createDocumentFragment(),f3=document.createDocumentFragment();
-
-  me.ch.forEach(c=>{
-    if(q&&!c.n.toLowerCase().includes(q)&&!normQuery(c.peerHandle||"").includes(q))return;
-    const last=c.m.at(-1),prev=!last?"Пусто":last.type==="img"?"📷 Фото":last.type==="circle"?"⚪ Кружочек":last.t.split("\n")[0];
-    const d=document.createElement("div");d.className="row"+(c.id===cid?" on":"");
-    d.innerHTML=`<div class="av">${c.id===999?"🤖":c.n.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${c.n}</b><div style="font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</div></div>`;
-    d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;draw()};f1.appendChild(d);
-  });
-  cl.replaceChildren(f1);
+  const q=normQuery(rawVal);
 
   const onlineMap=new Map();
   let onShown=0;
+  const f2=document.createDocumentFragment();
   onlineUsers.forEach(u=>{
     const h=parseHandle(u.user,u.id);
     onlineMap.set(normQuery(h),u.id);
@@ -518,18 +510,35 @@ function drawLists(){
     if(!q||hay.includes(q))foundItems.push(item);
   });
 
+  const f1=document.createDocumentFragment();
+  me.ch.forEach(c=>{
+    if(q&&!c.n.toLowerCase().includes(q)&&!normQuery(c.peerHandle||"").includes(q))return;
+    const last=c.m.at(-1),prev=!last?"Пусто":last.type==="img"?"📷 Фото":last.type==="circle"?"⚪ Кружочек":last.t.split("\n")[0];
+    const d=document.createElement("div");d.className="row"+(c.id===cid?" on":"");
+    d.innerHTML=`<div class="av">${c.id===999?"🤖":c.n.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${c.n}</b><div style="font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</div></div>`;
+    d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;draw()};f1.appendChild(d);
+  });
+  cl.replaceChildren(f1);
+
+  const f3=document.createDocumentFragment();
   if(q&&!foundItems.length){
-    const d=document.createElement("div");d.className="row";d.style.opacity=".65";d.style.cursor="default";
-    d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">?</div><div style="min-width:0"><b>Пользователь не найден</b><div style="font-size:12px">Такого @username не существует</div></div>`;
-    f3.appendChild(d);
+    const emptyKey=`${q}|${onlineUsers.length}|${serverDirectory.length}|${remoteMatches.length}`;
+    if(lastEmptyQueryKey!==emptyKey){
+      lastEmptyQueryKey=emptyKey;
+      const d=document.createElement("div");d.className="row";d.style.opacity=".65";d.style.cursor="default";
+      d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">?</div><div style="min-width:0"><b>Пользователь не найден</b><div style="font-size:12px">Такого @username не существует</div></div>`;
+      f3.appendChild(d);
+      ul.replaceChildren(f3);
+    }
   } else {
+    lastEmptyQueryKey="";
     foundItems.forEach(item=>{
       const d=document.createElement("div");d.className="row";
       d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">${item.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${item.name}</b> <span style="color:var(--a);font-size:12px">${item.handle}</span><div style="font-size:12px;opacity:.65">${item.wsId?"В сети • открыть чат":"Открыть чат"}</div></div>`;
       d.onclick=()=>openDmByHandle(item.handle,item.name,item.wsId);f3.appendChild(d);
     });
+    ul.replaceChildren(f3);
   }
-  ul.replaceChildren(f3);
 }
 function drawMsgs(){
   const a=me.ch.find(c=>c.id===cid)||me.ch[0];if(!a)return;
@@ -547,10 +556,12 @@ function drawMsgs(){
 function draw(){
   me.u=parseHandle(me.u,me.l);
   nm.textContent=me.n;us.textContent=me.u;av.textContent=(me.n||me.u).slice(0,2).toUpperCase();
+  lastEmptyQueryKey="";
   drawLists();drawMsgs();
 }
 function runSearchNow(){
   const q=normQuery(sr.value);
+  lastEmptyQueryKey="";
   drawLists();
   if(!q)return;
   requestServerSearch(q);
@@ -564,7 +575,7 @@ sr.oninput=()=>{
   scheduleLists();
   clearTimeout(srTimer);
   const q=normQuery(sr.value);
-  if(q)srTimer=setTimeout(()=>requestServerSearch(q),220);
+  if(q)srTimer=setTimeout(()=>requestServerSearch(q),260);
 };
 sr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(srTimer);runSearchNow()}};
 srBtn.onclick=()=>{clearTimeout(srTimer);runSearchNow()};
