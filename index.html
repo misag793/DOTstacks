@@ -193,7 +193,7 @@
     body.hide-online #olSec, body.hide-online #ol { display: none; }
     body.hide-search #srWrap { display: none; }
     body.hide-calls #testRingBtn, body.hide-calls #callBtn { display: none; }
-    body.hide-media #picBtn, body.hide-media #camBtn, body.hide-media #circBtn { display: none; }
+    body.hide-media #picBtn, body.hide-media #camBtn, body.hide-media #circBtn, body.hide-media #gifBtn { display: none; }
 
     .auth {
       width: 390px;
@@ -738,9 +738,9 @@
       gap: 8px;
       padding: 10px 14px;
       border-top: 1px solid rgba(255, 255, 255, .14);
-      background: rgba(10, 14, 26, .88);
+      background: rgba(10, 14, 26, .92);
       backdrop-filter: blur(16px);
-      max-height: 210px;
+      max-height: 230px;
       overflow-y: auto;
     }
     .meme-pop.on {
@@ -769,6 +769,39 @@
       background: rgba(56, 189, 248, .28);
       border-color: var(--a);
       transform: translateY(-1px);
+    }
+    .gif-card-btn {
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .07);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: .14s;
+    }
+    .gif-card-btn:hover {
+      background: rgba(56, 189, 248, .25);
+      border-color: var(--a);
+    }
+    .gif-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+    .gif-msg-img {
+      width: 210px;
+      max-width: 100%;
+      border-radius: 14px;
+      display: block;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .22);
     }
 
     .mod {
@@ -999,13 +1032,14 @@
       border: 1px solid rgba(255, 255, 255, .2);
     }
     .circle-vid {
-      width: 190px;
-      height: 190px;
+      width: 196px;
+      height: 196px;
       border-radius: 50%;
       object-fit: cover;
       border: 3px solid var(--a);
       box-shadow: 0 0 24px rgba(56, 189, 248, .35);
       display: block;
+      background: #050811;
     }
     .cam-prev {
       width: 240px;
@@ -1086,6 +1120,9 @@
       width: 0;
       background: linear-gradient(90deg, #34d399, var(--a));
       transition: width .08s;
+    }
+    .meter.peer > i {
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
     }
   </style>
 </head>
@@ -1188,7 +1225,7 @@
         <div id="ml" class="msgs"></div>
 
         <div id="dmMediaPanel" class="dm-panel">
-          <b>Медиа и кружочки в переписке</b>
+          <b>Медиа, гифки и кружочки в переписке</b>
           <div id="dmMediaList" style="display:flex;flex-wrap:wrap;gap:10px"></div>
         </div>
 
@@ -1214,8 +1251,23 @@
         <div id="memeGrid" class="meme-grid"></div>
       </div>
 
+      <div id="gifPop" class="meme-pop">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b style="font-size:12px">🎞 Гифки (выберите или вставьте GIF по ссылке / файлу)</b>
+          <button type="button" class="ib" style="width:26px;height:26px;font-size:12px" onclick="gifPop.classList.remove('on')">✕</button>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input id="gifUrlInp" class="inp" style="padding:7px 10px;font-size:12px" placeholder="Вставьте ссылку на .gif..." />
+          <button type="button" class="btn" style="padding:7px 12px;font-size:12px" onclick="sendCustomGifUrl()">GIF ➤</button>
+          <button type="button" class="ib" style="width:auto;padding:0 10px;font-size:12px" onclick="gifFile.click()">📁</button>
+          <input id="gifFile" type="file" accept="image/gif,image/*" style="display:none" />
+        </div>
+        <div id="gifGrid" class="meme-grid"></div>
+      </div>
+
       <form id="mf" class="bar">
         <button id="memeBtn" class="ib" type="button" title="Русские мемы-смайлики">🤣 окак</button>
+        <button id="gifBtn" class="ib" type="button" title="Гифки">🎞</button>
         <button id="picBtn" class="ib" type="button" title="Фото">🖼</button>
         <input id="picFile" type="file" accept="image/*" style="display:none" />
         <button id="camBtn" class="ib" type="button" title="Камера">📷</button>
@@ -1377,7 +1429,7 @@
         <label class="krow"><span>Блок «Онлайн в сети»</span><input id="visOnline" type="checkbox" class="sw" checked onchange="setWidgetVis('hide-online',!this.checked)" /></label>
         <label class="krow"><span>Строка поиска @username / #номер</span><input id="visSearch" type="checkbox" class="sw" checked onchange="setWidgetVis('hide-search',!this.checked)" /></label>
         <label class="krow"><span>Кнопки звонков</span><input id="visCalls" type="checkbox" class="sw" checked onchange="setWidgetVis('hide-calls',!this.checked)" /></label>
-        <label class="krow"><span>Кнопки фото/камеры/кружочков</span><input id="visMedia" type="checkbox" class="sw" checked onchange="setWidgetVis('hide-media',!this.checked)" /></label>
+        <label class="krow"><span>Кнопки фото/гифок/камеры/кружочков</span><input id="visMedia" type="checkbox" class="sw" checked onchange="setWidgetVis('hide-media',!this.checked)" /></label>
 
         <div class="c-grp">Анимации, снегопад, частицы и фон</div>
         <label class="krow"><span>❄️ Снегопад на весь экран</span><input id="swSnow" type="checkbox" class="sw" checked onchange="setSnowEnabled(this.checked)" /></label>
@@ -1498,8 +1550,8 @@
       <div class="sitem" onclick="event.stopPropagation()"><span>❄️ Снегопад на весь экран</span><input id="swSnowSm" type="checkbox" class="sw" checked onchange="setSnowEnabled(this.checked)" /></div>
       <div class="sitem" onclick="pNotif.classList.toggle('on')"><span>🔔 Уведомления и рингтон iPhone</span><input id="swNotif" type="checkbox" class="sw" checked onclick="event.stopPropagation()" /></div>
       <div id="pNotif" class="subp">
-        <div class="krow"><span>Рингтон</span><select id="ringSel" class="inp" style="width:auto;padding:6px 10px" onchange="syncRingSelect(this.value)"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
-        <button class="ib" type="button" style="width:100%;font-size:12.5px" onclick="previewRingtone()">🎵 Прослушать рингтон</button>
+        <div class="krow"><span>Рингтон / гудок</span><select id="ringSel" class="inp" style="width:auto;padding:6px 10px" onchange="syncRingSelect(this.value)"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
+        <button class="ib" type="button" style="width:100%;font-size:12.5px" onclick="previewRingtone()">🎵 Прослушать Reflection</button>
       </div>
       <div class="sitem" onclick="pPriv.classList.toggle('on')"><span>🔒 Конфиденциальность</span><span>›</span></div>
       <div id="pPriv" class="subp">
@@ -1515,13 +1567,16 @@
     </div>
   </div>
 
-  <div id="callMod" class="mod">
+  <div id="callMod" class="mod" onclick="unlockCallAudio()">
     <div class="gl box" style="text-align:center">
       <b id="callPeer">Голосовой звонок</b>
       <div id="callRing" class="call-ring">📞</div>
       <div id="callTimer" style="font-size:20px;font-weight:700">00:00</div>
-      <div id="callSt" style="font-size:12.5px;opacity:.75">Соединение...</div>
+      <div id="callSt" style="font-size:12.5px;opacity:.82">Соединение...</div>
+      <div style="font-size:11px;opacity:.65;text-align:left;margin-top:4px">Ваш микрофон</div>
       <div class="meter"><i id="micBar"></i></div>
+      <div style="font-size:11px;opacity:.65;text-align:left;margin-top:4px">Голос собеседника (входящий аудиопоток)</div>
+      <div class="meter peer"><i id="peerBar"></i></div>
       <audio id="remAudio" autoplay playsinline></audio>
       <div id="incomingActions" style="display:none;gap:12px;justify-content:center;margin-top:8px">
         <button id="declineBtn" class="btn hang" type="button">✕ Отклонить</button>
@@ -1592,7 +1647,12 @@
     let remoteMatches = [];
     let pc = null;
     let localAudio = null;
+    let remoteAudioStream = null;
+    let remoteAudioCtx = null;
+    let remoteAnalyser = null;
+    let remoteGainNode = null;
     let callPeerId = null;
+    let pendingIce = [];
     let ac = null;
     let analyser = null;
     let lvlRaf = null;
@@ -1612,11 +1672,86 @@
     let incomingOffer = null;
     let ringAudioCtx = null;
     let ringInterval = null;
+    let dialToneInterval = null;
     let isIncomingState = false;
     let wallpaperData = "";
     let customBannerImg = "";
     let newStoryImg = "";
     let activeStoryId = null;
+
+    function makeSvgGifDataUrl(label, bg1, bg2, emoji) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg1}"/>
+            <stop offset="100%" stop-color="${bg2}"/>
+          </linearGradient>
+        </defs>
+        <rect width="180" height="180" rx="26" fill="url(#g)"/>
+        <text x="90" y="88" font-size="56" text-anchor="middle" dominant-baseline="middle">
+          ${emoji}
+          <animateTransform attributeName="transform" type="rotate" values="-8 90 88;8 90 88;-8 90 88" dur="0.9s" repeatCount="indefinite"/>
+        </text>
+        <rect x="26" y="132" width="128" height="28" rx="14" fill="rgba(0,0,0,0.42)"/>
+        <text x="90" y="150" font-family="sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${label}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const GIF_PACK = [
+      { id: "gif_okak", title: "окак", src: makeSvgGifDataUrl("окак", "#2563eb", "#9333ea", "😳") },
+      { id: "gif_rofl", title: "рофл", src: makeSvgGifDataUrl("рофл", "#f59e0b", "#ef4444", "🤣") },
+      { id: "gif_baza", title: "база", src: makeSvgGifDataUrl("база", "#0ea5e9", "#10b981", "🗿") },
+      { id: "gif_vibe", title: "вайб", src: makeSvgGifDataUrl("вайб", "#ec4899", "#8b5cf6", "✨") },
+      { id: "gif_chill", title: "чиль", src: makeSvgGifDataUrl("чиль", "#06b6d4", "#3b82f6", "😎") },
+      { id: "gif_imby", title: "имба", src: makeSvgGifDataUrl("имба", "#22c55e", "#0284c7", "⚡") }
+    ];
+
+    function renderGifGrid() {
+      if (!gifGrid) return;
+      gifGrid.innerHTML = GIF_PACK.map(g =>
+        `<button type="button" class="gif-card-btn" onclick="sendGifPayload('${g.src.replace(/'/g, "%27")}', '${g.title}')">
+          <img class="gif-thumb" src="${g.src}" alt="${g.title}" />
+          <span>${g.title}</span>
+        </button>`
+      ).join("");
+    }
+
+    gifBtn.onclick = () => {
+      memePop.classList.remove("on");
+      renderGifGrid();
+      gifPop.classList.toggle("on");
+    };
+
+    function sendGifPayload(src, title = "GIF") {
+      const cleanSrc = decodeURIComponent(String(src || "")).trim();
+      if (!cleanSrc) return;
+      const a = me && me.ch ? me.ch.find(c => c.id === cid) : null;
+      if (!canMessageOrCallChat(a)) return alert("Пользователь не найден в базе.");
+      const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
+      const targetWs = (owner && owner.wsId) || peerWsId || null;
+      if (targetWs && ws && ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: "gif", src: cleanSrc, text: title, fromUser: me.u, fromName: me.n }));
+      }
+      pushMsg({ type: "gif", src: cleanSrc, t: title, o: 1 });
+      gifPop.classList.remove("on");
+      if (gifUrlInp) gifUrlInp.value = "";
+    }
+
+    function sendCustomGifUrl() {
+      const val = (gifUrlInp && gifUrlInp.value.trim()) || "";
+      if (!val) return;
+      sendGifPayload(val, "GIF");
+    }
+
+    gifFile.onchange = () => {
+      const f = gifFile.files && gifFile.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => sendGifPayload(r.result, f.name || "GIF");
+      r.readAsDataURL(f);
+      gifFile.value = "";
+    };
 
     const RUSSIAN_MEME_PACK = [
       { code: "окак", icon: "😳", text: "окак" },
@@ -1692,6 +1827,15 @@
       }
     }
 
+    function normalizeMediaSrc(src, fallbackMime = "video/webm") {
+      if (!src || typeof src !== "string") return "";
+      const s = src.trim();
+      if (s.startsWith("data:") || s.startsWith("blob:") || s.startsWith("http://") || s.startsWith("https://")) {
+        return s;
+      }
+      return `data:${fallbackMime};base64,${s}`;
+    }
+
     /* ПОЛНОЭКРАННЫЙ СНЕГОПАД */
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
@@ -1748,7 +1892,11 @@
         `<button type="button" class="meme-btn" onclick="sendMemeItem('${m.code}')"><span>${m.icon}</span><span>${m.text}</span></button>`
       ).join("");
     }
-    memeBtn.onclick = () => { renderMemeGrid(); memePop.classList.toggle("on"); };
+    memeBtn.onclick = () => {
+      gifPop.classList.remove("on");
+      renderMemeGrid();
+      memePop.classList.toggle("on");
+    };
     function sendMemeItem(code) {
       const item = RUSSIAN_MEME_PACK.find(x => x.code === code) || RUSSIAN_MEME_PACK[0];
       const a = me && me.ch ? me.ch.find(c => c.id === cid) : null;
@@ -2288,43 +2436,125 @@
       storyViewMod.classList.remove("on");
     }
 
-    /* ЗВУК И СЕТЬ */
-    function playIphoneTonePattern(kind) {
+    /* РИНГТОН И ГУДОК REFLECTION КАК НА АЙФОНЕ */
+    function ensureRingCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!ringAudioCtx) ringAudioCtx = new Ctx();
+      if (ringAudioCtx.state === "suspended") ringAudioCtx.resume().catch(() => {});
+      return ringAudioCtx;
+    }
+
+    function playReflectionPhrase(isDialTone = false) {
       try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!ringAudioCtx) ringAudioCtx = new Ctx();
-        if (ringAudioCtx.state === "suspended") ringAudioCtx.resume();
-        const now = ringAudioCtx.currentTime;
+        const ctx = ensureRingCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Характерный перебор iPhone Reflection (D5 -> A5 -> B5 -> D6 -> B5 -> A5 -> F#5 -> D5)
+        const phrase = isDialTone
+          ? [
+              { f: 587.33, t: 0.00, d: 0.24 },
+              { f: 880.00, t: 0.16, d: 0.24 },
+              { f: 987.77, t: 0.32, d: 0.26 },
+              { f: 1174.66, t: 0.50, d: 0.36 },
+              { f: 987.77, t: 0.76, d: 0.22 },
+              { f: 880.00, t: 0.94, d: 0.34 }
+            ]
+          : [
+              { f: 587.33, t: 0.00, d: 0.22 },
+              { f: 783.99, t: 0.14, d: 0.22 },
+              { f: 987.77, t: 0.28, d: 0.24 },
+              { f: 1174.66, t: 0.44, d: 0.34 },
+              { f: 987.77, t: 0.68, d: 0.22 },
+              { f: 880.00, t: 0.84, d: 0.22 },
+              { f: 739.99, t: 1.00, d: 0.22 },
+              { f: 587.33, t: 1.16, d: 0.38 }
+            ];
+
+        phrase.forEach(n => {
+          const start = now + n.t;
+          const osc = ctx.createOscillator();
+          const overtone = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const overGain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.f, start);
+
+          overtone.type = "triangle";
+          overtone.frequency.setValueAtTime(n.f * 2, start);
+
+          const peak = isDialTone ? 0.075 : 0.14;
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(peak, start + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + n.d);
+
+          overGain.gain.setValueAtTime(0.0001, start);
+          overGain.gain.exponentialRampToValueAtTime(peak * 0.22, start + 0.012);
+          overGain.gain.exponentialRampToValueAtTime(0.0001, start + n.d * 0.7);
+
+          osc.connect(gain);
+          overtone.connect(overGain);
+          gain.connect(ctx.destination);
+          overGain.connect(ctx.destination);
+
+          osc.start(start);
+          overtone.start(start);
+          osc.stop(start + n.d + 0.03);
+          overtone.stop(start + n.d + 0.03);
+        });
+      } catch (_) {}
+    }
+
+    function playIphoneTonePattern(kind) {
+      if (kind === "reflection") {
+        playReflectionPhrase(false);
+        return;
+      }
+      try {
+        const ctx = ensureRingCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
         const notes = {
-          reflection: [587.33, 783.99, 987.77, 1174.66, 987.77, 783.99],
           marimba: [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25],
           opening: [440, 554.37, 659.25, 880, 659.25, 880]
-        }[kind] || [587.33, 783.99, 987.77, 1174.66, 987.77, 783.99];
+        }[kind] || [587.33, 880, 987.77, 1174.66];
         notes.forEach((freq, i) => {
-          const osc = ringAudioCtx.createOscillator();
-          const gain = ringAudioCtx.createGain();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = kind === "marimba" ? "sine" : "triangle";
           osc.frequency.setValueAtTime(freq, now + i * 0.14);
           gain.gain.setValueAtTime(0.0001, now + i * 0.14);
           gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.14 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.24);
           osc.connect(gain);
-          gain.connect(ringAudioCtx.destination);
+          gain.connect(ctx.destination);
           osc.start(now + i * 0.14);
           osc.stop(now + i * 0.14 + 0.26);
         });
       } catch (_) {}
     }
+
     function startRingtone() {
       if (!swNotif || !swNotif.checked) return;
       stopRingtone();
       const kind = (ringSel && ringSel.value) || "reflection";
       playIphoneTonePattern(kind);
-      ringInterval = setInterval(() => playIphoneTonePattern(kind), 2200);
+      ringInterval = setInterval(() => playIphoneTonePattern(kind), kind === "reflection" ? 2400 : 2200);
     }
-    function stopRingtone() { if (ringInterval) { clearInterval(ringInterval); ringInterval = null; } }
-    function previewRingtone() { playIphoneTonePattern((ringSel && ringSel.value) || "reflection"); }
+    function stopRingtone() {
+      if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
+    }
+    function startReflectionDialTone() {
+      if (!swNotif || !swNotif.checked) return;
+      stopReflectionDialTone();
+      playReflectionPhrase(true);
+      dialToneInterval = setInterval(() => playReflectionPhrase(true), 2500);
+    }
+    function stopReflectionDialTone() {
+      if (dialToneInterval) { clearInterval(dialToneInterval); dialToneInterval = null; }
+    }
+    function previewRingtone() { playReflectionPhrase(false); }
 
     function defaultWs() { return (location.protocol === "https:" ? "wss://" : "ws://") + (location.host || "localhost:3000"); }
     function getWsUrl() { return safeStorage.getItem(KW) || defaultWs(); }
@@ -2696,17 +2926,28 @@
           }
           dm.peerId = d.from;
           dm.peerHandle = handle;
-          dm.m.push({ type: d.msgType || "text", t: d.text || "", src: d.src || "", o: 0 });
+          const mType = d.msgType || "text";
+          const mSrc = mType === "circle" ? normalizeMediaSrc(d.src, "video/webm") : (d.src || "");
+          dm.m.push({ type: mType, t: d.text || "", src: mSrc, o: 0 });
           sv();
           draw();
         } else if (d.type === "call-offer") showIncomingCall(d);
-        else if (d.type === "call-answer" && pc) {
+        else if (d.type === "call-answer") {
+          stopReflectionDialTone();
           stopRingtone();
-          await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
-          callSt.textContent = "Связь HD активна";
+          if (pc && d.sdp) {
+            await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+            await flushPendingIce();
+          }
+          await playRemoteAudioNow();
+          callSt.textContent = "Связь HD активна • Собеседник подключён";
           startCallTimer();
-        } else if (d.type === "ice" && pc && d.cand) {
-          try { await pc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch (_) {}
+        } else if (d.type === "ice" && d.cand) {
+          if (pc && pc.remoteDescription && pc.remoteDescription.type) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(d.cand)); } catch (_) {}
+          } else {
+            pendingIce.push(d.cand);
+          }
         } else if (d.type === "call-end") endCallUI(false);
       };
     }
@@ -2738,10 +2979,14 @@
       dmMediaPanel.classList.toggle("on", activeDmTab === "media");
       dmBgPanel.classList.toggle("on", activeDmTab === "bg");
       if (activeDmTab === "media" && a) {
-        const mediaItems = a.m.filter(x => x.type === "img" || x.type === "circle");
+        const mediaItems = a.m.filter(x => x.type === "img" || x.type === "gif" || x.type === "circle");
         dmMediaList.innerHTML = mediaItems.length
-          ? mediaItems.map(x => x.type === "img" ? `<img src="${x.src}" class="mimg"/>` : `<video src="${x.src}" class="circle-vid" controls></video>`).join("")
-          : `<div style="opacity:.65;font-size:13px">В этой переписке пока нет фото или кружочков</div>`;
+          ? mediaItems.map(x => {
+              if (x.type === "circle") return `<video src="${normalizeMediaSrc(x.src, "video/webm")}" class="circle-vid" controls playsinline></video>`;
+              if (x.type === "gif") return `<img src="${x.src}" class="gif-msg-img"/>`;
+              return `<img src="${x.src}" class="mimg"/>`;
+            }).join("")
+          : `<div style="opacity:.65;font-size:13px">В этой переписке пока нет фото, гифок или кружочков</div>`;
       }
       document.documentElement.style.setProperty("--chat-bg", (a && a.customBg) || "transparent");
     }
@@ -2871,7 +3116,7 @@
         if (activeCat === "channel" && c.kind !== "channel") return;
         if (q && !c.n.toLowerCase().includes(q) && !normQuery(c.peerHandle || "").includes(q) && !(c.peerNumId || "").toLowerCase().includes(q)) return;
         const last = c.m.at(-1);
-        const prev = !last ? "Пусто" : last.type === "img" ? "📷 Фото" : last.type === "circle" ? "⚪ Кружочек" : last.t.split("\n")[0];
+        const prev = !last ? "Пусто" : last.type === "img" ? "📷 Фото" : last.type === "gif" ? "🎞 GIF" : last.type === "circle" ? "⚪ Кружочек" : last.t.split("\n")[0];
         const d = document.createElement("div");
         d.className = "row" + (c.id === cid ? " on" : "");
         d.innerHTML = `<div class="av">${c.id === 999 ? "🤖" : (c.kind === "channel" ? "📢" : (c.kind === "group" ? "👥" : c.n.slice(0, 2).toUpperCase()))}</div><div style="min-width:0;flex:1"><b>${c.n}</b><div style="font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</div></div>`;
@@ -2928,13 +3173,13 @@
       a.m.forEach(x => {
         const m = document.createElement("div");
         m.className = "msg " + (x.o ? "out" : "in") + (x.type === "meme" ? " meme-msg" : "");
-        if (x.type === "img") {
+        if (x.type === "img" || x.type === "gif") {
           const im = document.createElement("img");
           im.src = x.src;
-          im.className = "mimg";
+          im.className = x.type === "gif" ? "gif-msg-img" : "mimg";
           im.onclick = () => window.open(x.src, "_blank");
           m.appendChild(im);
-          if (x.t) {
+          if (x.t && x.type !== "gif") {
             const cap = document.createElement("div");
             cap.style.marginTop = "6px";
             cap.textContent = x.t;
@@ -2942,12 +3187,16 @@
           }
         } else if (x.type === "circle") {
           const v = document.createElement("video");
-          v.src = x.src;
+          v.src = normalizeMediaSrc(x.src, "video/webm");
           v.className = "circle-vid";
           v.controls = true;
           v.autoplay = true;
           v.loop = true;
+          v.muted = true;
           v.playsInline = true;
+          v.preload = "auto";
+          v.onclick = () => { v.muted = !v.muted; v.play().catch(() => {}); };
+          v.play().catch(() => {});
           m.appendChild(v);
         } else {
           m.textContent = x.t;
@@ -3052,12 +3301,14 @@
       if (!canMessageOrCallChat(a)) { picFile.value = ""; return alert("Пользователь не найден в базе."); }
       const r = new FileReader();
       r.onload = () => {
+        const isGif = f.type === "image/gif" || /\.gif$/i.test(f.name || "");
+        const mType = isGif ? "gif" : "img";
         const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
         const targetWs = (owner && owner.wsId) || peerWsId || null;
         if (targetWs && ws && ws.readyState === 1) {
-          ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: "img", src: r.result, text: f.name, fromUser: me.u, fromName: me.n }));
+          ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: mType, src: r.result, text: f.name, fromUser: me.u, fromName: me.n }));
         }
-        pushMsg({ type: "img", src: r.result, t: f.name, o: 1 });
+        pushMsg({ type: mType, src: r.result, t: f.name, o: 1 });
       };
       r.readAsDataURL(f);
       picFile.value = "";
@@ -3153,6 +3404,7 @@
     };
     sBtn.onclick = () => sm.classList.add("on");
 
+    /* ЗВОНКИ И ВЫВОД ГОЛОСА СОБЕСЕДНИКА */
     function startCallTimer() {
       clearInterval(callInt);
       callSec = 0;
@@ -3169,74 +3421,204 @@
       callRing.classList.toggle("incoming", isIncomingState);
       callRing.textContent = isIncomingState ? "📲" : "📞";
     }
-    function startMicMeter(st) {
+
+    function attachRemoteAudioStream(rs) {
+      if (!rs) return;
+      remoteAudioStream = rs;
+      rs.getAudioTracks().forEach(t => {
+        t.enabled = true;
+      });
+      remAudio.srcObject = rs;
+      remAudio.muted = !speakerOn;
+      remAudio.volume = speakerOn ? 1 : 0.25;
+
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          if (!remoteAudioCtx) remoteAudioCtx = new Ctx();
+          if (remoteAudioCtx.state === "suspended") remoteAudioCtx.resume().catch(() => {});
+          if (rs.getAudioTracks().length > 0) {
+            const src = remoteAudioCtx.createMediaStreamSource(rs);
+            remoteAnalyser = remoteAudioCtx.createAnalyser();
+            remoteAnalyser.fftSize = 256;
+            remoteGainNode = remoteAudioCtx.createGain();
+            remoteGainNode.gain.value = speakerOn ? 1 : 0.2;
+            src.connect(remoteAnalyser);
+            remoteAnalyser.connect(remoteGainNode);
+            remoteGainNode.connect(remoteAudioCtx.destination);
+          }
+        }
+      } catch (_) {}
+
+      playRemoteAudioNow();
+    }
+
+    async function playRemoteAudioNow() {
+      if (remoteAudioCtx && remoteAudioCtx.state === "suspended") {
+        try { await remoteAudioCtx.resume(); } catch (_) {}
+      }
+      if (ringAudioCtx && ringAudioCtx.state === "suspended") {
+        try { await ringAudioCtx.resume(); } catch (_) {}
+      }
+      if (remAudio.srcObject) {
+        remAudio.muted = !speakerOn;
+        remAudio.volume = speakerOn ? 1 : 0.25;
+        try { await remAudio.play(); } catch (_) {}
+      }
+    }
+
+    function unlockCallAudio() {
+      playRemoteAudioNow();
+    }
+
+    function startMeters(localSt) {
+      cancelAnimationFrame(lvlRaf);
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
-        ac = new Ctx();
-        const src = ac.createMediaStreamSource(st);
-        analyser = ac.createAnalyser();
-        analyser.fftSize = 256;
-        src.connect(analyser);
-        const arr = new Uint8Array(analyser.frequencyBinCount);
-        const tick = () => {
-          analyser.getByteFrequencyData(arr);
-          const v = Math.min(100, Math.round(arr.reduce((a, b) => a + b, 0) / arr.length * 1.6));
-          micBar.style.width = v + "%";
-          callRing.style.transform = `scale(${(1 + v / 260).toFixed(2)})`;
-          lvlRaf = requestAnimationFrame(tick);
-        };
-        tick();
+        if (!ac) ac = new Ctx();
+        if (ac.state === "suspended") ac.resume().catch(() => {});
+        if (localSt && localSt.getAudioTracks().length > 0) {
+          const src = ac.createMediaStreamSource(localSt);
+          analyser = ac.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+        }
       } catch (_) {}
+
+      const localArr = new Uint8Array((analyser && analyser.frequencyBinCount) || 128);
+      const peerArr = new Uint8Array((remoteAnalyser && remoteAnalyser.frequencyBinCount) || 128);
+
+      const tick = () => {
+        let localLevel = 0;
+        if (analyser && !muted) {
+          analyser.getByteFrequencyData(localArr);
+          localLevel = Math.min(100, Math.round(localArr.reduce((a, b) => a + b, 0) / localArr.length * 1.6));
+        }
+        micBar.style.width = localLevel + "%";
+
+        let peerLevel = 0;
+        if (remoteAnalyser && remoteAudioStream && remoteAudioStream.getAudioTracks().some(t => t.enabled && t.readyState === "live")) {
+          remoteAnalyser.getByteFrequencyData(peerArr);
+          peerLevel = Math.min(100, Math.round(peerArr.reduce((a, b) => a + b, 0) / peerArr.length * 1.8));
+        }
+        if (peerBar) peerBar.style.width = peerLevel + "%";
+
+        const pulseScale = 1 + Math.max(localLevel, peerLevel) / 280;
+        callRing.style.transform = `scale(${pulseScale.toFixed(2)})`;
+        lvlRaf = requestAnimationFrame(tick);
+      };
+      tick();
     }
+
+    async function flushPendingIce() {
+      if (!pc || !pendingIce.length) return;
+      const list = pendingIce.splice(0, pendingIce.length);
+      for (const cand of list) {
+        try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (_) {}
+      }
+    }
+
     async function createPeer(targetId) {
-      pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+      pendingIce = [];
+      remoteAudioStream = null;
+      remoteAnalyser = null;
+      pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      });
+
       const ns = swNs ? swNs.checked : true;
-      localAudio = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: ns, echoCancellation: ns, autoGainControl: ns, sampleRate: 48000 } });
-      localAudio.getTracks().forEach(t => pc.addTrack(t, localAudio));
-      startMicMeter(localAudio);
-      pc.ontrack = e => { remAudio.srcObject = e.streams[0]; remAudio.muted = !speakerOn; };
-      pc.onicecandidate = e => { if (e.candidate && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "ice", to: targetId, cand: e.candidate })); };
+      localAudio = await navigator.mediaDevices.getUserMedia({
+        audio: { noiseSuppression: ns, echoCancellation: ns, autoGainControl: ns, channelCount: 1 }
+      });
+      localAudio.getAudioTracks().forEach(t => {
+        t.enabled = !muted;
+        pc.addTrack(t, localAudio);
+      });
+
+      pc.ontrack = e => {
+        const rs = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+        attachRemoteAudioStream(rs);
+        callSt.textContent = "Связь HD активна • Аудио идёт";
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (!pc) return;
+        if (pc.connectionState === "connected") {
+          stopReflectionDialTone();
+          stopRingtone();
+          playRemoteAudioNow();
+          callSt.textContent = "Связь HD активна";
+        } else if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+          callSt.textContent = "Соединение прервано (" + pc.connectionState + ")";
+        }
+      };
+
+      pc.onicecandidate = e => {
+        if (e.candidate && ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type: "ice", to: targetId, cand: e.candidate }));
+        }
+      };
+
+      startMeters(localAudio);
     }
+
     function showIncomingCall(d) {
       if (pc || incomingOffer) { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "call-end", to: d.from })); return; }
+      stopReflectionDialTone();
       incomingOffer = d;
       callPeerId = d.from;
       callPeer.textContent = `Входящий: ${d.fromName || parseHandle(d.fromUser, d.from)}`;
       callTimer.textContent = "Входящий вызов";
-      callSt.textContent = "iPhone Ringtone";
+      callSt.textContent = "iPhone Reflection";
       setCallModeUI("incoming");
       callMod.classList.add("on");
       startRingtone();
     }
+
     acceptBtn.onclick = async () => {
       stopRingtone();
+      stopReflectionDialTone();
       if (!incomingOffer) return;
       const d = incomingOffer;
       incomingOffer = null;
+      callPeerId = d.from;
       setCallModeUI("active");
       callSt.textContent = "Подключение...";
       try {
         await createPeer(d.from);
-        await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
-        const ans = await pc.createAnswer();
-        await pc.setLocalDescription(ans);
-        ws.send(JSON.stringify({ type: "call-answer", to: d.from, sdp: ans }));
+        if (d.sdp) {
+          await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+          await flushPendingIce();
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          if (ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: "call-answer", to: d.from, sdp: ans }));
+          }
+        }
+        await playRemoteAudioNow();
         callSt.textContent = "Связь HD активна";
         startCallTimer();
       } catch (_) { endCallUI(true); }
     };
+
     declineBtn.onclick = () => {
       stopRingtone();
+      stopReflectionDialTone();
       const target = (incomingOffer && incomingOffer.from) || callPeerId;
       incomingOffer = null;
       if (target && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "call-end", to: target }));
       endCallUI(false);
     };
+
     testRingBtn.onclick = () => {
       const a = me && me.ch ? me.ch.find(c => c.id === cid) : null;
       showIncomingCall({ from: peerWsId || "demo-peer", fromName: (a && a.n) || "iPhone Caller", fromUser: (a && a.peerHandle) || "@iphone_demo", sdp: null });
     };
+
     callBtn.onclick = async () => {
       const a = me && me.ch ? me.ch.find(c => c.id === cid) : null;
       const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
@@ -3245,41 +3627,56 @@
       if (!target || !ws || ws.readyState !== 1) return alert("Пользователь оффлайн.");
       callPeerId = target;
       callPeer.textContent = "Звонок: " + (owner.name || (a && a.n) || target);
-      callSt.textContent = "Вызов...";
-      callTimer.textContent = "Гудок...";
+      callSt.textContent = "Гудок Reflection...";
+      callTimer.textContent = "Вызов...";
       setCallModeUI("active");
       callMod.classList.add("on");
-      startRingtone();
+      startReflectionDialTone();
       try {
         await createPeer(target);
-        const offer = await pc.createOffer();
+        const offer = await pc.createOffer({ offerToReceiveAudio: true });
         await pc.setLocalDescription(offer);
         ws.send(JSON.stringify({ type: "call-offer", to: target, sdp: offer, fromUser: me.u, fromNum: me.numId, fromName: me.n }));
       } catch (_) { endCallUI(false); }
     };
+
     muteBtn.onclick = () => {
       if (!localAudio) return;
       muted = !muted;
       localAudio.getAudioTracks().forEach(t => { t.enabled = !muted; });
       muteBtn.textContent = muted ? "🔇 Микрофон выкл" : "🎙 Микрофон вкл";
     };
+
     spkBtn.onclick = () => {
       speakerOn = !speakerOn;
       remAudio.muted = !speakerOn;
+      remAudio.volume = speakerOn ? 1 : 0.2;
+      if (remoteGainNode) remoteGainNode.gain.value = speakerOn ? 1 : 0.2;
+      playRemoteAudioNow();
       spkBtn.classList.toggle("active", speakerOn);
       spkBtn.textContent = speakerOn ? "🔊 Динамик" : "🔈 Наушник";
     };
+
     function endCallUI(send) {
       stopRingtone();
+      stopReflectionDialTone();
       incomingOffer = null;
+      pendingIce = [];
       if (send && callPeerId && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "call-end", to: callPeerId }));
       clearInterval(callInt);
       cancelAnimationFrame(lvlRaf);
       micBar.style.width = "0%";
+      if (peerBar) peerBar.style.width = "0%";
       callRing.style.transform = "";
       if (localAudio) { localAudio.getTracks().forEach(t => t.stop()); localAudio = null; }
+      if (remoteAudioStream) { remoteAudioStream.getTracks().forEach(t => t.stop()); remoteAudioStream = null; }
       if (pc) { pc.close(); pc = null; }
       if (ac) { ac.close().catch(() => {}); ac = null; }
+      if (remoteAudioCtx) { remoteAudioCtx.close().catch(() => {}); remoteAudioCtx = null; }
+      analyser = null;
+      remoteAnalyser = null;
+      remoteGainNode = null;
+      remAudio.srcObject = null;
       muted = 0;
       speakerOn = 1;
       remAudio.muted = false;
@@ -3301,15 +3698,30 @@
       mediaHint.textContent = "Запуск камеры...";
       mediaMod.classList.add("on");
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 480, height: 480 }, audio: mode === "circle" });
+        const constraints = mode === "circle"
+          ? { video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } }, audio: true }
+          : { video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } }, audio: false };
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
         camVid.srcObject = stream;
+        await camVid.play().catch(() => {});
         mediaHint.textContent = mode === "circle" ? "Нажмите «Начать кружочек» (до 15 сек)" : "Наведите камеру и нажмите «Сделать фото»";
       } catch (_) {
+        if (mode === "circle") {
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+            camVid.srcObject = stream;
+            await camVid.play().catch(() => {});
+            mediaHint.textContent = "Камера запущена без звука. Нажмите «Начать кружочек»";
+            return;
+          } catch (__) {}
+        }
         mediaHint.textContent = "Нет доступа к камере";
       }
     }
     function closeMedia() {
-      if (recorder && recorder.state !== "inactive") recorder.stop();
+      if (recorder && recorder.state !== "inactive") {
+        try { recorder.stop(); } catch (_) {}
+      }
       if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
       camVid.srcObject = null;
       mediaMod.classList.remove("on");
@@ -3336,30 +3748,51 @@
       closeMedia();
     };
 
+    function pickCircleMimeType() {
+      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+      const candidates = [
+        "video/webm;codecs=vp8,opus",
+        "video/webm;codecs=vp9,opus",
+        "video/webm",
+        "video/mp4"
+      ];
+      return candidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+    }
+
     recBtn.onclick = () => {
       if (!stream) return;
       const a = me && me.ch ? me.ch.find(x => x.id === cid) : null;
       if (!canMessageOrCallChat(a)) return alert("Пользователь не найден в базе.");
       if (!recorder || recorder.state === "inactive") {
         chunks = [];
-        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
-        recorder = new MediaRecorder(stream, { mimeType: mime });
-        recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        const mime = pickCircleMimeType();
+        try {
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        } catch (_) {
+          recorder = new MediaRecorder(stream);
+        }
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
         recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+          const usedMime = recorder.mimeType || mime || "video/webm";
+          const blob = new Blob(chunks, { type: usedMime });
+          if (!blob.size) {
+            mediaHint.textContent = "Не удалось записать кружочек, попробуйте ещё раз";
+            return;
+          }
           const r = new FileReader();
           r.onload = () => {
+            const dataUrl = normalizeMediaSrc(r.result, usedMime);
             const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
             const targetWs = (owner && owner.wsId) || peerWsId || null;
             if (targetWs && ws && ws.readyState === 1) {
-              ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: "circle", src: r.result, fromUser: me.u, fromName: me.n }));
+              ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: "circle", src: dataUrl, fromUser: me.u, fromName: me.n }));
             }
-            pushMsg({ type: "circle", src: r.result, o: 1 });
+            pushMsg({ type: "circle", src: dataUrl, o: 1 });
             closeMedia();
           };
           r.readAsDataURL(blob);
         };
-        recorder.start();
+        recorder.start(250);
         recBtn.textContent = "⏹ Отправить кружочек";
         mediaHint.textContent = "Идёт запись кружочка...";
         setTimeout(() => { if (recorder && recorder.state === "recording") recorder.stop(); }, 15000);
