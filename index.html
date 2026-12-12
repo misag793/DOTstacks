@@ -43,7 +43,6 @@
       font-size: var(--font-scale);
     }
 
-    /* ИСПРАВЛЕНА ОШИБКА: было "- {", стало "* {" */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -61,7 +60,6 @@
       justify-content: center;
     }
 
-    /* Кастомный фон (включается только в разделе Кастомизация) */
     .custom-bg {
       position: fixed;
       inset: 0;
@@ -230,7 +228,7 @@
       background: #da3633;
     }
 
-    /* Основной контейнер приложения во весь экран как Telegram Desktop */
+    /* Основной контейнер приложения */
     .app {
       position: relative;
       z-index: 2;
@@ -242,7 +240,7 @@
       transform-origin: center;
     }
 
-    /* Левая колонка (Список чатов как на скриншоте 2) */
+    /* Левая колонка (Список чатов Telegram) */
     .side {
       width: 360px;
       min-width: 290px;
@@ -335,7 +333,6 @@
       justify-content: center;
     }
 
-    /* Плашка "Укажите свой день рождения!" как на скрине */
     .tg-notice-banner {
       margin: 2px 10px 6px;
       padding: 9px 12px;
@@ -352,7 +349,6 @@
       background: var(--tg-side-hover);
     }
 
-    /* Вкладки папок Telegram */
     .folder-tabs {
       display: flex;
       gap: 4px;
@@ -376,7 +372,6 @@
       border-bottom-color: var(--tg-accent-bright);
     }
 
-    /* Список диалогов */
     .list {
       flex: 1;
       overflow-y: auto;
@@ -558,7 +553,6 @@
       background: rgba(100, 181, 246, .14);
     }
 
-    /* Область сообщений с фирменным узором Telegram */
     .chat-stage {
       position: relative;
       flex: 1;
@@ -641,7 +635,6 @@
       gap: 3px;
     }
 
-    /* Нижняя панель ввода как в Telegram */
     .bar {
       position: relative;
       z-index: 2;
@@ -682,7 +675,6 @@
       background: var(--tg-side-hover);
     }
 
-    /* Панель стикеров/GIF */
     .meme-pop {
       position: relative;
       z-index: 3;
@@ -790,7 +782,7 @@
       animation: pop .2s ease;
     }
 
-    /* НАСТРОЙКИ 1-В-1 КАК НА СКРИНШОТЕ 3 */
+    /* НАСТРОЙКИ В СТИЛЕ TELEGRAM */
     .tg-settings-box {
       width: 400px;
       max-width: 100%;
@@ -1116,7 +1108,7 @@
   <canvas id="snowCanvas"></canvas>
 
   <!-- ВХОД / РЕГИСТРАЦИЯ -->
-  <form id="auth" class="auth" autocomplete="off">
+  <form id="auth" class="auth" autocomplete="off" action="javascript:void(0)">
     <div class="tg-auth-logo">✈</div>
     <div class="auth-title">DOTstax</div>
     <div class="auth-sub">Войдите в аккаунт или создайте новый</div>
@@ -1132,15 +1124,14 @@
     <input id="al" class="inp" placeholder="Логин или телефон" />
     <input id="ap" class="inp" type="password" placeholder="Пароль" />
     <div id="err" style="color:#f87171;font-size:12.5px;min-height:16px"></div>
-    <button class="btn" type="submit">Продолжить</button>
+    <button id="authSubmitBtn" class="btn" type="submit">Продолжить</button>
   </form>
 
   <!-- ОСНОВНОЙ ИНТЕРФЕЙС TELEGRAM -->
   <div id="app" class="app">
-    <!-- Левая колонка -->
     <aside class="side">
       <div class="side-top">
-        <button id="menuBtn" class="burger-btn" title="Меню">☰</button>
+        <button id="menuBtn" type="button" class="burger-btn" title="Меню">☰</button>
         <div class="search-box">
           <span style="color:var(--tg-muted);font-size:14px">🔍</span>
           <input id="searchInp" placeholder="Поиск" />
@@ -1159,16 +1150,15 @@
       </div>
 
       <div class="folder-tabs" id="folderTabs">
-        <button class="folder-tab on" data-folder="all">Все чаты</button>
-        <button class="folder-tab" data-folder="personal">Личные</button>
-        <button class="folder-tab" data-folder="channels">Каналы</button>
-        <button class="folder-tab" data-folder="groups">Группы</button>
+        <button type="button" class="folder-tab on" data-folder="all">Все чаты</button>
+        <button type="button" class="folder-tab" data-folder="personal">Личные</button>
+        <button type="button" class="folder-tab" data-folder="channels">Каналы</button>
+        <button type="button" class="folder-tab" data-folder="groups">Группы</button>
       </div>
 
       <div id="chatList" class="list"></div>
     </aside>
 
-    <!-- Правая колонка -->
     <main class="main">
       <header class="chat-header">
         <div class="chat-peer" onclick="openPeerInfo()">
@@ -1176,10 +1166,10 @@
           <div id="peerStatus" class="chat-peer-status online">в сети</div>
         </div>
         <div style="display:flex;align-items:center;gap:4px">
-          <button id="callBtn" class="ib" title="Аудиозвонок" onclick="startCall(false)">📞</button>
-          <button id="vidCallBtn" class="ib" title="Видеозвонок" onclick="startCall(true)">📹</button>
-          <button class="ib" title="Тест входящего звонка" onclick="simulateIncomingCall()">🔔</button>
-          <button class="ib" title="Настройки" onclick="openSettings()">⚙️</button>
+          <button type="button" id="callBtn" class="ib" title="Аудиозвонок" onclick="startCall(false)">📞</button>
+          <button type="button" id="vidCallBtn" class="ib" title="Видеозвонок" onclick="startCall(true)">📹</button>
+          <button type="button" class="ib" title="Тест входящего звонка" onclick="simulateIncomingCall()">🔔</button>
+          <button type="button" class="ib" title="Настройки" onclick="openSettings()">⚙️</button>
         </div>
       </header>
 
@@ -1192,7 +1182,7 @@
           <div class="meme-grid" id="stickerGrid"></div>
         </div>
 
-        <form id="sendForm" class="bar">
+        <form id="sendForm" class="bar" action="javascript:void(0)">
           <input type="file" id="fileInp" accept="image/*" style="display:none" />
           <button type="button" class="ib" title="Прикрепить фото" onclick="document.getElementById('fileInp').click()">📎</button>
           <input id="msgInp" class="chat-inp" placeholder="Написать сообщение..." autocomplete="off" />
@@ -1209,7 +1199,7 @@
       <div class="drawer-head">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <div id="drawerAv" class="av" style="width:54px;height:54px;font-size:21px;background:linear-gradient(135deg,#e57399,#d85a84)">M</div>
-          <button class="ib" style="color:#fff" onclick="toggleQuickDark()" title="Сменить тему">🌙</button>
+          <button type="button" class="ib" style="color:#fff" onclick="toggleQuickDark()" title="Сменить тему">🌙</button>
         </div>
         <div>
           <div id="drawerName" style="font-weight:700;font-size:15px">minnka07</div>
@@ -1217,38 +1207,36 @@
         </div>
       </div>
       <div style="display:flex;flex-direction:column;padding:6px 0">
-        <button class="drawer-item" onclick="closeDrawer();selectChat('saved')">🔖 Избранное</button>
-        <button class="drawer-item" onclick="closeDrawer();openModal('newChatMod')">👥 Создать группу / чат</button>
-        <button class="drawer-item" onclick="closeDrawer();startCall(false)">📞 Звонки</button>
-        <button class="drawer-item" onclick="closeDrawer();openSettings()">⚙️ Настройки</button>
-        <button class="drawer-item" style="color:#f87171" onclick="logout()">🚪 Выйти из аккаунта</button>
+        <button type="button" class="drawer-item" onclick="closeDrawer();selectChat('saved')">🔖 Избранное</button>
+        <button type="button" class="drawer-item" onclick="closeDrawer();openModal('newChatMod')">👥 Создать группу / чат</button>
+        <button type="button" class="drawer-item" onclick="closeDrawer();startCall(false)">📞 Звонки</button>
+        <button type="button" class="drawer-item" onclick="closeDrawer();openSettings()">⚙️ Настройки</button>
+        <button type="button" class="drawer-item" style="color:#f87171" onclick="logout()">🚪 Выйти из аккаунта</button>
       </div>
     </div>
   </div>
 
-  <!-- НАСТРОЙКИ В СТИЛЕ TELEGRAM (КАК НА СКРИНШОТЕ 3) -->
+  <!-- НАСТРОЙКИ В СТИЛЕ TELEGRAM -->
   <div id="settingsMod" class="mod" onclick="if(event.target===this)closeModal('settingsMod')">
     <div class="tg-settings-box">
       <div class="tg-set-top">
         <div style="display:flex;align-items:center;gap:12px">
-          <button class="ib" style="color:#fff" onclick="closeModal('settingsMod')">←</button>
+          <button type="button" class="ib" style="color:#fff" onclick="closeModal('settingsMod')">←</button>
           <span style="font-size:17px;font-weight:600">Настройки</span>
         </div>
         <div style="display:flex;align-items:center;gap:4px">
-          <button class="ib" style="color:#fff" onclick="openSettingsAndPanel('p-profile')" title="Редактировать профиль">✏️</button>
+          <button type="button" class="ib" style="color:#fff" onclick="openSettingsAndPanel('p-profile')" title="Редактировать профиль">✏️</button>
         </div>
       </div>
 
-      <!-- Аватар и статус -->
       <div class="tg-set-hero">
         <div id="setBigAv" class="tg-big-av">M</div>
         <div id="setBigName" style="font-size:19px;font-weight:600">minnka07</div>
         <div style="font-size:13px;color:#64b5f6">в сети</div>
       </div>
 
-      <!-- Карточка Телефон и Username -->
       <div class="tg-set-card">
-        <button class="tg-set-row" onclick="toggleSetPanel('p-profile')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-profile')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#34c759">📞</span>
             <div>
@@ -1257,7 +1245,7 @@
             </div>
           </div>
         </button>
-        <button class="tg-set-row" onclick="toggleSetPanel('p-profile')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-profile')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#007aff">@</span>
             <div>
@@ -1279,9 +1267,8 @@
         </div>
       </div>
 
-      <!-- Основной список настроек Telegram -->
       <div class="tg-set-card">
-        <button class="tg-set-row" onclick="toggleSetPanel('p-notif')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-notif')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#ff3b30">🔔</span>
             <span class="tg-row-title">Уведомления и звуки</span>
@@ -1292,7 +1279,7 @@
           <div class="krow"><span>Рингтон звонков</span><input id="swRingtone" type="checkbox" class="sw" checked /></div>
         </div>
 
-        <button class="tg-set-row" onclick="toggleSetPanel('p-data')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-data')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#34c759">🗄️</span>
             <span class="tg-row-title">Данные и память</span>
@@ -1303,7 +1290,7 @@
           <button class="btn hang" type="button" onclick="clearLocalCache()">Очистить кэш чатов</button>
         </div>
 
-        <button class="tg-set-row" onclick="toggleSetPanel('p-priv')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-priv')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#8e8e93">🔑</span>
             <span class="tg-row-title">Конфиденциальность</span>
@@ -1314,7 +1301,7 @@
           <div class="krow"><span>Принимать звонки от всех</span><input type="checkbox" class="sw" checked /></div>
         </div>
 
-        <button class="tg-set-row" onclick="toggleSetPanel('p-gen')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-gen')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#636366">⚙️</span>
             <span class="tg-row-title">Основные настройки</span>
@@ -1335,7 +1322,7 @@
           </div>
         </div>
 
-        <button class="tg-set-row" onclick="toggleSetPanel('p-audio')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-audio')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#30d158">🔊</span>
             <span class="tg-row-title">Динамики и камера (Звонки)</span>
@@ -1353,7 +1340,7 @@
           <div class="meter"><i id="settingsMicBar"></i></div>
         </div>
 
-        <button class="tg-set-row" onclick="toggleSetPanel('p-dev')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-dev')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#0a84ff">💻</span>
             <span class="tg-row-title">Устройства</span>
@@ -1364,7 +1351,7 @@
           <div><b>DOTstax Web Desktop</b> • Текущая сессия (в сети)</div>
         </div>
 
-        <button class="tg-set-row" onclick="toggleSetPanel('p-lang')">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('p-lang')">
           <div class="tg-row-left">
             <span class="tg-sq-ico" style="background:#bf5af2">🌐</span>
             <span class="tg-row-title">Язык</span>
@@ -1376,9 +1363,9 @@
         </div>
       </div>
 
-      <!-- ФУНКЦИЯ КАСТОМА ПЕРЕНЕСЕНА В САМЫЙ НИЗ НАСТРОЕК -->
+      <!-- ФУНКЦИЯ КАСТОМА В САМОМ НИЗУ НАСТРОЕК -->
       <div class="tg-custom-bottom-wrap">
-        <button class="tg-custom-btn" onclick="openCustomModal()">
+        <button type="button" class="tg-custom-btn" onclick="openCustomModal()">
           <span style="display:flex;align-items:center;gap:12px">
             <span class="tg-sq-ico" style="background:linear-gradient(135deg,#af52de,#5856d6)">✨</span>
             <span>Кастомизация (Оформление и эффекты)</span>
@@ -1389,21 +1376,20 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА КАСТОМИЗАЦИИ (ВСЕ СТАРЫЕ ФУНКЦИИ КАСТОМА СОХРАНЕНЫ ЗДЕСЬ) -->
+  <!-- МОДАЛКА КАСТОМИЗАЦИИ -->
   <div id="customMod" class="mod" onclick="if(event.target===this)closeModal('customMod')">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="font-size:16px">✨ Кастомизация DOTstax</b>
-        <button class="ib" onclick="closeModal('customMod')">✕</button>
+        <button type="button" class="ib" onclick="closeModal('customMod')">✕</button>
       </div>
 
       <div class="c-tabs">
-        <button class="c-tab on" onclick="switchCustomTab(0,this)">Обои и фон</button>
-        <button class="c-tab" onclick="switchCustomTab(1,this)">Пузыри и стиль</button>
-        <button class="c-tab" onclick="switchCustomTab(2,this)">Эффекты и снег</button>
+        <button type="button" class="c-tab on" onclick="switchCustomTab(0,this)">Обои и фон</button>
+        <button type="button" class="c-tab" onclick="switchCustomTab(1,this)">Пузыри и стиль</button>
+        <button type="button" class="c-tab" onclick="switchCustomTab(2,this)">Эффекты и снег</button>
       </div>
 
-      <!-- Вкладка 1: Обои -->
       <div class="c-pane on" id="cpane0">
         <label style="font-size:13px;color:var(--tg-muted)">Свои обои чата (картинка или градиент)</label>
         <input type="file" id="wpFileInp" accept="image/*" class="inp" onchange="setCustomWallpaper(this)" />
@@ -1418,7 +1404,6 @@
         </div>
       </div>
 
-      <!-- Вкладка 2: Пузыри -->
       <div class="c-pane" id="cpane1">
         <div class="krow">
           <span>Скругление сообщений</span>
@@ -1438,7 +1423,6 @@
         </div>
       </div>
 
-      <!-- Вкладка 3: Эффекты -->
       <div class="c-pane" id="cpane2">
         <div class="krow">
           <span>Анимация снега поверх окна</span>
@@ -1453,7 +1437,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ЗВОНКА (100% РАБОЧИЙ WEBRTC + ВИДЕО/АУДИО + ИНДИКАТОРЫ) -->
+  <!-- МОДАЛКА ЗВОНКА -->
   <div id="callMod" class="mod">
     <div class="tg-call-box">
       <div id="callStatusLbl" style="font-size:13px;color:#93c5fd;font-weight:600">Соединение...</div>
@@ -1473,17 +1457,15 @@
         <div class="meter"><i id="callMicMeter"></i></div>
       </div>
 
-      <!-- Кнопки входящего вызова -->
       <div id="incomingControls" class="call-controls" style="display:none">
-        <button class="call-round-btn accept" title="Принять" onclick="acceptIncomingCall()">📞</button>
-        <button class="call-round-btn end" title="Отклонить" onclick="endCall(true)">✕</button>
+        <button type="button" class="call-round-btn accept" title="Принять" onclick="acceptIncomingCall()">📞</button>
+        <button type="button" class="call-round-btn end" title="Отклонить" onclick="endCall(true)">✕</button>
       </div>
 
-      <!-- Кнопки активного вызова -->
       <div id="activeCallControls" class="call-controls">
-        <button id="muteMicBtn" class="call-round-btn" title="Микрофон" onclick="toggleMic()">🎤</button>
-        <button id="toggleCamBtn" class="call-round-btn" title="Камера" onclick="toggleCam()">📷</button>
-        <button class="call-round-btn end" title="Завершить" onclick="endCall(true)">📵</button>
+        <button type="button" id="muteMicBtn" class="call-round-btn" title="Микрофон" onclick="toggleMic()">🎤</button>
+        <button type="button" id="toggleCamBtn" class="call-round-btn" title="Камера" onclick="toggleCam()">📷</button>
+        <button type="button" class="call-round-btn end" title="Завершить" onclick="endCall(true)">📵</button>
       </div>
     </div>
   </div>
@@ -1493,7 +1475,7 @@
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b>Новый контакт или группа</b>
-        <button class="ib" onclick="closeModal('newChatMod')">✕</button>
+        <button type="button" class="ib" onclick="closeModal('newChatMod')">✕</button>
       </div>
       <input id="newChatName" class="inp" placeholder="Название чата или имя контакта" />
       <select id="newChatType" class="inp">
@@ -1510,7 +1492,7 @@
     <div class="box" style="text-align:center">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b>Ваша история</b>
-        <button class="ib" onclick="closeModal('storyMod')">✕</button>
+        <button type="button" class="ib" onclick="closeModal('storyMod')">✕</button>
       </div>
       <div style="padding:36px 16px;border-radius:14px;background:linear-gradient(135deg,#2b5278,#1e3a5f)">
         <div style="font-size:32px;margin-bottom:8px">✈️</div>
@@ -1558,41 +1540,80 @@
     };
 
     const STICKERS = ['👍', '😂', '🔥', '❤️', '🎉', '🤝', '🫡', '😎', '🚀', '💯', '⚡', '👀'];
-
-    /* ================= АВТОРИЗАЦИЯ ================= */
     let isRegMode = false;
-    const t1 = document.getElementById('t1');
-    const t2 = document.getElementById('t2');
-    const regBox = document.getElementById('reg');
 
-    t1.onclick = () => { isRegMode = false; t1.classList.add('on'); t2.classList.remove('on'); regBox.style.display = 'none'; };
-    t2.onclick = () => { isRegMode = true; t2.classList.add('on'); t1.classList.remove('on'); regBox.style.display = 'flex'; };
+    /* ================= НАДЁЖНАЯ АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ ================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      const authForm = document.getElementById('auth');
+      const t1 = document.getElementById('t1');
+      const t2 = document.getElementById('t2');
+      const regBox = document.getElementById('reg');
+      const errEl = document.getElementById('err');
 
-    document.getElementById('auth').onsubmit = (e) => {
-      e.preventDefault();
-      const login = document.getElementById('al').value.trim();
-      const pass = document.getElementById('ap').value.trim();
-      if (!login || !pass) {
-        document.getElementById('err').textContent = 'Введите логин и пароль';
-        return;
+      function setAuthMode(register) {
+        isRegMode = register;
+        t1.classList.toggle('on', !register);
+        t2.classList.toggle('on', register);
+        regBox.style.display = register ? 'flex' : 'none';
+        errEl.textContent = '';
       }
-      const name = isRegMode ? (document.getElementById('rn').value.trim() || login) : login;
-      const username = isRegMode ? (document.getElementById('ru').value.replace('@', '').trim() || login) : login;
-      const bday = isRegMode ? document.getElementById('rb').value.trim() : '';
 
-      state.me = {
-        name,
-        username,
-        phone: '+7 961 515 4599',
-        bday
-      };
-      localStorage.setItem('dotstax_user', JSON.stringify(state.me));
-      initApp();
-    };
+      t1.addEventListener('click', (e) => {
+        e.preventDefault();
+        setAuthMode(false);
+      });
+
+      t2.addEventListener('click', (e) => {
+        e.preventDefault();
+        setAuthMode(true);
+      });
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const login = document.getElementById('al').value.trim();
+        const pass = document.getElementById('ap').value.trim();
+
+        if (!login || !pass) {
+          errEl.textContent = 'Введите логин и пароль';
+          return;
+        }
+
+        const name = isRegMode
+          ? (document.getElementById('rn').value.trim() || login)
+          : login;
+        const username = isRegMode
+          ? (document.getElementById('ru').value.replace(/@/g, '').trim() || login)
+          : login;
+        const bday = isRegMode ? document.getElementById('rb').value.trim() : '';
+
+        state.me = {
+          name,
+          username,
+          phone: '+7 961 515 4599',
+          bday
+        };
+
+        try {
+          localStorage.setItem('dotstax_user', JSON.stringify(state.me));
+        } catch {}
+
+        errEl.textContent = '';
+        initApp();
+      });
+
+      // Авто-вход, если пользователь уже входил ранее
+      try {
+        const savedUser = localStorage.getItem('dotstax_user');
+        if (savedUser) {
+          state.me = JSON.parse(savedUser);
+          initApp();
+        }
+      } catch {}
+    });
 
     function initApp() {
-      const saved = localStorage.getItem('dotstax_user');
-      if (saved && !state.me) state.me = JSON.parse(saved);
       if (!state.me) return;
 
       document.getElementById('auth').style.display = 'none';
@@ -1606,8 +1627,11 @@
     }
 
     function logout() {
-      localStorage.removeItem('dotstax_user');
-      location.reload();
+      try { localStorage.removeItem('dotstax_user'); } catch {}
+      state.me = null;
+      document.getElementById('app').style.display = 'none';
+      document.getElementById('drawerMod').classList.remove('on');
+      document.getElementById('auth').style.display = 'flex';
     }
 
     function syncProfileUI() {
@@ -1636,9 +1660,9 @@
     function saveProfileInfo() {
       state.me.name = document.getElementById('editNameInp').value.trim() || state.me.name;
       state.me.phone = document.getElementById('editPhoneInp').value.trim() || state.me.phone;
-      state.me.username = document.getElementById('editUserInp').value.replace('@', '').trim() || state.me.username;
+      state.me.username = document.getElementById('editUserInp').value.replace(/@/g, '').trim() || state.me.username;
       state.me.bday = document.getElementById('editBdayInp').value.trim();
-      localStorage.setItem('dotstax_user', JSON.stringify(state.me));
+      try { localStorage.setItem('dotstax_user', JSON.stringify(state.me)); } catch {}
       syncProfileUI();
       toggleSetPanel('p-profile');
     }
@@ -1735,7 +1759,9 @@
       if (!text) return;
       pushMessage(state.activeChatId, { out: true, text, time: nowTime() });
       inp.value = '';
-      sendSignal({ type: 'chat-msg', to: state.activeChatId, text, from: state.me.name });
+      if (state.me) {
+        sendSignal({ type: 'chat-msg', to: state.activeChatId, text, from: state.me.name });
+      }
     };
 
     document.getElementById('fileInp').onchange = (e) => {
@@ -1910,6 +1936,7 @@
     };
 
     function connectSignalingSocket() {
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
       try {
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
         ws = new WebSocket(`${proto}//${location.host}`);
@@ -1920,7 +1947,7 @@
           let data;
           try { data = JSON.parse(ev.data); } catch { return; }
 
-          if (data.type === 'chat-msg' && data.from !== state.me.name) {
+          if (data.type === 'chat-msg' && state.me && data.from !== state.me.name) {
             pushMessage(data.to || 'alex', { out: false, text: `${data.from}: ${data.text}`, time: nowTime() });
           }
           if (data.type === 'call-offer') {
@@ -1957,345 +1984,3 @@
         const camSel = document.getElementById('camSelect');
         micSel.innerHTML = '';
         camSel.innerHTML = '';
-        devices.forEach(d => {
-          const opt = document.createElement('option');
-          opt.value = d.deviceId;
-          opt.textContent = d.label || `${d.kind} (${d.deviceId.slice(0, 5)})`;
-          if (d.kind === 'audioinput') micSel.appendChild(opt);
-          if (d.kind === 'videoinput') camSel.appendChild(opt);
-        });
-      } catch {}
-    }
-
-    async function getUserMediaSafe(withVideo) {
-      const micId = document.getElementById('micSelect')?.value;
-      const camId = document.getElementById('camSelect')?.value;
-      const constraints = {
-        audio: micId ? { deviceId: { exact: micId } } : true,
-        video: withVideo ? (camId ? { deviceId: { exact: camId } } : true) : false
-      };
-      try {
-        return await navigator.mediaDevices.getUserMedia(constraints);
-      } catch (err) {
-        if (withVideo) {
-          // Если камера занята/отсутствует, пробуем хотя бы аудио
-          return await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        }
-        throw err;
-      }
-    }
-
-    function createPeerConnection() {
-      const peer = new RTCPeerConnection(rtcConfig);
-      peer.onicecandidate = (e) => {
-        if (e.candidate) {
-          sendSignal({ type: 'call-ice', to: state.activeChatId, candidate: e.candidate });
-        }
-      };
-      peer.ontrack = (e) => {
-        const stream = e.streams[0];
-        document.getElementById('remoteAudio').srcObject = stream;
-        if (stream.getVideoTracks().length > 0) {
-          document.getElementById('callVideoGrid').classList.add('on');
-          document.getElementById('callAvatarWrap').style.display = 'none';
-          document.getElementById('remoteVideo').srcObject = stream;
-        }
-      };
-      peer.onconnectionstatechange = () => {
-        if (peer.connectionState === 'connected') setCallConnectedState();
-        if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) endCall(false);
-      };
-      return peer;
-    }
-
-    async function startCall(withVideo) {
-      const chat = state.chats.find(c => c.id === state.activeChatId);
-      const peerName = chat ? chat.name : 'Собеседник';
-
-      openModal('callMod');
-      document.getElementById('callPeerName').textContent = peerName;
-      document.getElementById('callStatusLbl').textContent = 'Вызов...';
-      document.getElementById('callTimer').textContent = 'Гудки...';
-      document.getElementById('incomingControls').style.display = 'none';
-      document.getElementById('activeCallControls').style.display = 'flex';
-      document.getElementById('callAvatarWrap').style.display = 'flex';
-      document.getElementById('callAvatarWrap').classList.add('incoming');
-      document.getElementById('callVideoGrid').classList.toggle('on', withVideo);
-      if (withVideo) document.getElementById('callAvatarWrap').style.display = 'none';
-
-      isMicMuted = false;
-      isCamOff = !withVideo;
-      updateCallButtonsUI();
-      playRingtone(false);
-
-      try {
-        localStream = await getUserMediaSafe(withVideo);
-        startMicVisualizer(localStream, 'callMicMeter');
-        if (withVideo) {
-          document.getElementById('localVideo').srcObject = localStream;
-        }
-
-        pc = createPeerConnection();
-        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-
-        sendSignal({
-          type: 'call-offer',
-          to: state.activeChatId,
-          fromName: state.me.name,
-          withVideo,
-          offer
-        });
-
-        // Если второго клиента в сети нет, через 2.5 сек переводим в активный режим проверки звука/видео
-        setTimeout(() => {
-          if (pc && pc.connectionState !== 'connected' && document.getElementById('callMod').classList.contains('on')) {
-            if (!ws || ws.readyState !== WebSocket.OPEN) {
-              setCallConnectedState('Активен (Локальный тест WebRTC)');
-            }
-          }
-        }, 2500);
-      } catch (err) {
-        stopRingtone();
-        alert('Не удалось получить доступ к микрофону/камере. Разрешите доступ в браузере.\nОшибка: ' + err.message);
-        endCall(false);
-      }
-    }
-
-    function simulateIncomingCall() {
-      pendingOffer = null;
-      showIncomingCallUI('Алексей (Входящий)', false);
-    }
-
-    function showIncomingCallUI(callerName, withVideo) {
-      openModal('callMod');
-      document.getElementById('callPeerName').textContent = callerName;
-      document.getElementById('callStatusLbl').textContent = withVideo ? 'Входящий видеозвонок...' : 'Входящий аудиозвонок...';
-      document.getElementById('callTimer').textContent = 'DOTstax Звонок';
-      document.getElementById('incomingControls').style.display = 'flex';
-      document.getElementById('activeCallControls').style.display = 'none';
-      document.getElementById('callVideoGrid').classList.remove('on');
-      document.getElementById('callAvatarWrap').style.display = 'flex';
-      document.getElementById('callAvatarWrap').classList.add('incoming');
-      playRingtone(true);
-    }
-
-    async function acceptIncomingCall() {
-      stopRingtone();
-      const withVideo = pendingOffer ? !!pendingOffer.withVideo : false;
-      document.getElementById('incomingControls').style.display = 'none';
-      document.getElementById('activeCallControls').style.display = 'flex';
-
-      try {
-        localStream = await getUserMediaSafe(withVideo);
-        startMicVisualizer(localStream, 'callMicMeter');
-        if (withVideo) {
-          document.getElementById('callVideoGrid').classList.add('on');
-          document.getElementById('callAvatarWrap').style.display = 'none';
-          document.getElementById('localVideo').srcObject = localStream;
-        }
-
-        if (pendingOffer && pendingOffer.offer) {
-          pc = createPeerConnection();
-          localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-          await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer.offer));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          sendSignal({ type: 'call-answer', to: pendingOffer.from, answer });
-        }
-        setCallConnectedState();
-      } catch (err) {
-        alert('Ошибка доступа к микрофону: ' + err.message);
-        endCall(true);
-      }
-    }
-
-    function setCallConnectedState(customLabel) {
-      stopRingtone();
-      document.getElementById('callAvatarWrap').classList.remove('incoming');
-      document.getElementById('callStatusLbl').textContent = customLabel || 'Разговор идёт • Шифрование';
-      callSeconds = 0;
-      clearInterval(callTimerInterval);
-      callTimerInterval = setInterval(() => {
-        callSeconds++;
-        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-        const s = String(callSeconds % 60).padStart(2, '0');
-        document.getElementById('callTimer').textContent = `${m}:${s}`;
-      }, 1000);
-    }
-
-    function toggleMic() {
-      if (!localStream) return;
-      isMicMuted = !isMicMuted;
-      localStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
-      updateCallButtonsUI();
-    }
-
-    async function toggleCam() {
-      if (!localStream) return;
-      const vidTracks = localStream.getVideoTracks();
-      if (vidTracks.length === 0) {
-        try {
-          const vStream = await navigator.mediaDevices.getUserMedia({ video: true });
-          const vTrack = vStream.getVideoTracks()[0];
-          localStream.addTrack(vTrack);
-          if (pc) pc.addTrack(vTrack, localStream);
-          document.getElementById('localVideo').srcObject = localStream;
-          document.getElementById('callVideoGrid').classList.add('on');
-          document.getElementById('callAvatarWrap').style.display = 'none';
-          isCamOff = false;
-        } catch {
-          alert('Камера не найдена');
-        }
-      } else {
-        isCamOff = !isCamOff;
-        vidTracks.forEach(t => t.enabled = !isCamOff);
-      }
-      updateCallButtonsUI();
-    }
-
-    function updateCallButtonsUI() {
-      const micBtn = document.getElementById('muteMicBtn');
-      const camBtn = document.getElementById('toggleCamBtn');
-      micBtn.classList.toggle('muted', isMicMuted);
-      micBtn.textContent = isMicMuted ? '🔇' : '🎤';
-      camBtn.classList.toggle('muted', isCamOff);
-    }
-
-    function endCall(notifyPeer) {
-      stopRingtone();
-      clearInterval(callTimerInterval);
-      if (micAnimId) cancelAnimationFrame(micAnimId);
-      if (notifyPeer) sendSignal({ type: 'call-end', to: state.activeChatId });
-
-      if (localStream) {
-        localStream.getTracks().forEach(t => t.stop());
-        localStream = null;
-      }
-      if (pc) {
-        pc.close();
-        pc = null;
-      }
-      document.getElementById('remoteVideo').srcObject = null;
-      document.getElementById('localVideo').srcObject = null;
-      document.getElementById('callMicMeter').style.width = '0%';
-      closeModal('callMod');
-    }
-
-    /* Индикатор громкости микрофона */
-    function startMicVisualizer(stream, barId) {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const src = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 256;
-        src.connect(analyser);
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        const bar = document.getElementById(barId);
-
-        function tick() {
-          analyser.getByteFrequencyData(data);
-          let sum = 0;
-          for (let i = 0; i < data.length; i++) sum += data[i];
-          const avg = sum / data.length;
-          if (bar) bar.style.width = Math.min(100, avg * 2.4) + '%';
-          micAnimId = requestAnimationFrame(tick);
-        }
-        tick();
-      } catch {}
-    }
-
-    async function testMicLoop() {
-      try {
-        const s = await getUserMediaSafe(false);
-        startMicVisualizer(s, 'settingsMicBar');
-        setTimeout(() => s.getTracks().forEach(t => t.stop()), 6000);
-      } catch (e) {
-        alert('Нет доступа к микрофону: ' + e.message);
-      }
-    }
-
-    /* Генератор гудков/рингтона через Web Audio API (работает без внешних аудиофайлов) */
-    function playRingtone(isIncoming) {
-      stopRingtone();
-      if (!document.getElementById('swRingtone')?.checked) return;
-      try {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const beep = () => {
-          if (!audioCtx) return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = isIncoming ? 520 : 425;
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.7);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.7);
-        };
-        beep();
-        ringInterval = setInterval(beep, isIncoming ? 1400 : 2200);
-      } catch {}
-    }
-
-    function stopRingtone() {
-      clearInterval(ringInterval);
-      if (audioCtx) {
-        try { audioCtx.close(); } catch {}
-        audioCtx = null;
-      }
-    }
-
-    /* ================= СНЕГ (В КАСТОМИЗАЦИИ) ================= */
-    let snowAnim = null;
-    function toggleSnow(on) {
-      const canvas = document.getElementById('snowCanvas');
-      canvas.classList.toggle('on', on);
-      if (!on) {
-        cancelAnimationFrame(snowAnim);
-        return;
-      }
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const flakes = Array.from({ length: 70 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 2.5 + 1,
-        s: Math.random() * 1.2 + 0.4
-      }));
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.beginPath();
-        flakes.forEach(f => {
-          ctx.moveTo(f.x, f.y);
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          f.y += f.s;
-          if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
-        });
-        ctx.fill();
-        snowAnim = requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    /* ================= УТИЛИТЫ ================= */
-    function nowTime() {
-      const d = new Date();
-      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-    }
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
-    }
-
-    // Авто-вход, если пользователь уже входил ранее
-    if (localStorage.getItem('dotstax_user')) {
-      initApp();
-    }
-  </script>
-</body>
-</html>
