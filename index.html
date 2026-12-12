@@ -1604,6 +1604,7 @@
     let recorder = null;
     let chunks = [];
     let dbCache = null;
+    let isDbOpRunning = false;
     let userIndex = [];
     let srTimer = null;
     let listRaf = null;
@@ -1777,19 +1778,19 @@
     function collectAllTakenNumbers(excludeLogin, dbSnapshot) {
       const taken = new Map();
       const db = dbSnapshot || dbCache || {};
-      Object.values(db).forEach(u => {
-        if (!u || typeof u !== "object") return;
-        if (excludeLogin && u.l === excludeLogin) return;
+      const keys = Object.keys(db);
+      for (let i = 0; i < keys.length; i++) {
+        const u = db[keys[i]];
+        if (!u || typeof u !== "object") continue;
+        if (excludeLogin && u.l === excludeLogin) continue;
         if (u.numId) taken.set(normalizeNumberId(u.numId), u.l || u.u);
-      });
-      onlineUsers.forEach(u => {
-        if (excludeLogin && u.login === excludeLogin) return;
+      }
+      for (let i = 0; i < onlineUsers.length; i++) {
+        const u = onlineUsers[i];
+        if (!u || typeof u !== "object") continue;
+        if (excludeLogin && u.login === excludeLogin) continue;
         if (u.numId) taken.set(normalizeNumberId(u.numId), u.login || u.id);
-      });
-      [...serverDirectory, ...remoteMatches].forEach(u => {
-        if (excludeLogin && u.login === excludeLogin) return;
-        if (u.numId) taken.set(normalizeNumberId(u.numId), u.login || u.id);
-      });
+      }
       return taken;
     }
     function ensureUniqueUserNumber(userObj, dbSnapshot) {
@@ -1803,13 +1804,10 @@
       if (!candidate || isOwnerConflict(candidate)) {
         const base = hashToNumberCode((userObj.l || "") + "|" + (userObj.u || ""));
         let n = Number(base.replace(/\D/g, "")) || 100100;
-        let guard = 0;
         candidate = "#DS-" + String(n).padStart(6, "0");
-        while (isOwnerConflict(candidate) && guard < 10000) {
-          n = (n + 1) % 999999;
-          if (n < 100000) n = 100000;
+        for (let guard = 0; guard < 5000 && isOwnerConflict(candidate); guard++) {
+          n = ((n + 1) % 899999) + 100000;
           candidate = "#DS-" + String(n).padStart(6, "0");
-          guard++;
         }
       }
       userObj.numId = candidate;
@@ -2333,7 +2331,7 @@
     function saveWsCfg() { safeStorage.setItem(KW, (wsUrl && wsUrl.value.trim()) || defaultWs()); connectWs(); }
     if (wsUrl) wsUrl.value = getWsUrl();
 
-    /* БАЗА, @USERNAME И УНИКАЛЬНЫЕ НОМЕРА (БЕЗ РЕКУРСИИ) */
+    /* БАЗА, @USERNAME И УНИКАЛЬНЫЕ НОМЕРА */
     function normQuery(q) { return String(q || "").trim().toLowerCase().replace(/^@+/, ""); }
     function isSelfHandle(handle) { if (!me) return false; return normQuery(handle) === normQuery(parseHandle(me.u, me.l)); }
     function parseHandle(u, fallback = "user") {
@@ -2347,21 +2345,20 @@
       const seenNums = new Set();
       const entries = Object.entries(dbObj);
       const ordered = me ? entries.sort(([kA], [kB]) => (kA === me.l ? -1 : kB === me.l ? 1 : 0)) : entries;
-      ordered.forEach(([k, u]) => {
-        if (!u || typeof u !== "object") { delete dbObj[k]; return; }
+      for (let i = 0; i < ordered.length; i++) {
+        const [k, u] = ordered[i];
+        if (!u || typeof u !== "object") { delete dbObj[k]; continue; }
         const h = normQuery(parseHandle(u.u, u.l || k));
         if (!seenOwners.has(h)) { seenOwners.add(h); u.u = "@" + h; }
-        else { delete dbObj[k]; return; }
+        else { delete dbObj[k]; continue; }
         let num = normalizeNumberId(u.numId || hashToNumberCode(u.l || h));
-        let guard = 0;
-        while (seenNums.has(num) && guard < 10000) {
-          const next = (Number(num.replace(/\D/g, "")) || 100100) + 1;
+        for (let guard = 0; guard < 5000 && seenNums.has(num); guard++) {
+          const next = ((Number(num.replace(/\D/g, "")) || 100100) % 899999) + 100000;
           num = "#DS-" + String(next).padStart(6, "0");
-          guard++;
         }
         seenNums.add(num);
         u.numId = num;
-      });
+      }
       return dbObj;
     }
     function isHandleTaken(handle, excludeLogin) {
@@ -2383,20 +2380,22 @@
           m: [{ type: "text", t: "🤖 Бот активных сеансов DOTstax. Команда: /sessions", o: 0 }]
         });
       }
-      u.ch.forEach(c => {
-        if (!c || typeof c !== "object") return;
+      for (let i = 0; i < u.ch.length; i++) {
+        const c = u.ch[i];
+        if (!c || typeof c !== "object") continue;
         if (!c.kind) c.kind = (c.id === 999 || c.id === 1) ? "personal" : (c.peerHandle ? "personal" : "group");
         if (c.archived === undefined) c.archived = false;
         if (!c.customBg) c.customBg = "";
         if (!Array.isArray(c.m)) c.m = [];
-      });
+      }
       return u;
     }
     function rebuildIndex() {
       const vals = Object.values(dbCache || {});
       const byHandle = new Map();
-      vals.forEach(u => {
-        if (!u || typeof u !== "object") return;
+      for (let i = 0; i < vals.length; i++) {
+        const u = vals[i];
+        if (!u || typeof u !== "object") continue;
         const h = parseHandle(u.u, u.l);
         const key = normQuery(h);
         const num = normalizeNumberId(u.numId || hashToNumberCode(u.l || h));
@@ -2412,7 +2411,7 @@
             isSelf: Boolean(me && u.l === me.l)
           });
         }
-      });
+      }
       userIndex = Array.from(byHandle.values());
     }
     function loadDB() {
@@ -2434,20 +2433,31 @@
         };
       }
       dbCache = db;
-      Object.values(dbCache).forEach(u => ensureBot(u, dbCache));
+      const keys = Object.keys(dbCache);
+      for (let i = 0; i < keys.length; i++) ensureBot(dbCache[keys[i]], dbCache);
       dedupeSingleOwnerByHandle(dbCache);
       safeStorage.setItem(DB_KEY, JSON.stringify(dbCache));
       rebuildIndex();
       return dbCache;
     }
     function saveDB(d) {
-      const merged = { ...(dbCache || {}), ...(d || {}) };
-      dbCache = merged;
-      Object.values(dbCache).forEach(u => ensureBot(u, dbCache));
-      dedupeSingleOwnerByHandle(dbCache);
-      lastEmptyQueryKey = "";
-      safeStorage.setItem(DB_KEY, JSON.stringify(dbCache));
-      rebuildIndex();
+      if (isDbOpRunning) return dbCache || {};
+      isDbOpRunning = true;
+      try {
+        const base = dbCache && typeof dbCache === "object" ? dbCache : {};
+        const patch = d && typeof d === "object" ? d : {};
+        const merged = Object.assign({}, base, patch);
+        dbCache = merged;
+        const keys = Object.keys(dbCache);
+        for (let i = 0; i < keys.length; i++) ensureBot(dbCache[keys[i]], dbCache);
+        dedupeSingleOwnerByHandle(dbCache);
+        lastEmptyQueryKey = "";
+        safeStorage.setItem(DB_KEY, JSON.stringify(dbCache));
+        rebuildIndex();
+        return dbCache;
+      } finally {
+        isDbOpRunning = false;
+      }
     }
     function sv() { if (!me) return; ensureBot(me, dbCache); saveDB({ [me.l]: me }); }
     function sendWsAuth() {
@@ -2535,8 +2545,10 @@
       const dt = new Date().toLocaleString("ru-RU");
       u.sessions.unshift({ dev, dt, active: 1 });
       u.sessions = u.sessions.slice(0, 8);
-      const bot = Array.isArray(u.ch) ? u.ch.find(x => x.id === 999) : null;
-      if (bot) bot.m.push({ type: "text", t: "🛡 Новый вход\nУстройство: " + dev + "\nВремя: " + dt + "\nСеансов: " + u.sessions.length, o: 0 });
+      const bot = Array.isArray(u.ch) ? u.ch.find(x => x && x.id === 999) : null;
+      if (bot && Array.isArray(bot.m)) {
+        bot.m.push({ type: "text", t: "🛡 Новый вход\nУстройство: " + dev + "\nВремя: " + dt + "\nСеансов: " + u.sessions.length, o: 0 });
+      }
     }
 
     function handleAuthSubmit(ev) {
@@ -3128,8 +3140,9 @@
       r.onload = () => {
         const imp = safeJsonParse(r.result, null);
         if (imp && typeof imp === "object") {
-          const merged = { ...(loadDB()), ...imp };
-          Object.values(merged).forEach(u => ensureBot(u, merged));
+          const merged = Object.assign({}, loadDB(), imp);
+          const keys = Object.keys(merged);
+          for (let i = 0; i < keys.length; i++) ensureBot(merged[keys[i]], merged);
           saveDB(merged);
           renderDbList(dbSr.value);
           drawLists();
