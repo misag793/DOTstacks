@@ -174,7 +174,8 @@
     }
     body.theme-light .row:hover,
     body.theme-light .sitem:hover,
-    body.theme-light .me:hover {
+    body.theme-light .me:hover,
+    body.theme-light .tg-set-row:hover {
       background: rgba(15, 23, 42, .08);
     }
     body.theme-light .in {
@@ -831,6 +832,150 @@
       animation: pop .25s ease;
     }
 
+    /* СТИЛЬ НАСТРОЕК КАК НА СКРИНШОТЕ */
+    .tg-settings-box {
+      width: 420px;
+      max-width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: rgba(24, 24, 28, .92) !important;
+      border: 1px solid rgba(255, 255, 255, .14);
+      animation: pop .24s ease;
+    }
+    .tg-set-top {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(24, 24, 28, .96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+    .tg-set-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 16px 2px;
+      gap: 6px;
+    }
+    .tg-big-av {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e57399, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+    }
+    .tg-set-card {
+      margin: 0 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .08);
+      overflow: hidden;
+    }
+    .tg-set-row {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      color: inherit;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background .14s;
+    }
+    .tg-set-row:last-child {
+      border-bottom: none;
+    }
+    .tg-set-row:hover {
+      background: rgba(255, 255, 255, .07);
+    }
+    .tg-row-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .tg-sq-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .tg-row-title {
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .tg-row-sub {
+      font-size: 12px;
+      opacity: .58;
+      margin-top: 2px;
+    }
+    .tg-row-val {
+      font-size: 13.5px;
+      color: #60a5fa;
+      white-space: nowrap;
+    }
+    .tg-set-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px 14px;
+      background: rgba(0, 0, 0, .24);
+      border-top: 1px solid rgba(255, 255, 255, .06);
+      font-size: 13px;
+    }
+    .tg-set-panel.on {
+      display: flex;
+    }
+    .tg-custom-bottom-wrap {
+      margin: 2px 14px 0;
+    }
+    .tg-custom-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, .45);
+      background: linear-gradient(135deg, rgba(56, 189, 248, .25), rgba(147, 51, 234, .25));
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .15s, background .15s;
+    }
+    .tg-custom-btn:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(56, 189, 248, .35), rgba(147, 51, 234, .35));
+    }
+
     .c-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1070,34 +1215,6 @@
     .hang {
       background: linear-gradient(135deg, #ef4444, #b91c1c);
       box-shadow: 0 6px 20px rgba(239, 68, 68, .4);
-    }
-    .sitem {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, .06);
-      border: 1px solid rgba(255, 255, 255, .12);
-      cursor: pointer;
-      transition: .15s;
-      font-size: 14px;
-    }
-    .sitem:hover {
-      background: rgba(255, 255, 255, .15);
-    }
-    .subp {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(0, 0, 0, .25);
-      border: 1px solid rgba(255, 255, 255, .12);
-      font-size: 13px;
-    }
-    .subp.on {
-      display: flex;
     }
     .pill {
       font-size: 11px;
@@ -1512,7 +1629,7 @@
     </div>
   </div>
 
-  <!-- ПРОФИЛЬ, БАЗА, НАСТРОЙКИ, ЗВОНКИ И КАМЕРА -->
+  <!-- ПРОФИЛЬ, БАЗА, ПЕРЕДЕЛАННЫЕ НАСТРОЙКИ, ЗВОНКИ И КАМЕРА -->
   <div id="pm" class="mod">
     <div class="gl box">
       <div style="display:flex;justify-content:space-between"><b>Изменить профиль</b><button class="ib" type="button" onclick="pm.classList.remove('on')">✕</button></div>
@@ -1544,26 +1661,191 @@
   </div>
 
   <div id="sm" class="mod">
-    <div class="gl box">
-      <div style="display:flex;justify-content:space-between"><b>Настройки</b><button class="ib" type="button" onclick="sm.classList.remove('on')">✕</button></div>
-      <div class="sitem" onclick="openProfile()"><span>ⓘ Изменить профиль, год и баннер</span><span>›</span></div>
-      <div class="sitem" onclick="event.stopPropagation()"><span>❄️ Снегопад на весь экран</span><input id="swSnowSm" type="checkbox" class="sw" checked onchange="setSnowEnabled(this.checked)" /></div>
-      <div class="sitem" onclick="pNotif.classList.toggle('on')"><span>🔔 Уведомления и рингтон iPhone</span><input id="swNotif" type="checkbox" class="sw" checked onclick="event.stopPropagation()" /></div>
-      <div id="pNotif" class="subp">
-        <div class="krow"><span>Рингтон / гудок</span><select id="ringSel" class="inp" style="width:auto;padding:6px 10px" onchange="syncRingSelect(this.value)"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
-        <button class="ib" type="button" style="width:100%;font-size:12.5px" onclick="previewRingtone()">🎵 Прослушать Reflection</button>
+    <div class="gl tg-settings-box">
+      <div class="tg-set-top">
+        <button class="ib" type="button" style="border:none;background:none;font-size:18px" onclick="sm.classList.remove('on')">←</button>
+        <b style="font-size:16px">Settings</b>
+        <div style="display:flex;gap:4px">
+          <button class="ib" type="button" style="border:none;background:none" onclick="openProfile()">✏️</button>
+          <button class="ib" type="button" style="border:none;background:none" onclick="openCustomMenu()">🎨</button>
+        </div>
       </div>
-      <div class="sitem" onclick="pPriv.classList.toggle('on')"><span>🔒 Конфиденциальность</span><span>›</span></div>
-      <div id="pPriv" class="subp">
-        <label class="krow"><span>Скрывать статус в сети</span><input id="swHideOnl" type="checkbox" class="sw" /></label>
-        <label class="krow"><span>Шумодав и эхоподав в звонках</span><input id="swNs" type="checkbox" class="sw" checked /></label>
+
+      <div class="tg-set-hero">
+        <div id="setBigAv" class="tg-big-av">DS</div>
+        <div id="setHeroName" style="font-size:20px;font-weight:700;margin-top:4px">User</div>
+        <div id="setHeroStatus" style="font-size:13px;color:#60a5fa">online</div>
       </div>
-      <div class="sitem" onclick="pChat.classList.toggle('on')"><span>💬 Настройки чатов</span><span>›</span></div>
-      <div id="pChat" class="subp">
-        <label class="krow"><span>Отправка по Enter</span><input id="swEnter" type="checkbox" class="sw" checked /></label>
+
+      <div class="tg-set-card">
+        <button type="button" class="tg-set-row" onclick="openProfile()">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#34c759">📞</span>
+            <div>
+              <div id="setNumVal" class="tg-row-title">#DS-000100</div>
+              <div class="tg-row-sub">Phone / ID</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+        <button type="button" class="tg-set-row" onclick="openProfile()">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#0a84ff">@</span>
+            <div>
+              <div id="setHandleVal" class="tg-row-title">@user</div>
+              <div class="tg-row-sub">Username</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
       </div>
-      <div class="sitem" onclick="event.stopPropagation()"><span>👁 Масштаб по умолчанию</span><input id="swScale" type="checkbox" class="sw" checked onchange="document.documentElement.style.setProperty('--sc',this.checked?1:.94)" /></div>
-      <button class="btn" type="button" onclick="sm.classList.remove('on');openCustomMenu()">🎨 Открыть Кастом</button>
+
+      <div class="tg-set-card">
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('pNotif')">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#ff3b30">🔔</span>
+            <div>
+              <div class="tg-row-title">Notifications and Sounds</div>
+              <div class="tg-row-sub">iPhone Reflection • Звуки звонков</div>
+            </div>
+          </div>
+          <span id="setRingBadge" class="tg-row-val">Reflection</span>
+        </button>
+        <div id="pNotif" class="tg-set-panel">
+          <label class="krow"><span>Звук звонков и уведомлений</span><input id="swNotif" type="checkbox" class="sw" checked /></label>
+          <div class="krow"><span>Рингтон / гудок</span><select id="ringSel" class="inp" style="width:auto;padding:6px 10px" onchange="syncRingSelect(this.value)"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
+          <button class="ib" type="button" style="width:100%;font-size:12.5px" onclick="previewRingtone()">🎵 Прослушать Reflection</button>
+        </div>
+
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('pData')">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#30d158">🗄</span>
+            <div>
+              <div class="tg-row-title">Data and Storage</div>
+              <div class="tg-row-sub">Снегопад, очистка кэша, WS-сервер</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+        <div id="pData" class="tg-set-panel">
+          <label class="krow"><span>❄️ Снегопад на весь экран</span><input id="swSnowSm" type="checkbox" class="sw" checked onchange="setSnowEnabled(this.checked)" /></label>
+          <button class="ib" type="button" style="width:100%;font-size:12.5px" onclick="sm.classList.remove('on');dbm.classList.add('on');renderDbList('')">👥 База пользователей и экспорт</button>
+        </div>
+
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('pPriv')">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#8e8e93">🔑</span>
+            <div>
+              <div class="tg-row-title">Privacy and Security</div>
+              <div class="tg-row-sub">Статус в сети и шумоподавление</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+        <div id="pPriv" class="tg-set-panel">
+          <label class="krow"><span>Скрывать статус в сети</span><input id="swHideOnl" type="checkbox" class="sw" /></label>
+          <label class="krow"><span>Шумодав и эхоподав в звонках</span><input id="swNs" type="checkbox" class="sw" checked /></label>
+        </div>
+
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('pGen')">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#636366">⚙</span>
+            <div>
+              <div class="tg-row-title">General Settings</div>
+              <div class="tg-row-sub">Отправка по Enter и масштаб</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+        <div id="pGen" class="tg-set-panel">
+          <label class="krow"><span>Отправка по Enter</span><input id="swEnter" type="checkbox" class="sw" checked /></label>
+          <label class="krow"><span>Масштаб по умолчанию</span><input id="swScale" type="checkbox" class="sw" checked onchange="document.documentElement.style.setProperty('--sc',this.checked?1:.94)" /></label>
+        </div>
+
+        <button type="button" class="tg-set-row" onclick="sm.classList.remove('on');add.click()">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#0a84ff">📁</span>
+            <div>
+              <div class="tg-row-title">Chat Folders</div>
+              <div class="tg-row-sub">Личные, группы, каналы, архив</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+
+        <button type="button" class="tg-set-row" onclick="sm.classList.remove('on');memeBtn.click()">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#ff2d55">♥</span>
+            <div>
+              <div class="tg-row-title">Stickers, Memes and GIF</div>
+              <div class="tg-row-sub">Русские мемы и быстрые гифки</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+
+        <button type="button" class="tg-set-row" onclick="refreshAudioDevices();toggleSetPanel('pAv')">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#32d74b">🔊</span>
+            <div>
+              <div class="tg-row-title">Speakers and Camera</div>
+              <div class="tg-row-sub">Устройства вывода звука и микрофон</div>
+            </div>
+          </div>
+          <span id="setSpkBadge" class="tg-row-val">Auto</span>
+        </button>
+        <div id="pAv" class="tg-set-panel">
+          <div class="krow"><span>Микрофон</span><select id="micDevSel" class="inp" style="width:190px;padding:6px 8px;font-size:12px" onchange="savePreferredDevices()"><option value="">По умолчанию</option></select></div>
+          <div class="krow"><span>Динамик / выход</span><select id="spkDevSel" class="inp" style="width:190px;padding:6px 8px;font-size:12px" onchange="applySpeakerDevice()"><option value="">По умолчанию</option></select></div>
+          <button class="ib" type="button" style="width:100%;font-size:12px" onclick="refreshAudioDevices()">🔄 Обновить список устройств</button>
+        </div>
+
+        <button type="button" class="tg-set-row" onclick="sm.classList.remove('on');pushMsg({type:'text',t:'/sessions',o:1},999);handleBotCommand('/sessions');cid=999;draw()">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#007aff">💻</span>
+            <div>
+              <div class="tg-row-title">Devices</div>
+              <div class="tg-row-sub">Активные сеансы входа</div>
+            </div>
+          </div>
+          <span id="setDevCnt" class="tg-row-val">1</span>
+        </button>
+
+        <div class="tg-set-row" style="cursor:default">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#5e5ce6">🌐</span>
+            <div>
+              <div class="tg-row-title">Language</div>
+              <div class="tg-row-sub">Интерфейс мессенджера</div>
+            </div>
+          </div>
+          <span class="tg-row-val">Русский</span>
+        </div>
+
+        <button type="button" class="tg-set-row" onclick="toggleSetPanel('pKeys')">
+          <div class="tg-row-left">
+            <span class="tg-sq-ico" style="background:#ff9f0a">⌨</span>
+            <div>
+              <div class="tg-row-title">Keyboard Shortcuts</div>
+              <div class="tg-row-sub">Enter — отправить, /sessions — сеансы</div>
+            </div>
+          </div>
+          <span style="opacity:.45">›</span>
+        </button>
+        <div id="pKeys" class="tg-set-panel">
+          <div><b>Enter</b> — отправить сообщение</div>
+          <div><b>Shift + Enter</b> — перенос строки</div>
+          <div><b>/sessions</b> (в боте) — список сеансов</div>
+        </div>
+      </div>
+
+      <!-- КНОПКА КАСТОМА ПЕРЕНЕСЕНА ВНИЗ НАСТРОЕК -->
+      <div class="tg-custom-bottom-wrap">
+        <button type="button" class="tg-custom-btn" onclick="sm.classList.remove('on');openCustomMenu()">
+          <span>🎨</span>
+          <span>Кастом DOTstax</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1572,7 +1854,8 @@
       <b id="callPeer">Голосовой звонок</b>
       <div id="callRing" class="call-ring">📞</div>
       <div id="callTimer" style="font-size:20px;font-weight:700">00:00</div>
-      <div id="callSt" style="font-size:12.5px;opacity:.82">Соединение...</div>
+      <div id="callSt" style="font-size:12.5px;opacity:.85">Соединение...</div>
+      <div id="callDiag" style="font-size:11px;opacity:.68;background:rgba(0,0,0,.25);padding:6px 10px;border-radius:10px">ICE: — • RemoteAudio: нет</div>
       <div style="font-size:11px;opacity:.65;text-align:left;margin-top:4px">Ваш микрофон</div>
       <div class="meter"><i id="micBar"></i></div>
       <div style="font-size:11px;opacity:.65;text-align:left;margin-top:4px">Голос собеседника (входящий аудиопоток)</div>
@@ -1582,9 +1865,10 @@
         <button id="declineBtn" class="btn hang" type="button">✕ Отклонить</button>
         <button id="acceptBtn" class="btn btn-ok" type="button">📞 Ответить</button>
       </div>
-      <div id="activeActions" style="display:flex;gap:10px;justify-content:center;margin-top:8px;flex-wrap:wrap">
-        <button id="muteBtn" class="ib" type="button" style="width:auto;padding:0 14px;font-size:13px">🎙 Микрофон вкл</button>
-        <button id="spkBtn" class="ib active" type="button" style="width:auto;padding:0 14px;font-size:13px">🔊 Динамик</button>
+      <div id="activeActions" style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+        <button id="muteBtn" class="ib" type="button" style="width:auto;padding:0 12px;font-size:12.5px">🎙 Микрофон вкл</button>
+        <button id="spkBtn" class="ib active" type="button" style="width:auto;padding:0 12px;font-size:12.5px">🔊 Динамик</button>
+        <button id="testVoiceBtn" class="ib" type="button" style="width:auto;padding:0 12px;font-size:12.5px" onclick="event.stopPropagation();unlockCallAudio()">▶ Включить звук</button>
         <button id="hangBtn" class="btn hang" type="button">Завершить</button>
       </div>
     </div>
@@ -1660,6 +1944,8 @@
     let callInt = null;
     let muted = 0;
     let speakerOn = 1;
+    let preferredMicId = "";
+    let preferredSpkId = "";
     let stream = null;
     let recorder = null;
     let chunks = [];
@@ -1678,6 +1964,58 @@
     let customBannerImg = "";
     let newStoryImg = "";
     let activeStoryId = null;
+
+    function toggleSetPanel(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("on");
+    }
+
+    function syncSettingsModalHeader() {
+      const displayName = (me && me.n) || "User";
+      const displayHandle = (me && me.u) || "@user";
+      const numStr = (me && me.numId) || "#DS-000100";
+      if (setBigAv) setBigAv.textContent = (displayName || displayHandle).slice(0, 2).toUpperCase();
+      if (setHeroName) setHeroName.textContent = displayName;
+      if (setHeroStatus) setHeroStatus.textContent = (ws && ws.readyState === 1) ? "online" : "offline";
+      if (setNumVal) setNumVal.textContent = numStr;
+      if (setHandleVal) setHandleVal.textContent = displayHandle;
+      if (setRingBadge) {
+        const rk = (ringSel && ringSel.value) || "reflection";
+        setRingBadge.textContent = rk === "reflection" ? "Reflection" : (rk === "marimba" ? "Marimba" : "Opening");
+      }
+      if (setDevCnt) setDevCnt.textContent = String((me && Array.isArray(me.sessions) && me.sessions.length) || 1);
+      if (setSpkBadge) setSpkBadge.textContent = preferredSpkId ? "Custom" : "Auto";
+    }
+
+    async function refreshAudioDevices() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devs = await navigator.mediaDevices.enumerateDevices();
+        const mics = devs.filter(d => d.kind === "audioinput");
+        const spks = devs.filter(d => d.kind === "audiooutput");
+        if (micDevSel) {
+          micDevSel.innerHTML = `<option value="">По умолчанию</option>` + mics.map((d, i) => `<option value="${d.deviceId}">${d.label || ("Микрофон " + (i + 1))}</option>`).join("");
+          micDevSel.value = preferredMicId || "";
+        }
+        if (spkDevSel) {
+          spkDevSel.innerHTML = `<option value="">По умолчанию</option>` + spks.map((d, i) => `<option value="${d.deviceId}">${d.label || ("Динамик " + (i + 1))}</option>`).join("");
+          spkDevSel.value = preferredSpkId || "";
+        }
+      } catch (_) {}
+    }
+
+    function savePreferredDevices() {
+      preferredMicId = (micDevSel && micDevSel.value) || "";
+      syncSettingsModalHeader();
+    }
+
+    async function applySpeakerDevice() {
+      preferredSpkId = (spkDevSel && spkDevSel.value) || "";
+      syncSettingsModalHeader();
+      if (remAudio && typeof remAudio.setSinkId === "function" && preferredSpkId) {
+        try { await remAudio.setSinkId(preferredSpkId); } catch (_) {}
+      }
+    }
 
     function makeSvgGifDataUrl(label, bg1, bg2, emoji) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
@@ -2050,6 +2388,7 @@
         ringtone: (ringSel && ringSel.value) || cur.ringtone || "reflection"
       };
       safeStorage.setItem(KCU, JSON.stringify(data));
+      syncSettingsModalHeader();
     }
 
     function renderParticles(enabled) {
@@ -2111,6 +2450,7 @@
       if (prevNum) prevNum.textContent = numStr;
       if (prevBirth) { prevBirth.textContent = birthStr; prevBirth.style.display = birthStr ? "inline-flex" : "none"; }
       if (prevAv) prevAv.textContent = initials;
+      syncSettingsModalHeader();
       renderGiftsUI();
     }
 
@@ -2450,7 +2790,6 @@
         const ctx = ensureRingCtx();
         if (!ctx) return;
         const now = ctx.currentTime;
-        // Характерный перебор iPhone Reflection (D5 -> A5 -> B5 -> D6 -> B5 -> A5 -> F#5 -> D5)
         const phrase = isDialTone
           ? [
               { f: 587.33, t: 0.00, d: 0.24 },
@@ -2879,21 +3218,24 @@
         ws = new WebSocket(getWsUrl());
       } catch (_) {
         wsBadge.textContent = "Оффлайн";
+        syncSettingsModalHeader();
         return;
       }
       ws.onopen = () => {
         wsBadge.textContent = "Онлайн";
+        syncSettingsModalHeader();
         sendWsAuth();
         if (normQuery(sr.value)) requestServerSearch(sr.value);
       };
       ws.onclose = () => {
         wsBadge.textContent = "Оффлайн";
+        syncSettingsModalHeader();
         onlineUsers = [];
         lastEmptyQueryKey = "";
         syncOnlineHandles();
         scheduleLists();
       };
-      ws.onerror = () => { wsBadge.textContent = "Оффлайн"; };
+      ws.onerror = () => { wsBadge.textContent = "Оффлайн"; syncSettingsModalHeader(); };
       ws.onmessage = async ev => {
         const d = safeJsonParse(ev.data, null);
         if (!d || typeof d !== "object") return;
@@ -2941,6 +3283,7 @@
           }
           await playRemoteAudioNow();
           callSt.textContent = "Связь HD активна • Собеседник подключён";
+          updateCallDiag();
           startCallTimer();
         } else if (d.type === "ice" && d.cand) {
           if (pc && pc.remoteDescription && pc.remoteDescription.type) {
@@ -3402,9 +3745,22 @@
       r.readAsText(f);
       impFile.value = "";
     };
-    sBtn.onclick = () => sm.classList.add("on");
+    sBtn.onclick = () => {
+      syncSettingsModalHeader();
+      refreshAudioDevices();
+      sm.classList.add("on");
+    };
 
     /* ЗВОНКИ И ВЫВОД ГОЛОСА СОБЕСЕДНИКА */
+    function updateCallDiag() {
+      if (!callDiag) return;
+      const ice = pc ? pc.iceConnectionState : "none";
+      const conn = pc ? pc.connectionState : "none";
+      const tracks = remoteAudioStream ? remoteAudioStream.getAudioTracks().length : 0;
+      const paused = remAudio ? remAudio.paused : true;
+      callDiag.textContent = `ICE: ${ice} (${conn}) • Треков: ${tracks} • Плеер: ${paused ? "пауза" : "играет"}`;
+    }
+
     function startCallTimer() {
       clearInterval(callInt);
       callSec = 0;
@@ -3412,6 +3768,7 @@
       callInt = setInterval(() => {
         callSec++;
         callTimer.textContent = String(Math.floor(callSec / 60)).padStart(2, "0") + ":" + String(callSec % 60).padStart(2, "0");
+        updateCallDiag();
       }, 1000);
     }
     function setCallModeUI(mode) {
@@ -3431,6 +3788,9 @@
       remAudio.srcObject = rs;
       remAudio.muted = !speakerOn;
       remAudio.volume = speakerOn ? 1 : 0.25;
+      if (typeof remAudio.setSinkId === "function" && preferredSpkId) {
+        remAudio.setSinkId(preferredSpkId).catch(() => {});
+      }
 
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -3442,7 +3802,7 @@
             remoteAnalyser = remoteAudioCtx.createAnalyser();
             remoteAnalyser.fftSize = 256;
             remoteGainNode = remoteAudioCtx.createGain();
-            remoteGainNode.gain.value = speakerOn ? 1 : 0.2;
+            remoteGainNode.gain.value = speakerOn ? 1.2 : 0.25;
             src.connect(remoteAnalyser);
             remoteAnalyser.connect(remoteGainNode);
             remoteGainNode.connect(remoteAudioCtx.destination);
@@ -3451,6 +3811,7 @@
       } catch (_) {}
 
       playRemoteAudioNow();
+      updateCallDiag();
     }
 
     async function playRemoteAudioNow() {
@@ -3465,6 +3826,7 @@
         remAudio.volume = speakerOn ? 1 : 0.25;
         try { await remAudio.play(); } catch (_) {}
       }
+      updateCallDiag();
     }
 
     function unlockCallAudio() {
@@ -3526,14 +3888,20 @@
       pc = new RTCPeerConnection({
         iceServers: [
           { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" }
+          { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" }
         ]
       });
 
       const ns = swNs ? swNs.checked : true;
-      localAudio = await navigator.mediaDevices.getUserMedia({
-        audio: { noiseSuppression: ns, echoCancellation: ns, autoGainControl: ns, channelCount: 1 }
-      });
+      const audioConstraints = {
+        noiseSuppression: ns,
+        echoCancellation: ns,
+        autoGainControl: ns,
+        channelCount: 1
+      };
+      if (preferredMicId) audioConstraints.deviceId = { exact: preferredMicId };
+      localAudio = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
       localAudio.getAudioTracks().forEach(t => {
         t.enabled = !muted;
         pc.addTrack(t, localAudio);
@@ -3545,7 +3913,18 @@
         callSt.textContent = "Связь HD активна • Аудио идёт";
       };
 
+      pc.oniceconnectionstatechange = () => {
+        updateCallDiag();
+        if (pc && (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed")) {
+          stopReflectionDialTone();
+          stopRingtone();
+          playRemoteAudioNow();
+          callSt.textContent = "Связь HD активна";
+        }
+      };
+
       pc.onconnectionstatechange = () => {
+        updateCallDiag();
         if (!pc) return;
         if (pc.connectionState === "connected") {
           stopReflectionDialTone();
@@ -3564,6 +3943,7 @@
       };
 
       startMeters(localAudio);
+      updateCallDiag();
     }
 
     function showIncomingCall(d) {
@@ -3574,6 +3954,7 @@
       callPeer.textContent = `Входящий: ${d.fromName || parseHandle(d.fromUser, d.from)}`;
       callTimer.textContent = "Входящий вызов";
       callSt.textContent = "iPhone Reflection";
+      updateCallDiag();
       setCallModeUI("incoming");
       callMod.classList.add("on");
       startRingtone();
@@ -3601,207 +3982,3 @@
         }
         await playRemoteAudioNow();
         callSt.textContent = "Связь HD активна";
-        startCallTimer();
-      } catch (_) { endCallUI(true); }
-    };
-
-    declineBtn.onclick = () => {
-      stopRingtone();
-      stopReflectionDialTone();
-      const target = (incomingOffer && incomingOffer.from) || callPeerId;
-      incomingOffer = null;
-      if (target && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "call-end", to: target }));
-      endCallUI(false);
-    };
-
-    testRingBtn.onclick = () => {
-      const a = me && me.ch ? me.ch.find(c => c.id === cid) : null;
-      showIncomingCall({ from: peerWsId || "demo-peer", fromName: (a && a.n) || "iPhone Caller", fromUser: (a && a.peerHandle) || "@iphone_demo", sdp: null });
-    };
-
-    callBtn.onclick = async () => {
-      const a = me && me.ch ? me.ch.find(c => c.id === cid) : null;
-      const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
-      if (!owner) return alert("Звонить можно только существующим пользователям.");
-      const target = owner.wsId || peerWsId || null;
-      if (!target || !ws || ws.readyState !== 1) return alert("Пользователь оффлайн.");
-      callPeerId = target;
-      callPeer.textContent = "Звонок: " + (owner.name || (a && a.n) || target);
-      callSt.textContent = "Гудок Reflection...";
-      callTimer.textContent = "Вызов...";
-      setCallModeUI("active");
-      callMod.classList.add("on");
-      startReflectionDialTone();
-      try {
-        await createPeer(target);
-        const offer = await pc.createOffer({ offerToReceiveAudio: true });
-        await pc.setLocalDescription(offer);
-        ws.send(JSON.stringify({ type: "call-offer", to: target, sdp: offer, fromUser: me.u, fromNum: me.numId, fromName: me.n }));
-      } catch (_) { endCallUI(false); }
-    };
-
-    muteBtn.onclick = () => {
-      if (!localAudio) return;
-      muted = !muted;
-      localAudio.getAudioTracks().forEach(t => { t.enabled = !muted; });
-      muteBtn.textContent = muted ? "🔇 Микрофон выкл" : "🎙 Микрофон вкл";
-    };
-
-    spkBtn.onclick = () => {
-      speakerOn = !speakerOn;
-      remAudio.muted = !speakerOn;
-      remAudio.volume = speakerOn ? 1 : 0.2;
-      if (remoteGainNode) remoteGainNode.gain.value = speakerOn ? 1 : 0.2;
-      playRemoteAudioNow();
-      spkBtn.classList.toggle("active", speakerOn);
-      spkBtn.textContent = speakerOn ? "🔊 Динамик" : "🔈 Наушник";
-    };
-
-    function endCallUI(send) {
-      stopRingtone();
-      stopReflectionDialTone();
-      incomingOffer = null;
-      pendingIce = [];
-      if (send && callPeerId && ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "call-end", to: callPeerId }));
-      clearInterval(callInt);
-      cancelAnimationFrame(lvlRaf);
-      micBar.style.width = "0%";
-      if (peerBar) peerBar.style.width = "0%";
-      callRing.style.transform = "";
-      if (localAudio) { localAudio.getTracks().forEach(t => t.stop()); localAudio = null; }
-      if (remoteAudioStream) { remoteAudioStream.getTracks().forEach(t => t.stop()); remoteAudioStream = null; }
-      if (pc) { pc.close(); pc = null; }
-      if (ac) { ac.close().catch(() => {}); ac = null; }
-      if (remoteAudioCtx) { remoteAudioCtx.close().catch(() => {}); remoteAudioCtx = null; }
-      analyser = null;
-      remoteAnalyser = null;
-      remoteGainNode = null;
-      remAudio.srcObject = null;
-      muted = 0;
-      speakerOn = 1;
-      remAudio.muted = false;
-      muteBtn.textContent = "🎙 Микрофон вкл";
-      spkBtn.classList.add("active");
-      spkBtn.textContent = "🔊 Динамик";
-      callPeerId = null;
-      callMod.classList.remove("on");
-    }
-    hangBtn.onclick = () => endCallUI(true);
-
-    let mediaMode = "photo";
-    async function openMedia(mode) {
-      mediaMode = mode;
-      mediaTitle.textContent = mode === "photo" ? "Камера" : "Видеокружочек";
-      snapBtn.style.display = mode === "photo" ? "inline-block" : "none";
-      recBtn.style.display = mode === "circle" ? "inline-block" : "none";
-      recBtn.textContent = "⏺ Начать кружочек";
-      mediaHint.textContent = "Запуск камеры...";
-      mediaMod.classList.add("on");
-      try {
-        const constraints = mode === "circle"
-          ? { video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } }, audio: true }
-          : { video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } }, audio: false };
-        stream = await navigator.mediaDevices.getUserMedia(constraints);
-        camVid.srcObject = stream;
-        await camVid.play().catch(() => {});
-        mediaHint.textContent = mode === "circle" ? "Нажмите «Начать кружочек» (до 15 сек)" : "Наведите камеру и нажмите «Сделать фото»";
-      } catch (_) {
-        if (mode === "circle") {
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-            camVid.srcObject = stream;
-            await camVid.play().catch(() => {});
-            mediaHint.textContent = "Камера запущена без звука. Нажмите «Начать кружочек»";
-            return;
-          } catch (__) {}
-        }
-        mediaHint.textContent = "Нет доступа к камере";
-      }
-    }
-    function closeMedia() {
-      if (recorder && recorder.state !== "inactive") {
-        try { recorder.stop(); } catch (_) {}
-      }
-      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-      camVid.srcObject = null;
-      mediaMod.classList.remove("on");
-    }
-    camBtn.onclick = () => openMedia("photo");
-    circBtn.onclick = () => openMedia("circle");
-    mediaClose.onclick = closeMedia;
-
-    snapBtn.onclick = () => {
-      if (!stream) return;
-      const a = me && me.ch ? me.ch.find(x => x.id === cid) : null;
-      if (!canMessageOrCallChat(a)) return alert("Пользователь не найден в базе.");
-      const c = document.createElement("canvas");
-      c.width = 480;
-      c.height = 480;
-      c.getContext("2d").drawImage(camVid, 0, 0, 480, 480);
-      const url = c.toDataURL("image/jpeg", .88);
-      const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
-      const targetWs = (owner && owner.wsId) || peerWsId || null;
-      if (targetWs && ws && ws.readyState === 1) {
-        ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: "img", src: url, text: "Фото с камеры", fromUser: me.u, fromName: me.n }));
-      }
-      pushMsg({ type: "img", src: url, t: "Фото с камеры", o: 1 });
-      closeMedia();
-    };
-
-    function pickCircleMimeType() {
-      if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
-      const candidates = [
-        "video/webm;codecs=vp8,opus",
-        "video/webm;codecs=vp9,opus",
-        "video/webm",
-        "video/mp4"
-      ];
-      return candidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
-    }
-
-    recBtn.onclick = () => {
-      if (!stream) return;
-      const a = me && me.ch ? me.ch.find(x => x.id === cid) : null;
-      if (!canMessageOrCallChat(a)) return alert("Пользователь не найден в базе.");
-      if (!recorder || recorder.state === "inactive") {
-        chunks = [];
-        const mime = pickCircleMimeType();
-        try {
-          recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-        } catch (_) {
-          recorder = new MediaRecorder(stream);
-        }
-        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = () => {
-          const usedMime = recorder.mimeType || mime || "video/webm";
-          const blob = new Blob(chunks, { type: usedMime });
-          if (!blob.size) {
-            mediaHint.textContent = "Не удалось записать кружочек, попробуйте ещё раз";
-            return;
-          }
-          const r = new FileReader();
-          r.onload = () => {
-            const dataUrl = normalizeMediaSrc(r.result, usedMime);
-            const owner = a && a.peerHandle ? getSingleOwnerForHandle(a.peerHandle, peerWsId) : null;
-            const targetWs = (owner && owner.wsId) || peerWsId || null;
-            if (targetWs && ws && ws.readyState === 1) {
-              ws.send(JSON.stringify({ type: "chat", to: targetWs, msgType: "circle", src: dataUrl, fromUser: me.u, fromName: me.n }));
-            }
-            pushMsg({ type: "circle", src: dataUrl, o: 1 });
-            closeMedia();
-          };
-          r.readAsDataURL(blob);
-        };
-        recorder.start(250);
-        recBtn.textContent = "⏹ Отправить кружочек";
-        mediaHint.textContent = "Идёт запись кружочка...";
-        setTimeout(() => { if (recorder && recorder.state === "recording") recorder.stop(); }, 15000);
-      } else {
-        recorder.stop();
-      }
-    };
-
-    boot();
-  </script>
-</body>
-</html>
