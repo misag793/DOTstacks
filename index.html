@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="UTF-8"/><title>DOTstax</title>
+<style>
+:root{--g:rgba(255,255,255,.1);--b:rgba(255,255,255,.26);--a:#38bdf8;--c1:#2563eb;--c2:#9333ea;--bl:26px;--rd:20px;--sc:1}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;align-items:center;justify-content:center;padding:12px}
+.bg{position:fixed;inset:-25%;z-index:0;background:radial-gradient(circle at 20% 25%,var(--c1),transparent 45%),radial-gradient(circle at 80% 75%,var(--c2),transparent 48%);filter:blur(70px);animation:mv 14s ease-in-out infinite alternate}
+@keyframes mv{to{transform:translate(4%,-3%) scale(1.08)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.gl{position:relative;z-index:2;background:var(--g);backdrop-filter:blur(var(--bl)) saturate(175%);-webkit-backdrop-filter:blur(var(--bl)) saturate(175%);border:1px solid var(--b);box-shadow:0 20px 55px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.35)}
+.auth{width:390px;border-radius:30px;padding:30px;display:flex;flex-direction:column;gap:12px;animation:pop .4s ease}
+.logo{font-size:28px;font-weight:800;text-align:center}.logo b{color:var(--a);text-shadow:0 0 16px var(--a)}
+.tabs{display:flex;background:rgba(0,0,0,.3);padding:4px;border-radius:14px}.tab{flex:1;padding:8px;border:none;border-radius:10px;background:none;color:rgba(255,255,255,.6);font-weight:600;cursor:pointer;transition:.2s}.tab.on{background:rgba(255,255,255,.18);color:#fff}
+.inp{width:100%;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;outline:none;font-size:14px;transition:.2s}.inp:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+.btn{padding:11px 18px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--a),#2563eb);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(37,99,235,.4);transition:.2s}.btn:hover{transform:translateY(-1px)}
+.ib{width:36px;height:36px;border-radius:12px;border:1px solid var(--b);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:15px;transition:.2s;display:inline-flex;align-items:center;justify-content:center}.ib:hover{background:rgba(255,255,255,.2)}
+.app{width:96vw;height:94vh;border-radius:30px;display:none;overflow:hidden;animation:pop .4s ease;transform:scale(var(--sc));transform-origin:center}
+.side{width:335px;border-right:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;background:rgba(0,0,0,.22)}
+.top{padding:15px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.me{display:flex;align-items:center;gap:10px;cursor:pointer;padding:4px 8px;border-radius:14px;transition:.2s}.me:hover{background:rgba(255,255,255,.08)}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--a),#a855f7);display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid rgba(255,255,255,.4);flex-shrink:0}
+.sec{padding:6px 14px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.7px;opacity:.6}
+.list{flex:1;overflow-y:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px}
+.row{padding:10px 12px;border-radius:18px;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid transparent;transition:.2s}.row:hover{background:rgba(255,255,255,.08)}.row.on{background:rgba(255,255,255,.16);border-color:var(--b)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}.msgs{flex:1;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:62%;padding:11px 16px;border-radius:var(--rd);border:1px solid var(--b);font-size:14.5px;animation:pop .25s ease;backdrop-filter:blur(12px);word-break:break-word;white-space:pre-line}
+.out{align-self:flex-end;background:linear-gradient(135deg,rgba(56,189,248,.38),rgba(99,102,241,.38));border-bottom-right-radius:5px}
+.in{align-self:flex-start;background:rgba(255,255,255,.09);border-bottom-left-radius:5px}
+.bar{padding:12px 18px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:8px;align-items:center}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:20}.mod.on{display:flex}
+.box{width:440px;max-height:88vh;overflow-y:auto;border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:10px;animation:pop .3s ease}
+.dots{display:flex;gap:10px;flex-wrap:wrap}.dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.5)}
+.ucard{padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.mimg{max-width:260px;max-height:260px;border-radius:14px;display:block;cursor:pointer;border:1px solid rgba(255,255,255,.2)}
+.circle-vid{width:190px;height:190px;border-radius:50%;object-fit:cover;border:3px solid var(--a);box-shadow:0 0 24px rgba(56,189,248,.35);display:block}
+.cam-prev{width:240px;height:240px;object-fit:cover;margin:0 auto;border-radius:50%;border:2px solid var(--a);background:#000}
+.call-ring{width:82px;height:82px;border-radius:50%;margin:6px auto;background:linear-gradient(135deg,var(--a),#9333ea);display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 0 28px rgba(56,189,248,.45);transition:.12s}
+.hang{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 6px 20px rgba(239,68,68,.4)}
+.sitem{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:.2s;font-size:14px}.sitem:hover{background:rgba(255,255,255,.15)}.sitem.hi{background:rgba(255,255,255,.16);border-color:var(--b)}
+.subp{display:none;flex-direction:column;gap:8px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);font-size:13px}.subp.on{display:flex}
+.sw{appearance:none;width:42px;height:22px;border-radius:99px;background:rgba(255,255,255,.22);position:relative;cursor:pointer;outline:none;transition:.2s}.sw:checked{background:var(--a)}.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:22px}
+.krow{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(56,189,248,.18);color:var(--a);border:1px solid rgba(56,189,248,.35)}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:4px}.meter>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,var(--a));transition:width .08s}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div id="auth" class="gl auth">
+  <div class="logo"><b>●</b> DOTstax</div>
+  <div class="tabs"><button id="t1" class="tab on" type="button">Вход</button><button id="t2" class="tab" type="button">Регистрация</button></div>
+  <div id="reg" style="display:none;flex-direction:column;gap:10px"><input id="rn" class="inp" placeholder="Имя"/><input id="ru" class="inp" placeholder="@username"/><input id="re" class="inp" type="email" placeholder="Почта (name@mail.com)"/></div>
+  <input id="al" class="inp" placeholder="Логин"/><input id="ap" class="inp" type="password" placeholder="Пароль"/>
+  <div id="otpBox" style="display:none;flex-direction:column;gap:8px"><div id="otpInfo" style="font-size:12px;color:var(--a);text-align:center"></div><input id="otpInp" class="inp" maxlength="6" placeholder="6-значный код с почты" style="text-align:center;letter-spacing:4px;font-weight:700"/></div>
+  <div id="err" style="color:#fda4af;font-size:13px;text-align:center"></div>
+  <button id="go" class="btn" type="button">Войти в DOTstax</button>
+  <div style="font-size:11.5px;opacity:.65;text-align:center">Демо: <b>admin</b> / <b>1234</b></div>
+</div>
+<div id="app" class="gl app">
+  <div class="side">
+    <div class="top">
+      <div id="pBtn" class="me"><div id="av" class="av">DS</div><div><b id="nm">User</b><div id="us" style="font-size:12px;color:var(--a)">@user</div></div></div>
+      <div style="display:flex;gap:6px"><button id="add" class="ib" type="button" title="Новый чат">+</button><button id="dbBtn" class="ib" type="button" title="База пользователей">👥</button><button id="custBtn" class="ib" type="button" title="Кастом">🎨</button><button id="sBtn" class="ib" type="button" title="Настройки">⚙</button></div>
+    </div>
+    <div style="padding:10px 12px 2px"><input id="sr" class="inp" placeholder="🔍 Поиск..."/></div>
+    <div class="sec">Чаты и бот</div>
+    <div id="cl" class="list" style="flex:0 1 auto;max-height:42%"></div>
+    <div class="sec">Онлайн в сети (<span id="onCnt">0</span>)</div>
+    <div id="ol" class="list"></div>
+  </div>
+  <div class="main">
+    <div class="top"><div style="display:flex;align-items:center;gap:8px"><b id="ct">Избранное</b><span id="wsBadge" class="pill">Оффлайн</span></div><div style="display:flex;gap:6px"><button id="callBtn" class="ib" type="button" title="Звонок HD">📞</button><button id="clr" class="ib" type="button" style="width:auto;padding:0 12px;font-size:13px">Очистить</button></div></div>
+    <div id="ml" class="msgs"></div>
+    <form id="mf" class="bar"><button id="picBtn" class="ib" type="button" title="Фото">🖼</button><input id="picFile" type="file" accept="image/*" style="display:none"/><button id="camBtn" class="ib" type="button" title="Камера">📷</button><button id="circBtn" class="ib" type="button" title="Кружочек">⚪</button><input id="mi" class="inp" placeholder="Сообщение в DOTstax (/sessions — сеансы)..." autocomplete="off"/><button class="btn" type="submit">➤</button></form>
+  </div>
+</div>
+<div id="pm" class="mod"><div class="gl box"><div style="display:flex;justify-content:space-between"><b>Изменить профиль</b><button class="ib" type="button" onclick="pm.classList.remove('on')">✕</button></div><label style="font-size:12px;opacity:.7">Имя</label><input id="pn" class="inp" placeholder="Имя"/><label style="font-size:12px;opacity:.7">Юзернейм</label><input id="pu" class="inp" placeholder="@username"/><label style="font-size:12px;opacity:.7">Почта для 6-значного кода</label><input id="pe" class="inp" type="email" placeholder="name@mail.com"/><label style="font-size:12px;opacity:.7">Новый пароль</label><input id="pp" class="inp" type="password" placeholder="Оставьте пустым, если не меняете"/><div id="pErr" style="color:#fda4af;font-size:12.5px"></div><button id="ps" class="btn" type="button">Сохранить</button><button id="po" class="ib" type="button" style="width:100%;color:#fda4af">Выйти</button></div></div>
+<div id="dbm" class="mod"><div class="gl box"><div style="display:flex;justify-content:space-between"><b>База пользователей</b><button class="ib" type="button" onclick="dbm.classList.remove('on')">✕</button></div><input id="dbSr" class="inp" placeholder="Поиск по логину, имени или @username..."/><div id="dbList" style="display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow-y:auto"></div><div style="display:flex;gap:8px"><button id="expBtn" class="btn" type="button" style="flex:1;padding:9px">Экспорт JSON</button><button id="impBtn" class="ib" type="button" style="flex:1;width:auto;font-size:13px">Импорт JSON</button><input id="impFile" type="file" accept=".json" style="display:none"/></div></div></div>
+<div id="sm" class="mod"><div class="gl box">
+  <div style="display:flex;justify-content:space-between"><b>Настройки</b><button class="ib" type="button" onclick="sm.classList.remove('on')">✕</button></div>
+  <div class="sitem" onclick="openProfile()"><span>ⓘ Изменить профиль</span><span>›</span></div>
+  <div class="sitem" onclick="pNotif.classList.toggle('on')"><span>🔔 Уведомления</span><input id="swNotif" type="checkbox" class="sw" checked onclick="event.stopPropagation()"/></div>
+  <div id="pNotif" class="subp"><span>Звук сообщений и звонков активен при включённом тумблере.</span></div>
+  <div class="sitem" onclick="pPriv.classList.toggle('on')"><span>🔒 Конфиденциальность</span><span>›</span></div>
+  <div id="pPriv" class="subp"><label class="krow"><span>Скрывать статус в сети</span><input id="swHideOnl" type="checkbox" class="sw"/></label><label class="krow"><span>Шумодав и эхоподав в звонках</span><input id="swNs" type="checkbox" class="sw" checked/></label></div>
+  <div class="sitem" onclick="pChat.classList.toggle('on')"><span>💬 Настройки чатов</span><span>›</span></div>
+  <div id="pChat" class="subp"><label class="krow"><span>Отправка по Enter</span><input id="swEnter" type="checkbox" class="sw" checked/></label><label class="krow"><span>Скругление пузырей: <b id="rdV">20px</b></span><input type="range" min="6" max="28" value="20" oninput="rdV.textContent=this.value+'px';document.documentElement.style.setProperty('--rd',this.value+'px')"/></label></div>
+  <div class="sitem hi" onclick="pAdv.classList.toggle('on')"><span>🎛 Продвинутые настройки</span><span>←</span></div>
+  <div id="pAdv" class="subp"><div class="dots"><div class="dot" style="background:linear-gradient(135deg,#2563eb,#9333ea)" onclick="th('#2563eb','#9333ea','#38bdf8')"></div><div class="dot" style="background:linear-gradient(135deg,#059669,#3b82f6)" onclick="th('#059669','#3b82f6','#34d399')"></div><div class="dot" style="background:linear-gradient(135deg,#ea580c,#db2777)" onclick="th('#ea580c','#db2777','#fb923c')"></div><div class="dot" style="background:linear-gradient(135deg,#0284c7,#0f766e)" onclick="th('#0284c7','#0f766e','#2dd4bf')"></div><div class="dot" style="background:linear-gradient(135deg,#e11d48,#7e22ce)" onclick="th('#e11d48','#7e22ce','#fb7185')"></div><div class="dot" style="background:linear-gradient(135deg,#27272a,#09090b)" onclick="th('#3f3f46','#18181b','#a1a1aa')"></div></div><label class="krow"><span>Стекло: <b id="opV">10%</b></span><input type="range" min="4" max="24" value="10" oninput="opV.textContent=this.value+'%';document.documentElement.style.setProperty('--g',`rgba(255,255,255,${this.value/100})`)"/></label></div>
+  <div class="sitem" onclick="cycleLang()"><span>文 Язык</span><b id="langLbl" style="color:var(--a)">Русский</b></div>
+  <div class="sitem" onclick="event.stopPropagation()"><span>👁 Масштаб по умолчанию</span><input id="swScale" type="checkbox" class="sw" checked onchange="document.documentElement.style.setProperty('--sc',this.checked?1:.94)"/></div>
+  <button class="btn" type="button" onclick="sm.classList.remove('on');cm.classList.add('on')">🎨 Открыть отдельный Кастом</button>
+</div></div>
+<div id="cm" class="mod"><div class="gl box">
+  <div style="display:flex;justify-content:space-between"><b>Кастом DOTstax</b><button class="ib" type="button" onclick="cm.classList.remove('on')">✕</button></div>
+  <div class="krow"><span>Сервер (WS / Cloud URL)</span><input id="wsUrl" class="inp" style="width:205px;padding:7px 10px;font-size:12px" placeholder="wss://..." onchange="saveWsCfg()"/></div>
+  <div class="krow"><span>Качество голоса</span><select id="qSel" class="inp" style="width:auto;padding:6px 10px"><option value="48000">HD Opus (48 kHz)</option><option value="24000">Эконом (24 kHz)</option></select></div>
+  <div class="krow"><span>Акцентный цвет</span><input id="kAcc" type="color" value="#38bdf8" oninput="document.documentElement.style.setProperty('--a',this.value)"/></div>
+  <div class="krow"><span>Градиент 1 / Градиент 2</span><span><input id="kC1" type="color" value="#2563eb" oninput="document.documentElement.style.setProperty('--c1',this.value)"/> <input id="kC2" type="color" value="#9333ea" oninput="document.documentElement.style.setProperty('--c2',this.value)"/></span></div>
+  <div class="krow"><span>Размытие стекла: <b id="blV">26px</b></span><input type="range" min="8" max="45" value="26" oninput="blV.textContent=this.value+'px';document.documentElement.style.setProperty('--bl',this.value+'px')"/></div>
+  <div class="krow"><span>Шрифт интерфейса</span><select id="kFont" class="inp" style="width:auto;padding:6px 10px" onchange="document.body.style.fontFamily=this.value"><option value='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'>System Glass</option><option value='"Trebuchet MS",sans-serif'>Geometric</option><option value='ui-monospace,Consolas,monospace'>Monospace</option></select></div>
+  <div class="krow"><span>Свои обои (картинка)</span><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="wpFile.click()">Загрузить</button><input id="wpFile" type="file" accept="image/*" style="display:none"/></div>
+  <div style="font-size:12px;color:var(--a);padding-top:4px">EmailJS (6-значный код на почту)</div>
+  <input id="ejsPub" class="inp" style="padding:8px 12px;font-size:12.5px" placeholder="EmailJS Public Key" oninput="saveMailCfg()"/>
+  <input id="ejsSrv" class="inp" style="padding:8px 12px;font-size:12.5px" placeholder="EmailJS Service ID" oninput="saveMailCfg()"/>
+  <input id="ejsTpl" class="inp" style="padding:8px 12px;font-size:12.5px" placeholder="EmailJS Template ID ({{code}}, {{to_email}})" oninput="saveMailCfg()"/>
+  <button class="ib" type="button" style="width:100%" onclick="resetCust()">Сбросить кастом</button>
+</div></div>
+<div id="callMod" class="mod"><div class="gl box" style="text-align:center"><b id="callPeer">Голосовой звонок</b><div id="callRing" class="call-ring">📞</div><div id="callTimer" style="font-size:20px;font-weight:700">00:00</div><div id="callSt" style="font-size:12.5px;opacity:.75">Соединение...</div><div class="meter"><i id="micBar"></i></div><audio id="remAudio" autoplay playsinline></audio><div style="display:flex;gap:10px;justify-content:center;margin-top:6px"><button id="muteBtn" class="ib" type="button" style="width:auto;padding:0 14px;font-size:13px">🎙 Микрофон вкл</button><button id="hangBtn" class="btn hang" type="button">Завершить</button></div></div></div>
+<div id="mediaMod" class="mod"><div class="gl box" style="text-align:center"><div style="display:flex;justify-content:space-between"><b id="mediaTitle">Камера</b><button id="mediaClose" class="ib" type="button">✕</button></div><video id="camVid" class="cam-prev" autoplay playsinline muted></video><div id="mediaHint" style="font-size:12.5px;opacity:.7"></div><div style="display:flex;gap:10px;justify-content:center"><button id="snapBtn" class="btn" type="button">📸 Сделать фото</button><button id="recBtn" class="btn" type="button" style="display:none">⏺ Начать кружочек</button></div></div></div>
+<script>
+const DB_KEY="dotstax_users_db_v3",KC="ds_cur_v3",KM="ds_mail_cfg",KW="ds_ws_url";
+let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
+let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,stream=null,recorder=null,chunks=[],langIdx=0;
+const langs=["Русский","English","Eesti"];
+function defaultWs(){return (location.protocol==="https:"?"wss://":"ws://")+(location.host||"localhost:3000")}
+function getWsUrl(){return localStorage.getItem(KW)||defaultWs()}
+function saveWsCfg(){localStorage.setItem(KW,wsUrl.value.trim()||defaultWs());connectWs()}
+wsUrl.value=getWsUrl();
+function getMailCfg(){return JSON.parse(localStorage.getItem(KM)||"{}")}
+function saveMailCfg(){localStorage.setItem(KM,JSON.stringify({pub:ejsPub.value.trim(),srv:ejsSrv.value.trim(),tpl:ejsTpl.value.trim()}))}
+(()=>{const c=getMailCfg();if(c.pub)ejsPub.value=c.pub;if(c.srv)ejsSrv.value=c.srv;if(c.tpl)ejsTpl.value=c.tpl})()
+function ensureBot(u){if(!u.ch)u.ch=[];if(!u.ch.some(x=>x.id===999))u.ch.unshift({id:999,n:"DOTstax Sessions Bot",m:[{type:"text",t:"🤖 Бот активных сеансов DOTstax. Команда: /sessions",o:0}]});return u}
+function loadDB(){let db=JSON.parse(localStorage.getItem(DB_KEY)||"null");if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})};localStorage.setItem(DB_KEY,JSON.stringify(db))}Object.values(db).forEach(ensureBot);return db}
+const saveDB=d=>localStorage.setItem(DB_KEY,JSON.stringify(d));
+function sv(){if(!me)return;ensureBot(me);const db=loadDB();db[me.l]=me;saveDB(db)}
+async function pushMsg(item,targetCid=cid){const a=me.ch.find(c=>c.id===targetCid);if(!a)return;a.m.push(item);sv();draw()}
+function resetAuthOtp(){pendingUser=null;pendingCode="";otpBox.style.display="none";otpInp.value="";go.textContent=isR?"Создать аккаунт":"Войти в DOTstax"}
+t1.onclick=()=>{isR=0;t1.classList.add("on");t2.classList.remove("on");reg.style.display="none";err.textContent="";resetAuthOtp()}
+t2.onclick=()=>{isR=1;t2.classList.add("on");t1.classList.remove("on");reg.style.display="flex";err.textContent="";resetAuthOtp()}
+async function sendMailCode(toEmail,code){
+  const cfg=getMailCfg();
+  if(cfg.pub&&cfg.srv&&cfg.tpl&&toEmail){
+    try{const r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:cfg.srv,template_id:cfg.tpl,user_id:cfg.pub,template_params:{to_email:toEmail,code}})});if(r.ok)return `6-значный код отправлен на ${toEmail}`}catch(_){}
+  }
+  return `Код для входа (${toEmail||"почта"}): ${code}`;
+}
+function recordSession(u){
+  u.sessions=u.sessions||[];
+  const dev=(navigator.platform||"Device")+" • "+navigator.userAgent.split(" ").slice(-1)[0];
+  const dt=new Date().toLocaleString("ru-RU");
+  u.sessions.unshift({dev,dt,active:1});u.sessions=u.sessions.slice(0,8);
+  const bot=u.ch.find(x=>x.id===999);
+  if(bot)bot.m.push({type:"text",t:"🛡 Новый вход\nУстройство: "+dev+"\nВремя: "+dt+"\nСеансов: "+u.sessions.length,o:0});
+}
+go.onclick=async()=>{
+  const db=loadDB();
+  if(pendingUser){
+    if(otpInp.value.trim()!==pendingCode)return err.textContent="Неверный 6-значный код";
+    const u=db[pendingUser];recordSession(u);saveDB(db);
+    err.textContent="";localStorage.setItem(KC,u.l);resetAuthOtp();boot();return;
+  }
+  const l=al.value.trim().toLowerCase(),p=ap.value;
+  if(!l||!p)return err.textContent="Введите логин и пароль";
+  if(isR){
+    if(db[l])return err.textContent="Логин занят";
+    const em=re.value.trim();if(!em||!em.includes("@"))return err.textContent="Введите корректную почту";
+    let un=ru.value.trim()||l;if(!un.startsWith("@"))un="@"+un;
+    db[l]=ensureBot({l,p,n:rn.value.trim()||l,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
+    saveDB(db);
+  }else if(!db[l]||db[l].p!==p)return err.textContent="Неверный логин или пароль";
+  const u=ensureBot(db[l]);
+  pendingUser=u.l;pendingCode=String(Math.floor(100000+Math.random()*900000));
+  err.textContent="";otpBox.style.display="flex";go.textContent="Подтвердить код";
+  otpInfo.textContent=await sendMailCode(u.email,pendingCode);
+}
+function boot(){const l=localStorage.getItem(KC),db=loadDB();if(!l||!db[l]){auth.style.display="flex";app.style.display="none";return}me=ensureBot(db[l]);cid=me.ch[0]?.id||999;auth.style.display="none";app.style.display="flex";draw();connectWs()}
+function connectWs(){
+  if(!me)return;
+  try{if(ws)ws.close()}catch(_){}
+  ws=new WebSocket(getWsUrl());
+  ws.onopen=()=>{wsBadge.textContent="Онлайн";ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u}))};
+  ws.onclose=()=>{wsBadge.textContent="Оффлайн";onlineUsers=[];draw()};
+  ws.onmessage=async ev=>{
+    const d=JSON.parse(ev.data);
+    if(d.type==="hello")myWsId=d.id;
+    else if(d.type==="users"){onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);draw()}
+    else if(d.type==="chat"){
+      let dm=me.ch.find(c=>c.peerId===d.from);
+      if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,n:d.fromName||d.fromUser||"Собеседник",m:[]};me.ch.push(dm)}
+      dm.m.push({type:d.msgType||"text",t:d.text||"",src:d.src||"",o:0});sv();draw();
+    }else if(d.type==="call-offer"){await answerCall(d)}
+    else if(d.type==="call-answer"&&pc){await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));callSt.textContent="Связь HD активна"}
+    else if(d.type==="ice"&&pc&&d.cand){try{await pc.addIceCandidate(new RTCIceCandidate(d.cand))}catch(_){}}
+    else if(d.type==="call-end"){endCallUI(false)}
+  };
+}
+function selectPeer(u){
+  let dm=me.ch.find(c=>c.peerId===u.id);
+  if(!dm){dm={id:Date.now()+Math.random(),peerId:u.id,n:`${u.name} (${u.user})`,m:[]};me.ch.push(dm);sv()}
+  cid=dm.id;peerWsId=u.id;draw();
+}
+function draw(){
+  nm.textContent=me.n;us.textContent=me.u;av.textContent=me.n.slice(0,2).toUpperCase();
+  const q=sr.value.toLowerCase();cl.innerHTML="";
+  me.ch.filter(c=>!q||c.n.toLowerCase().includes(q)||c.m.some(x=>(x.t||"").toLowerCase().includes(q))).forEach(c=>{
+    const last=c.m.at(-1),prev=!last?"Пусто":last.type==="img"?"📷 Фото":last.type==="circle"?"⚪ Кружочек":last.t.split("\n")[0];
+    const d=document.createElement("div");d.className="row"+(c.id===cid?" on":"");
+    d.innerHTML=`<div class="av">${c.id===999?"🤖":c.n.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${c.n}</b><div style="font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${prev}</div></div>`;
+    d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;draw()};cl.appendChild(d);
+  });
+  onCnt.textContent=onlineUsers.length;ol.innerHTML="";
+  onlineUsers.filter(u=>!q||u.name.toLowerCase().includes(q)||u.user.toLowerCase().includes(q)).forEach(u=>{
+    const d=document.createElement("div");d.className="row"+(peerWsId===u.id?" on":"");
+    d.innerHTML=`<div class="av" style="background:linear-gradient(135deg,#10b981,#3b82f6)">${u.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${u.name}</b><div style="font-size:12px;color:#34d399">${u.user} • в сети</div></div>`;
+    d.onclick=()=>selectPeer(u);ol.appendChild(d);
+  });
+  const a=me.ch.find(c=>c.id===cid);ml.innerHTML="";if(!a)return;ct.textContent=a.n;peerWsId=a.peerId||null;
+  a.m.forEach(x=>{const b=document.createElement("div");b.className="msg "+(x.o?"out":"in");if(x.type==="img"){const img=document.createElement("img");img.src=x.src;img.className="mimg";img.onclick=()=>window.open(x.src,"_blank");b.appendChild(img)}else if(x.type==="circle"){const v=document.createElement("video");v.src=x.src;v.className="circle-vid";v.controls=1;v.loop=1;b.appendChild(v)}else b.textContent=x.t;ml.appendChild(b)});ml.scrollTop=ml.scrollHeight;
+}
+async function sendChatPayload(payload){
+  const a=me.ch.find(c=>c.id===cid);if(!a)return;
+  await pushMsg({...payload,o:1});
+  if(ws&&ws.readyState===1){
+    if(a.peerId)ws.send(JSON.stringify({type:"chat",to:a.peerId,...payload}));
+    else if(a.id!==999)ws.send(JSON.stringify({type:"chat",...payload}));
+  }
+}
+sr.oninput=draw;
+mf.onsubmit=async e=>{e.preventDefault();const v=mi.value.trim();if(!v)return;mi.value="";await sendChatPayload({msgType:"text",text:v});if(cid===999||v==="/sessions"){const list=(me.sessions||[]).map((s,i)=>`${i+1}. ${s.dev} — ${s.dt}`).join("\n")||"Нет сеансов";await pushMsg({type:"text",t:"🤖 Активные сеансы:\n"+list,o:0})}};
+mi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!swEnter.checked)e.preventDefault()}
+add.onclick=async()=>{const n=prompt("Название чата:");if(!n)return;const c={id:Date.now(),n,m:[]};me.ch.push(c);cid=c.id;sv();draw()}
+clr.onclick=()=>{const a=me.ch.find(c=>c.id===cid);if(a){a.m=[];sv();draw()}}
+function openProfile(){if(!me)return;sm.classList.remove("on");pn.value=me.n||"";pu.value=me.u||"";pe.value=me.email||"";pp.value="";pErr.textContent="";pm.classList.add("on")}
+pBtn.onclick=openProfile
+ps.onclick=()=>{if(!me)return;const n=pn.value.trim();let u=pu.value.trim();const em=pe.value.trim(),p=pp.value;if(!n)return pErr.textContent="Имя не может быть пустым";if(!u)return pErr.textContent="Укажите @username";if(!u.startsWith("@"))u="@"+u;me.n=n;me.u=u;if(em)me.email=em;if(p)me.p=p;sv();draw();pm.classList.remove("on");if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u}))}
+po.onclick=()=>{localStorage.removeItem(KC);pm.classList.remove("on");boot()}
+sBtn.onclick=()=>sm.classList.add("on");custBtn.onclick=()=>cm.classList.add("on")
+function cycleLang(){langIdx=(langIdx+1)%langs.length;langLbl.textContent=langs[langIdx]}
+function th(c1,c2,a){const r=document.documentElement.style;r.setProperty("--c1",c1);r.setProperty("--c2",c2);r.setProperty("--a",a);kC1.value=c1;kC2.value=c2;kAcc.value=a;document.querySelector(".bg").style.backgroundImage=""}
+wpFile.onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{document.querySelector(".bg").style.backgroundImage=`url(${rd.result})`;document.querySelector(".bg").style.backgroundSize="cover";document.querySelector(".bg").style.backgroundPosition="center"};rd.readAsDataURL(f);wpFile.value=""}
+function resetCust(){th("#2563eb","#9333ea","#38bdf8");document.documentElement.style.setProperty("--bl","26px");document.documentElement.style.setProperty("--rd","20px");document.documentElement.style.setProperty("--sc",1);document.body.style.fontFamily='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';blV.textContent="26px";rdV.textContent="20px";swScale.checked=true}
+picBtn.onclick=()=>picFile.click()
+picFile.onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.src=rd.result;im.onload=async()=>{const cv=document.createElement("canvas"),sc=Math.min(1,640/Math.max(im.width,im.height));cv.width=im.width*sc;cv.height=im.height*sc;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);await sendChatPayload({msgType:"img",src:cv.toDataURL("image/jpeg",.82)})}};rd.readAsDataURL(f);picFile.value=""}
+function stopMedia(){if(recorder&&recorder.state!=="inactive")try{recorder.stop()}catch(_){}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}camVid.srcObject=null;mediaMod.classList.remove("on")}
+mediaClose.onclick=stopMedia
+async function openCam(mode){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:mode==="circle"});camVid.srcObject=stream;mediaTitle.textContent=mode==="circle"?"Запись кружочка":"Камера";mediaHint.textContent=mode==="circle"?"Старт -> запись -> стоп":"Сделай фото";snapBtn.style.display=mode==="photo"?"inline-flex":"none";recBtn.style.display=mode==="circle"?"inline-flex":"none";recBtn.textContent="⏺ Начать кружочек";mediaMod.classList.add("on")}catch(_){alert("Нет доступа к камере или микрофону.")}}
+camBtn.onclick=()=>openCam("photo");circBtn.onclick=()=>openCam("circle")
+snapBtn.onclick=async()=>{const cv=document.createElement("canvas");cv.width=camVid.videoWidth||480;cv.height=camVid.videoHeight||480;cv.getContext("2d").drawImage(camVid,0,0,cv.width,cv.height);const src=cv.toDataURL("image/jpeg",.85);stopMedia();await sendChatPayload({msgType:"img",src})}
+recBtn.onclick=()=>{if(!recorder||recorder.state==="inactive"){chunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=async()=>{const b=new Blob(chunks,{type:"video/webm"}),rd=new FileReader();rd.onload=async()=>{stopMedia();await sendChatPayload({msgType:"circle",src:rd.result})};rd.readAsDataURL(b)};recorder.start();recBtn.textContent="⏹ Отправить кружочек";mediaHint.textContent="Идёт запись..."}else recorder.stop()}
+
+async function getCleanAudio(){
+  const ns=swNs.checked,srRate=Number(qSel.value||48000);
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:ns,noiseSuppression:ns,autoGainControl:ns,channelCount:1,sampleRate:srRate}});
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:srRate});
+    const src=ac.createMediaStreamSource(s);analyser=ac.createAnalyser();analyser.fftSize=256;src.connect(analyser);
+    const data=new Uint8Array(analyser.frequencyBinCount);
+    const tick=()=>{analyser.getByteFrequencyData(data);const v=Math.min(100,Math.round(data.reduce((a,b)=>a+b,0)/data.length*1.6));micBar.style.width=v+"%";callRing.style.transform=`scale(${1+v/450})`;lvlRaf=requestAnimationFrame(tick)};
+    tick();
+  }catch(_){}
+  return s;
+}
+function tuneOpus(conn){
+  conn.getSenders().forEach(sender=>{
+    if(sender.track&&sender.track.kind==="audio"){
+      const p=sender.getParameters();p.encodings=p.encodings||[{}];
+      p.encodings[0].maxBitrate=qSel.value==="48000"?96000:48000;
+      sender.setParameters(p).catch(()=>{});
+    }
+  });
+}
+function createPC(targetId){
+  pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]});
+  pc.onicecandidate=e=>{if(e.candidate&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"ice",to:targetId,cand:e.candidate}))};
+  pc.onconnectionstatechange=()=>{if(pc&&pc.connectionState==="connected")callSt.textContent="Связь HD активна"};
+  pc.ontrack=e=>{remAudio.srcObject=e.streams[0];remAudio.play().catch(()=>{})};
+}
+callBtn.onclick=async()=>{
+  const a=me.ch.find(c=>c.id===cid);callPeer.textContent="Звонок: "+(a?a.n:"DOTstax");
+  callSec=0;muted=0;muteBtn.textContent="🎙 Микрофон вкл";callPeerId=peerWsId||null;
+  callSt.textContent=callPeerId?"Вызов собеседника...":"Выбери онлайн-юзера слева для звонка";
+  try{localAudio=await getCleanAudio()}catch(_){localAudio=null;callSt.textContent="Без микрофона"}
+  if(callPeerId&&ws&&ws.readyState===1){
+    createPC(callPeerId);
+    if(localAudio)localAudio.getTracks().forEach(t=>pc.addTrack(t,localAudio));
+    tuneOpus(pc);const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({type:"call-offer",to:callPeerId,sdp:offer}));
+  }
+  callMod.classList.add("on");
+  callInt=setInterval(()=>{callSec++;callTimer.textContent=String(Math.floor(callSec/60)).padStart(2,"0")+":"+String(callSec%60).padStart(2,"0")},1000);
+}
+async function answerCall(d){
+  callPeerId=d.from;callPeer.textContent="Входящий: "+(d.fromName||d.fromUser||"Собеседник");
+  callSec=0;muted=0;muteBtn.textContent="🎙 Микрофон вкл";callSt.textContent="Соединение...";callMod.classList.add("on");
+  try{localAudio=await getCleanAudio()}catch(_){localAudio=null}
+  createPC(callPeerId);
+  if(localAudio)localAudio.getTracks().forEach(t=>pc.addTrack(t,localAudio));
+  tuneOpus(pc);await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+  const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  ws.send(JSON.stringify({type:"call-answer",to:callPeerId,sdp:ans}));
+  callSt.textContent="Связь HD активна";
+  callInt=setInterval(()=>{callSec++;callTimer.textContent=String(Math.floor(callSec/60)).padStart(2,"0")+":"+String(callSec%60).padStart(2,"0")},1000);
+}
+muteBtn.onclick=()=>{muted=!muted;if(localAudio)localAudio.getAudioTracks().forEach(t=>t.enabled=!muted);muteBtn.textContent=muted?"🔇 Микрофон выкл":"🎙 Микрофон вкл"}
+function endCallUI(notify=true){
+  clearInterval(callInt);cancelAnimationFrame(lvlRaf);micBar.style.width="0%";callRing.style.transform="scale(1)";callMod.classList.remove("on");
+  if(notify&&callPeerId&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"call-end",to:callPeerId}));
+  if(pc){pc.close();pc=null}if(localAudio){localAudio.getTracks().forEach(t=>t.stop());localAudio=null}
+  if(ac){ac.close().catch(()=>{});ac=null}callPeerId=null;
+}
+hangBtn.onclick=async()=>{
+  const dur=String(Math.floor(callSec/60)).padStart(2,"0")+":"+String(callSec%60).padStart(2,"0");
+  endCallUI(true);await sendChatPayload({msgType:"text",text:`📞 Голосовой звонок (${dur})`});
+}
+
+function renderDB(){const all=Object.values(loadDB()),q=dbSr.value.trim().toLowerCase();dbList.innerHTML="";all.filter(x=>!q||x.l.includes(q)||x.n.toLowerCase().includes(q)||x.u.toLowerCase().includes(q)).forEach(x=>{const card=document.createElement("div");card.className="ucard";card.innerHTML=`<div><b>${x.n}</b> <span style="color:var(--a)">${x.u}</span><div style="font-size:11px;opacity:.65">логин: ${x.l} • ${x.email||"—"}</div></div><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px">Войти</button>`;card.querySelector("button").onclick=()=>{localStorage.setItem(KC,x.l);dbm.classList.remove("on");boot()};dbList.appendChild(card)})}
+dbBtn.onclick=()=>{dbSr.value="";renderDB();dbm.classList.add("on")};dbSr.oninput=renderDB
+expBtn.onclick=()=>{const b=new Blob([JSON.stringify(Object.values(loadDB()),null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dotstax_users.json";a.click()}
+impBtn.onclick=()=>impFile.click();impFile.onchange=async e=>{const f=e.target.files[0];if(!f)return;const list=JSON.parse(await f.text()),db=loadDB();if(Array.isArray(list))for(const u of list)if(u&&u.l)db[u.l]=ensureBot(u);saveDB(db);renderDB()}
+boot();
+</script>
+</body></html>
