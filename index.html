@@ -1,20 +1,23 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><meta charset="UTF-8"/><title>DOTstax</title>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>DOTstax</title>
 <style>
-:root{--g:rgba(255,255,255,.1);--b:rgba(255,255,255,.26);--a:#38bdf8;--c1:#2563eb;--c2:#9333ea;--c3:rgba(56,189,248,.18);--bl:22px;--sat:160%;--rd:20px;--sc:1}
+:root{--g:rgba(255,255,255,.1);--b:rgba(255,255,255,.26);--a:#38bdf8;--c1:#2563eb;--c2:#9333ea;--c3:rgba(56,189,248,.18);--bl:24px;--sat:165%;--rd:20px;--sc:1;--anim-spd:16s;--wp-blur:0px;--msg-pad:11px 16px}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;align-items:center;justify-content:center;padding:12px}
-.bg{position:fixed;inset:-20%;z-index:0;background:radial-gradient(circle at 20% 25%,var(--c1),transparent 45%),radial-gradient(circle at 80% 75%,var(--c2),transparent 48%),radial-gradient(circle at 55% 35%,var(--c3),transparent 52%);filter:blur(60px);will-change:transform;animation:mv 18s ease-in-out infinite alternate;transition:background .35s ease,filter .35s ease}
-.bg.liquid{background:radial-gradient(circle at 15% 20%,var(--c1),transparent 42%),radial-gradient(circle at 85% 25%,var(--c2),transparent 45%),radial-gradient(circle at 50% 85%,var(--a),transparent 50%),radial-gradient(circle at 65% 45%,var(--c3),transparent 55%);filter:blur(52px);animation:liq 14s ease-in-out infinite alternate}
-.bg.aurora{background:radial-gradient(ellipse 75% 35% at 25% 22%,rgba(52,211,153,.55),transparent 65%),radial-gradient(ellipse 80% 40% at 70% 35%,rgba(56,189,248,.5),transparent 68%),radial-gradient(ellipse 70% 45% at 50% 78%,rgba(168,85,247,.45),transparent 70%);filter:blur(58px);animation:aur 16s ease-in-out infinite alternate}
-.bg.wp{background-size:cover;background-position:center;filter:blur(var(--wp-blur,0px)) brightness(.85);animation:none}
-@keyframes mv{to{transform:translate(2.5%,-2%) scale(1.05)}}
-@keyframes liq{0%{transform:translate(-1.5%,-1.5%) scale(1)}50%{transform:translate(2%,1.5%) scale(1.06)}100%{transform:translate(-1%,2%) scale(1.04)}}
-@keyframes aur{0%{transform:translateX(-2.5%)}100%{transform:translateX(2.5%)}}
+.bg{position:fixed;inset:-22%;z-index:0;background:radial-gradient(circle at 20% 25%,var(--c1),transparent 45%),radial-gradient(circle at 80% 75%,var(--c2),transparent 48%),radial-gradient(circle at 55% 35%,var(--c3),transparent 52%);filter:blur(62px);will-change:transform;animation:mv var(--anim-spd) ease-in-out infinite alternate;transition:background .35s ease,filter .35s ease}
+.bg.mode-liquid{background:radial-gradient(circle at 15% 20%,var(--c1),transparent 42%),radial-gradient(circle at 85% 25%,var(--c2),transparent 45%),radial-gradient(circle at 50% 85%,var(--a),transparent 50%),radial-gradient(circle at 65% 45%,var(--c3),transparent 55%);filter:blur(54px);animation:liq var(--anim-spd) ease-in-out infinite alternate}
+.bg.mode-aurora{background:radial-gradient(ellipse 75% 35% at 25% 22%,rgba(52,211,153,.55),transparent 65%),radial-gradient(ellipse 80% 40% at 70% 35%,rgba(56,189,248,.5),transparent 68%),radial-gradient(ellipse 70% 45% at 50% 78%,rgba(168,85,247,.45),transparent 70%);filter:blur(58px);animation:aur var(--anim-spd) ease-in-out infinite alternate}
+.bg.mode-static{animation:none}
+.bg.has-wp{background-size:cover;background-position:center;filter:blur(var(--wp-blur)) brightness(.84)}
+@keyframes mv{to{transform:translate(3%,-2%) scale(1.06)}}
+@keyframes liq{0%{transform:translate(-1.5%,-1.5%) scale(1)}50%{transform:translate(2.5%,1.5%) scale(1.08)}100%{transform:translate(-1%,2.5%) scale(1.05)}}
+@keyframes aur{0%{transform:translateX(-3%)}100%{transform:translateX(3%)}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes pulseRing{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(56,189,248,.55)}50%{transform:scale(1.08);box-shadow:0 0 0 18px rgba(56,189,248,0)}}
-.gl{position:relative;z-index:2;background:var(--g);backdrop-filter:blur(var(--bl)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--bl)) saturate(var(--sat));border:1px solid var(--b);box-shadow:0 20px 55px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease}
+.gl{position:relative;z-index:2;background:var(--g);backdrop-filter:blur(var(--bl)) saturate(var(--sat));-webkit-backdrop-filter:blur(var(--bl)) saturate(var(--sat));border:1px solid var(--b);box-shadow:0 20px 55px rgba(0,0,0,.5),inset 0 1px 1px rgba(255,255,255,.35);transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+body.card-sharp .gl{box-shadow:0 12px 32px rgba(0,0,0,.55);border-color:rgba(255,255,255,.36)}
+body.card-neon .gl{box-shadow:0 0 28px rgba(56,189,248,.22),0 20px 55px rgba(0,0,0,.55);border-color:var(--a)}
 .auth{width:390px;border-radius:30px;padding:30px;display:flex;flex-direction:column;gap:12px;animation:pop .35s ease}
 .logo{font-size:28px;font-weight:800;text-align:center}.logo b{color:var(--a);text-shadow:0 0 16px var(--a)}
 .tabs{display:flex;background:rgba(0,0,0,.3);padding:4px;border-radius:14px}.tab{flex:1;padding:8px;border:none;border-radius:10px;background:none;color:rgba(255,255,255,.6);font-weight:600;cursor:pointer;transition:.15s}.tab.on{background:rgba(255,255,255,.18);color:#fff}
@@ -32,12 +35,13 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 .list{flex:1;overflow-y:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px;contain:layout style}
 .row{padding:10px 12px;border-radius:18px;cursor:pointer;display:flex;align-items:center;gap:10px;border:1px solid transparent;transition:background .12s}.row:hover{background:rgba(255,255,255,.08)}.row.on{background:rgba(255,255,255,.16);border-color:var(--b)}
 .main{flex:1;display:flex;flex-direction:column;min-width:0}.msgs{flex:1;padding:22px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;contain:layout style}
-.msg{max-width:62%;padding:11px 16px;border-radius:var(--rd);border:1px solid var(--b);font-size:14.5px;animation:pop .2s ease;word-break:break-word;white-space:pre-line}
+body.compact-chat .msgs{gap:6px;padding:16px}
+.msg{max-width:62%;padding:var(--msg-pad);border-radius:var(--rd);border:1px solid var(--b);font-size:14.5px;animation:pop .2s ease;word-break:break-word;white-space:pre-line}
 .out{align-self:flex-end;background:linear-gradient(135deg,rgba(56,189,248,.38),rgba(99,102,241,.38));border-bottom-right-radius:5px}
 .in{align-self:flex-start;background:rgba(255,255,255,.1);border-bottom-left-radius:5px}
 .bar{padding:12px 18px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:8px;align-items:center}
 .mod{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;z-index:20}.mod.on{display:flex}
-.box{width:450px;max-height:88vh;overflow-y:auto;border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:10px;animation:pop .25s ease}
+.box{width:460px;max-height:88vh;overflow-y:auto;border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:10px;animation:pop .25s ease}
 .dots{display:flex;gap:10px;flex-wrap:wrap}.dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid rgba(255,255,255,.5);transition:.15s}.dot:hover{transform:scale(1.1)}
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tcard{padding:10px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);cursor:pointer;text-align:left;color:#fff;font-size:12.5px;transition:.15s;display:flex;flex-direction:column;gap:4px}.tcard:hover{background:rgba(255,255,255,.14)}.tcard.on{border-color:var(--a);background:rgba(56,189,248,.18);box-shadow:0 0 0 2px rgba(56,189,248,.25)}
@@ -58,7 +62,7 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 </style>
 </head>
 <body>
-<div id="bgLayer" class="bg"></div>
+<div id="bgLayer" class="bg mode-default"></div>
 <div id="auth" class="gl auth">
   <div class="logo"><b>●</b> DOTstax</div>
   <div class="tabs"><button id="t1" class="tab on" type="button">Вход</button><button id="t2" class="tab" type="button">Регистрация</button></div>
@@ -106,8 +110,8 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
   <div class="sitem" onclick="openProfile()"><span>ⓘ Изменить профиль</span><span>›</span></div>
   <div class="sitem" onclick="pNotif.classList.toggle('on')"><span>🔔 Уведомления и рингтон iPhone</span><input id="swNotif" type="checkbox" class="sw" checked onclick="event.stopPropagation()"/></div>
   <div id="pNotif" class="subp">
-    <span>Мелодичный рингтон iPhone (Reflection / Marimba) звучит при входящем звонке.</span>
-    <div class="krow"><span>Рингтон</span><select id="ringSel" class="inp" style="width:auto;padding:6px 10px" onchange="saveCust()"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
+    <span>Мелодичный рингтон iPhone звучит при входящем звонке.</span>
+    <div class="krow"><span>Рингтон</span><select id="ringSel" class="inp" style="width:auto;padding:6px 10px" onchange="syncRingSelect(this.value)"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
     <button class="ib" type="button" style="width:100%;font-size:12.5px" onclick="previewRingtone()">🎵 Прослушать рингтон</button>
   </div>
   <div class="sitem" onclick="pPriv.classList.toggle('on')"><span>🔒 Конфиденциальность</span><span>›</span></div>
@@ -134,15 +138,29 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
     <option value="sunset">Sunset Neon</option>
     <option value="midnight">Midnight Obsidian</option>
   </select></div>
-  <div class="krow"><span>Рингтон звонков</span><select id="ringSel2" class="inp" style="width:auto;padding:6px 10px" onchange="ringSel.value=this.value;saveCust()"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
+  <div class="krow"><span>Анимация фона</span><select id="animModeSel" class="inp" style="width:auto;padding:6px 10px" onchange="setAnimMode(this.value)">
+    <option value="default">Плавный дрейф</option>
+    <option value="liquid">Волны Liquid Glass</option>
+    <option value="aurora">Северное сияние Aurora</option>
+    <option value="static">Статичный фон</option>
+  </select></div>
+  <div class="krow"><span>Стиль карточек</span><select id="cardStyleSel" class="inp" style="width:auto;padding:6px 10px" onchange="setCardStyle(this.value)">
+    <option value="glass">Мягкое стекло</option>
+    <option value="sharp">Чёткая рамка</option>
+    <option value="neon">Неоновый акцент</option>
+  </select></div>
+  <div class="krow"><span>Рингтон звонков</span><select id="ringSel2" class="inp" style="width:auto;padding:6px 10px" onchange="syncRingSelect(this.value)"><option value="reflection">iPhone Reflection</option><option value="marimba">iPhone Marimba</option><option value="opening">iPhone Opening</option></select></div>
   <div class="krow"><span>Сервер (WS / Cloud URL)</span><input id="wsUrl" class="inp" style="width:205px;padding:7px 10px;font-size:12px" placeholder="wss://..." onchange="saveWsCfg()"/></div>
   <div class="krow"><span>Качество голоса</span><select id="qSel" class="inp" style="width:auto;padding:6px 10px"><option value="48000">HD Opus (48 kHz)</option><option value="24000">Эконом (24 kHz)</option></select></div>
   <div class="krow"><span>Акцентный цвет</span><input id="kAcc" type="color" value="#38bdf8" oninput="document.documentElement.style.setProperty('--a',this.value);saveCust()"/></div>
   <div class="krow"><span>Градиент 1 / Градиент 2</span><span><input id="kC1" type="color" value="#2563eb" oninput="document.documentElement.style.setProperty('--c1',this.value);saveCust()"/> <input id="kC2" type="color" value="#9333ea" oninput="document.documentElement.style.setProperty('--c2',this.value);saveCust()"/></span></div>
-  <div class="krow"><span>Размытие стекла: <b id="blV">22px</b></span><input id="blRng" type="range" min="8" max="42" value="22" oninput="setBlurVal(this.value)"/></div>
-  <div class="krow"><span>Насыщенность стекла: <b id="satV">160%</b></span><input id="satRng" type="range" min="100" max="240" value="160" oninput="setSatVal(this.value)"/></div>
+  <div class="krow"><span>Размытие стекла: <b id="blV">24px</b></span><input id="blRng" type="range" min="8" max="42" value="24" oninput="setBlurVal(this.value)"/></div>
+  <div class="krow"><span>Насыщенность стекла: <b id="satV">165%</b></span><input id="satRng" type="range" min="100" max="240" value="165" oninput="setSatVal(this.value)"/></div>
+  <div class="krow"><span>Скорость фона: <b id="spdV">16s</b></span><input id="spdRng" type="range" min="6" max="30" value="16" oninput="setAnimSpeed(this.value)"/></div>
   <div class="krow"><span>Шрифт интерфейса</span><select id="kFont" class="inp" style="width:auto;padding:6px 10px" onchange="document.body.style.fontFamily=this.value;saveCust()"><option value='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'>System Glass</option><option value='"Trebuchet MS",sans-serif'>Geometric</option><option value='ui-monospace,Consolas,monospace'>Monospace</option></select></div>
   <div class="krow"><span>Свои обои (картинка)</span><span style="display:flex;gap:6px"><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="wpFile.click()">Загрузить</button><button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="clearWallpaper()">Убрать</button></span><input id="wpFile" type="file" accept="image/*" style="display:none"/></div>
+  <div class="krow"><span>Размытие обоев: <b id="wpBlV">0px</b></span><input id="wpBlRng" type="range" min="0" max="20" value="0" oninput="setWpBlur(this.value)"/></div>
+  <label class="krow"><span>Компактные сообщения</span><input id="swCompact" type="checkbox" class="sw" onchange="setCompactMode(this.checked)"/></label>
   <div style="font-size:12px;color:var(--a);padding-top:4px">EmailJS (6-значный код на почту)</div>
   <input id="ejsPub" class="inp" style="padding:8px 12px;font-size:12.5px" placeholder="EmailJS Public Key" oninput="saveMailCfg()"/>
   <input id="ejsSrv" class="inp" style="padding:8px 12px;font-size:12.5px" placeholder="EmailJS Service ID" oninput="saveMailCfg()"/>
@@ -168,18 +186,18 @@ body{height:100vh;overflow:hidden;color:#fff;background:#070a12;display:flex;ali
 </div></div>
 <div id="mediaMod" class="mod"><div class="gl box" style="text-align:center"><div style="display:flex;justify-content:space-between"><b id="mediaTitle">Камера</b><button id="mediaClose" class="ib" type="button">✕</button></div><video id="camVid" class="cam-prev" autoplay playsinline muted></video><div id="mediaHint" style="font-size:12.5px;opacity:.7"></div><div style="display:flex;gap:10px;justify-content:center"><button id="snapBtn" class="btn" type="button">📸 Сделать фото</button><button id="recBtn" class="btn" type="button" style="display:none">⏺ Начать кружочек</button></div></div></div>
 <script>
-const DB_KEY="dotstax_users_db_v3",KC="ds_cur_v3",KM="ds_mail_cfg",KW="ds_ws_url",KCU="ds_custom_v1";
+const DB_KEY="dotstax_users_db_v3",KC="ds_cur_v3",KM="ds_mail_cfg",KW="ds_ws_url",KCU="ds_custom_v2";
 let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],serverDirectory=[],remoteMatches=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
 let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,speakerOn=1,stream=null,recorder=null,chunks=[],langIdx=0,dbCache=null,userIndex=[],srTimer=null,listRaf=null,lastEmptyQueryKey="";
 let incomingOffer=null,ringAudioCtx=null,ringInterval=null,isIncomingState=false,wallpaperData="";
 const langs=["Русский","English","Eesti"];
 const THEME_PRESETS={
-  glass:{name:"Glass Default",bgMode:"default",c1:"#2563eb",c2:"#9333ea",c3:"rgba(56,189,248,.18)",a:"#38bdf8",bl:22,sat:160,op:10,grad:"linear-gradient(135deg,#2563eb,#9333ea)"},
-  aurora:{name:"Aurora",bgMode:"aurora",c1:"#10b981",c2:"#a855f7",c3:"rgba(56,189,248,.28)",a:"#34d399",bl:24,sat:170,op:11,grad:"linear-gradient(135deg,#10b981,#38bdf8,#a855f7)"},
-  liquid:{name:"Liquid Glass",bgMode:"liquid",c1:"#0ea5e9",c2:"#ec4899",c3:"rgba(168,85,247,.32)",a:"#7dd3fc",bl:32,sat:195,op:15,grad:"linear-gradient(135deg,#7dd3fc,#c084fc,#f472b6)"},
-  emerald:{name:"Emerald",bgMode:"default",c1:"#059669",c2:"#0284c7",c3:"rgba(52,211,153,.2)",a:"#34d399",bl:22,sat:165,op:10,grad:"linear-gradient(135deg,#059669,#3b82f6)"},
-  sunset:{name:"Sunset",bgMode:"default",c1:"#ea580c",c2:"#db2777",c3:"rgba(251,146,60,.22)",a:"#fb923c",bl:22,sat:170,op:10,grad:"linear-gradient(135deg,#ea580c,#db2777)"},
-  midnight:{name:"Midnight",bgMode:"default",c1:"#1e293b",c2:"#09090b",c3:"rgba(148,163,184,.12)",a:"#94a3b8",bl:20,sat:145,op:9,grad:"linear-gradient(135deg,#334155,#09090b)"}
+  glass:{name:"Glass Default",bgMode:"default",c1:"#2563eb",c2:"#9333ea",c3:"rgba(56,189,248,.18)",a:"#38bdf8",bl:24,sat:165,op:10,grad:"linear-gradient(135deg,#2563eb,#9333ea)"},
+  aurora:{name:"Aurora",bgMode:"aurora",c1:"#10b981",c2:"#a855f7",c3:"rgba(56,189,248,.28)",a:"#34d399",bl:26,sat:175,op:11,grad:"linear-gradient(135deg,#10b981,#38bdf8,#a855f7)"},
+  liquid:{name:"Liquid Glass",bgMode:"liquid",c1:"#0ea5e9",c2:"#ec4899",c3:"rgba(168,85,247,.32)",a:"#7dd3fc",bl:34,sat:205,op:15,grad:"linear-gradient(135deg,#7dd3fc,#c084fc,#f472b6)"},
+  emerald:{name:"Emerald",bgMode:"default",c1:"#059669",c2:"#0284c7",c3:"rgba(52,211,153,.2)",a:"#34d399",bl:24,sat:170,op:10,grad:"linear-gradient(135deg,#059669,#3b82f6)"},
+  sunset:{name:"Sunset",bgMode:"default",c1:"#ea580c",c2:"#db2777",c3:"rgba(251,146,60,.22)",a:"#fb923c",bl:24,sat:175,op:10,grad:"linear-gradient(135deg,#ea580c,#db2777)"},
+  midnight:{name:"Midnight",bgMode:"default",c1:"#1e293b",c2:"#09090b",c3:"rgba(148,163,184,.12)",a:"#94a3b8",bl:22,sat:150,op:9,grad:"linear-gradient(135deg,#334155,#09090b)"}
 };
 
 function renderThemeGrid(){
@@ -187,17 +205,29 @@ function renderThemeGrid(){
   const cur=getCust().theme||"glass";
   themeGrid.innerHTML=Object.entries(THEME_PRESETS).map(([k,t])=>`<button type="button" class="tcard ${cur===k?"on":""}" onclick="applyThemePreset('${k}')"><div class="tprev" style="background:${t.grad}"></div><b>${t.name}</b></button>`).join("");
 }
-function applyBgMode(mode){
-  bgLayer.className="bg";
+function applyBgClasses(){
+  const mode=animModeSel?.value||"default";
+  bgLayer.classList.remove("mode-default","mode-liquid","mode-aurora","mode-static","has-wp");
+  bgLayer.classList.add("mode-"+mode);
   if(wallpaperData){
-    bgLayer.classList.add("wp");
+    bgLayer.classList.add("has-wp");
     bgLayer.style.backgroundImage=`url("${wallpaperData}")`;
-    return;
+  }else{
+    bgLayer.style.backgroundImage="";
   }
-  bgLayer.style.backgroundImage="";
-  if(mode==="aurora")bgLayer.classList.add("aurora");
-  else if(mode==="liquid")bgLayer.classList.add("liquid");
 }
+function setAnimMode(mode){if(animModeSel)animModeSel.value=mode;applyBgClasses();saveCust()}
+function setAnimSpeed(v){spdV.textContent=v+"s";if(spdRng)spdRng.value=v;document.documentElement.style.setProperty("--anim-spd",v+"s");saveCust()}
+function setCardStyle(style){
+  if(cardStyleSel)cardStyleSel.value=style;
+  document.body.classList.remove("card-sharp","card-neon");
+  if(style==="sharp")document.body.classList.add("card-sharp");
+  else if(style==="neon")document.body.classList.add("card-neon");
+  saveCust();
+}
+function setWpBlur(v){wpBlV.textContent=v+"px";if(wpBlRng)wpBlRng.value=v;document.documentElement.style.setProperty("--wp-blur",v+"px");saveCust()}
+function setCompactMode(on){if(swCompact)swCompact.checked=Boolean(on);document.body.classList.toggle("compact-chat",Boolean(on));saveCust()}
+function syncRingSelect(val){ringSel.value=val;ringSel2.value=val;saveCust()}
 function setBubbleRadius(v){rdV.textContent=v+"px";if(rdRng)rdRng.value=v;document.documentElement.style.setProperty("--rd",v+"px");saveCust()}
 function setGlassOpacity(v){opV.textContent=v+"%";if(opRng)opRng.value=v;document.documentElement.style.setProperty("--g",`rgba(255,255,255,${v/100})`);saveCust()}
 function setBlurVal(v){blV.textContent=v+"px";if(blRng)blRng.value=v;document.documentElement.style.setProperty("--bl",v+"px");saveCust()}
@@ -210,24 +240,29 @@ function applyThemePreset(key){
   document.documentElement.style.setProperty("--a",p.a);
   kC1.value=p.c1;kC2.value=p.c2;kAcc.value=p.a;
   if(themeSel)themeSel.value=key;
+  if(animModeSel)animModeSel.value=p.bgMode;
   setBlurVal(p.bl);setSatVal(p.sat);setGlassOpacity(p.op);
-  if(!wallpaperData)applyBgMode(p.bgMode);
+  applyBgClasses();
   saveCust(key);renderThemeGrid();
 }
 function th(c1,c2,a){
   document.documentElement.style.setProperty("--c1",c1);document.documentElement.style.setProperty("--c2",c2);document.documentElement.style.setProperty("--a",a);
   kC1.value=c1;kC2.value=c2;kAcc.value=a;
-  if(!wallpaperData)applyBgMode(getCust().bgMode||"default");
+  applyBgClasses();
   saveCust();
 }
 function getCust(){return JSON.parse(localStorage.getItem(KCU)||"{}")}
 function saveCust(forcedTheme){
   const theme=forcedTheme||(themeSel?themeSel.value:"glass");
-  const mode=(THEME_PRESETS[theme]&&THEME_PRESETS[theme].bgMode)||"default";
   const data={
-    theme,bgMode:mode,
+    theme,
+    animMode:animModeSel?.value||"default",
+    cardStyle:cardStyleSel?.value||"glass",
+    animSpeed:Number(spdRng?.value||16),
+    wpBlur:Number(wpBlRng?.value||0),
+    compact:Boolean(swCompact?.checked),
     c1:kC1.value,c2:kC2.value,a:kAcc.value,
-    bl:Number(blRng?.value||22),sat:Number(satRng?.value||160),op:Number(opRng?.value||10),rd:Number(rdRng?.value||20),
+    bl:Number(blRng?.value||24),sat:Number(satRng?.value||165),op:Number(opRng?.value||10),rd:Number(rdRng?.value||20),
     font:kFont.value,ringtone:ringSel.value||"reflection",wp:wallpaperData||""
   };
   localStorage.setItem(KCU,JSON.stringify(data));
@@ -241,19 +276,28 @@ function loadCust(){
   if(c.sat){satRng.value=c.sat;satV.textContent=c.sat+"%";document.documentElement.style.setProperty("--sat",c.sat+"%")}
   if(c.op){opRng.value=c.op;opV.textContent=c.op+"%";document.documentElement.style.setProperty("--g",`rgba(255,255,255,${c.op/100})`)}
   if(c.rd){rdRng.value=c.rd;rdV.textContent=c.rd+"px";document.documentElement.style.setProperty("--rd",c.rd+"px")}
+  if(c.animSpeed){spdRng.value=c.animSpeed;spdV.textContent=c.animSpeed+"s";document.documentElement.style.setProperty("--anim-spd",c.animSpeed+"s")}
+  if(typeof c.wpBlur==="number"){wpBlRng.value=c.wpBlur;wpBlV.textContent=c.wpBlur+"px";document.documentElement.style.setProperty("--wp-blur",c.wpBlur+"px")}
   if(c.font){kFont.value=c.font;document.body.style.fontFamily=c.font}
   if(c.ringtone){ringSel.value=c.ringtone;ringSel2.value=c.ringtone}
   if(c.theme&&themeSel)themeSel.value=c.theme;
+  if(c.animMode&&animModeSel)animModeSel.value=c.animMode;
+  if(c.cardStyle){cardStyleSel.value=c.cardStyle;document.body.classList.remove("card-sharp","card-neon");if(c.cardStyle==="sharp")document.body.classList.add("card-sharp");else if(c.cardStyle==="neon")document.body.classList.add("card-neon")}
+  if(swCompact){swCompact.checked=Boolean(c.compact);document.body.classList.toggle("compact-chat",Boolean(c.compact))}
   if(c.c1)kC1.value=c.c1;if(c.c2)kC2.value=c.c2;if(c.a)kAcc.value=c.a;
   wallpaperData=c.wp||"";
-  applyBgMode(c.bgMode||(THEME_PRESETS[c.theme]?.bgMode)||"default");
+  applyBgClasses();
   renderThemeGrid();
 }
-function clearWallpaper(){wallpaperData="";saveCust();applyBgMode(getCust().bgMode||"default")}
+function clearWallpaper(){wallpaperData="";saveCust();applyBgClasses()}
 function resetCust(){
   localStorage.removeItem(KCU);wallpaperData="";
   kFont.value='-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';document.body.style.fontFamily=kFont.value;
-  ringSel.value="reflection";ringSel2.value="reflection";
+  syncRingSelect("reflection");
+  if(animModeSel)animModeSel.value="default";
+  if(cardStyleSel)cardStyleSel.value="glass";
+  setAnimSpeed(16);setWpBlur(0);setCompactMode(false);
+  document.body.classList.remove("card-sharp","card-neon");
   applyThemePreset("glass");
 }
 
@@ -361,6 +405,7 @@ function syncOnlineHandles(){
 function isKnownExistingUser(handle,wsId=null){
   const q=normQuery(handle);
   if(!q)return false;
+  if(me?.ch?.some(c=>c.peerHandle&&normQuery(c.peerHandle)===q))return true;
   if(userIndex.some(it=>it.login!==me.l&&normQuery(it.handle)===q))return true;
   if(serverDirectory.some(u=>normQuery(parseHandle(u.user,u.login||u.id))===q))return true;
   if(remoteMatches.some(u=>normQuery(parseHandle(u.user,u.login||u.id))===q))return true;
@@ -503,6 +548,14 @@ function drawLists(){
     const prev=merged.get(key);
     merged.set(key,{handle:h,name:u.name||prev?.name||h,wsId:u.id||onlineMap.get(key)||prev?.wsId||null});
   });
+  me.ch.forEach(c=>{
+    if(!c.peerHandle)return;
+    const h=parseHandle(c.peerHandle);
+    const key=normQuery(h);
+    if(!merged.has(key)){
+      merged.set(key,{handle:h,name:c.n.replace(/\s*\(@[^)]+\)\s*$/,"")||h,wsId:onlineMap.get(key)||c.peerId||null});
+    }
+  });
 
   const foundItems=[];
   merged.forEach(item=>{
@@ -618,7 +671,7 @@ picFile.onchange=()=>{
 wpFile.onchange=()=>{
   const f=wpFile.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{wallpaperData=r.result;saveCust();applyBgMode("wp")};
+  r.onload=()=>{wallpaperData=r.result;saveCust();applyBgClasses()};
   r.readAsDataURL(f);wpFile.value="";
 };
 
