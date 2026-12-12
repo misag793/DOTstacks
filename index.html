@@ -350,6 +350,19 @@ function parseHandle(u,fallback="user"){
   const base=clean||String(fallback||"user").toLowerCase().replace(/[^a-z0-9_]/g,"")||"user";
   return "@"+base.slice(0,20);
 }
+function dedupeSingleOwnerByHandle(dbObj){
+  const seenOwners=new Set();
+  Object.values(dbObj).forEach(u=>{
+    const h=normQuery(parseHandle(u.u,u.l));
+    if(!seenOwners.has(h)){
+      seenOwners.add(h);
+      u.u="@"+h;
+    }else{
+      u.u=parseHandle(`${u.l}_${h.slice(0,6)}`,u.l);
+    }
+  });
+  return dbObj;
+}
 function isHandleTaken(handle,excludeLogin=null){
   const h=parseHandle(handle);
   return Object.values(loadDB()).some(x=>x.l!==excludeLogin&&parseHandle(x.u,x.l)===h);
@@ -362,18 +375,26 @@ function ensureBot(u){
 }
 function rebuildIndex(){
   const vals=Object.values(dbCache||{});
-  userIndex=vals.map(u=>{
+  const byHandle=new Map();
+  vals.forEach(u=>{
     const h=parseHandle(u.u,u.l);
-    return {ref:u,key:`${normQuery(h)} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l};
+    const key=normQuery(h);
+    if(!byHandle.has(key)){
+      byHandle.set(key,{ref:u,key:`${key} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l});
+    }
   });
+  userIndex=Array.from(byHandle.values());
 }
 function loadDB(){
   if(dbCache)return dbCache;
   let db=JSON.parse(localStorage.getItem(DB_KEY)||"null");
-  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})};localStorage.setItem(DB_KEY,JSON.stringify(db))}
-  Object.values(db).forEach(ensureBot);dbCache=db;rebuildIndex();return dbCache;
+  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})}}
+  Object.values(db).forEach(ensureBot);
+  dedupeSingleOwnerByHandle(db);
+  localStorage.setItem(DB_KEY,JSON.stringify(db));
+  dbCache=db;rebuildIndex();return dbCache;
 }
-const saveDB=d=>{dbCache=d;lastEmptyQueryKey="";localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
+const saveDB=d=>{dedupeSingleOwnerByHandle(d);dbCache=d;lastEmptyQueryKey="";localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
 function sv(){if(!me)return;ensureBot(me);const db=loadDB();db[me.l]=me;saveDB(db)}
 function sendWsAuth(){
   if(!me||!ws||ws.readyState!==1)return;
@@ -390,8 +411,9 @@ function syncOnlineHandles(){
   const onByHandle=new Map();
   onlineUsers.forEach(u=>{
     const h=parseHandle(u.user,u.login||u.id);
+    const key=normQuery(h);
     u.handle=h;
-    onByHandle.set(normQuery(h),u.id);
+    if(!onByHandle.has(key))onByHandle.set(key,u.id);
   });
   let changed=false;
   me.ch.forEach(c=>{
@@ -402,15 +424,23 @@ function syncOnlineHandles(){
   });
   if(changed)sv();
 }
-function isKnownExistingUser(handle,wsId=null){
+function getSingleOwnerForHandle(handle,wsId=null){
   const q=normQuery(handle);
-  if(!q)return false;
-  if(me?.ch?.some(c=>c.peerHandle&&normQuery(c.peerHandle)===q))return true;
-  if(userIndex.some(it=>it.login!==me.l&&normQuery(it.handle)===q))return true;
-  if(serverDirectory.some(u=>normQuery(parseHandle(u.user,u.login||u.id))===q))return true;
-  if(remoteMatches.some(u=>normQuery(parseHandle(u.user,u.login||u.id))===q))return true;
-  if(onlineUsers.some(u=>(wsId&&u.id===wsId)||normQuery(parseHandle(u.user,u.id))===q))return true;
-  return false;
+  if(!q||q===normQuery(parseHandle(me?.u,me?.l)))return null;
+  const onHit=onlineUsers.find(u=>(wsId&&u.id===wsId)||normQuery(parseHandle(u.user,u.id))===q);
+  if(onHit)return {handle:"@"+q,name:onHit.name||"@"+q,wsId:onHit.id};
+  const remHit=remoteMatches.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
+  if(remHit)return {handle:"@"+q,name:remHit.name||"@"+q,wsId:remHit.id||null};
+  const dirHit=serverDirectory.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
+  if(dirHit)return {handle:"@"+q,name:dirHit.name||"@"+q,wsId:dirHit.id||null};
+  const localHit=userIndex.find(it=>it.login!==me?.l&&normQuery(it.handle)===q);
+  if(localHit)return {handle:"@"+q,name:localHit.name||"@"+q,wsId:null};
+  const chatHit=me?.ch?.find(c=>c.peerHandle&&normQuery(c.peerHandle)===q);
+  if(chatHit)return {handle:"@"+q,name:chatHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||"@"+q,wsId:chatHit.peerId||null};
+  return null;
+}
+function isKnownExistingUser(handle,wsId=null){
+  return Boolean(getSingleOwnerForHandle(handle,wsId));
 }
 function canMessageOrCallChat(chatObj){
   if(!chatObj)return false;
@@ -452,7 +482,7 @@ go.onclick=async()=>{
     const rawHandle=ru.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
     if(rawHandle&&rawHandle.length<3)return err.textContent="@username минимум 3 символа";
     const un=parseHandle(rawHandle||l,l);
-    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже занят`;
+    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже закреплён за другим человеком`;
     db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
     saveDB(db);
   }else if(!db[l]||db[l].p!==p)return err.textContent="Неверный логин или пароль";
@@ -482,7 +512,7 @@ function connectWs(){
     }
     else if(d.type==="chat"){
       const handle=parseHandle(d.fromUser,d.from);
-      let dm=me.ch.find(c=>c.peerHandle===handle||c.peerId===d.from);
+      let dm=me.ch.find(c=>c.peerHandle===handle);
       if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,peerHandle:handle,n:`${d.fromName||handle} (${handle})`,m:[]};me.ch.push(dm)}
       dm.peerId=d.from;dm.peerHandle=handle;
       dm.m.push({type:d.msgType||"text",t:d.text||"",src:d.src||"",o:0});sv();draw();
@@ -493,12 +523,13 @@ function connectWs(){
   };
 }
 function openDmByHandle(handle,displayName,wsId=null){
-  const h=parseHandle(handle);
-  if(!isKnownExistingUser(h,wsId))return;
-  const onMatch=onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(h));
-  const resolvedWsId=wsId||(onMatch?onMatch.id:null);
-  const label=displayName&&!displayName.startsWith("@")?`${displayName} (${h})`:h;
-  let dm=me.ch.find(c=>c.peerHandle===h||(resolvedWsId&&c.peerId===resolvedWsId));
+  const owner=getSingleOwnerForHandle(handle,wsId);
+  if(!owner)return;
+  const h=owner.handle;
+  const resolvedWsId=owner.wsId||null;
+  const nameToUse=displayName&&!displayName.startsWith("@")?displayName:owner.name;
+  const label=nameToUse&&!nameToUse.startsWith("@")?`${nameToUse} (${h})`:h;
+  let dm=me.ch.find(c=>c.peerHandle===h);
   if(!dm){dm={id:Date.now()+Math.random(),peerId:resolvedWsId,peerHandle:h,n:label,m:[]};me.ch.push(dm);sv()}
   else{dm.peerHandle=h;if(resolvedWsId)dm.peerId=resolvedWsId;sv()}
   cid=dm.id;peerWsId=dm.peerId||null;draw();
@@ -519,8 +550,10 @@ function drawLists(){
   const f2=document.createDocumentFragment();
   onlineUsers.forEach(u=>{
     const h=parseHandle(u.user,u.id);
-    onlineMap.set(normQuery(h),u.id);
-    if(q&&!u.name.toLowerCase().includes(q)&&!normQuery(h).includes(q))return;
+    const key=normQuery(h);
+    if(onlineMap.has(key))return;
+    onlineMap.set(key,u.id);
+    if(q&&!u.name.toLowerCase().includes(q)&&!key.includes(q))return;
     onShown++;
     const d=document.createElement("div");d.className="row"+(peerWsId===u.id?" on":"");
     d.innerHTML=`<div class="av" style="background:linear-gradient(135deg,#10b981,#3b82f6)">${u.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${u.name}</b> <span style="color:var(--a);font-size:12px">${h}</span><div style="font-size:12px;color:#34d399">в сети</div></div>`;
@@ -532,21 +565,20 @@ function drawLists(){
   for(let i=0;i<userIndex.length;i++){
     const it=userIndex[i];
     if(it.login===me.l)continue;
-    merged.set(normQuery(it.handle),{handle:it.handle,name:it.name,wsId:onlineMap.get(normQuery(it.handle))||null});
+    const key=normQuery(it.handle);
+    if(!merged.has(key))merged.set(key,{handle:it.handle,name:it.name,wsId:onlineMap.get(key)||null});
   }
   serverDirectory.forEach(u=>{
     const h=parseHandle(u.user,u.login||u.id);
     if(h===parseHandle(me.u,me.l))return;
     const key=normQuery(h);
-    const prev=merged.get(key);
-    merged.set(key,{handle:h,name:u.name||prev?.name||h,wsId:u.id||onlineMap.get(key)||prev?.wsId||null});
+    if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:u.id||onlineMap.get(key)||null});
   });
   remoteMatches.forEach(u=>{
     const h=parseHandle(u.user,u.login||u.id);
     if(h===parseHandle(me.u,me.l))return;
     const key=normQuery(h);
-    const prev=merged.get(key);
-    merged.set(key,{handle:h,name:u.name||prev?.name||h,wsId:u.id||onlineMap.get(key)||prev?.wsId||null});
+    if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:u.id||onlineMap.get(key)||null});
   });
   me.ch.forEach(c=>{
     if(!c.peerHandle)return;
@@ -649,7 +681,8 @@ mf.onsubmit=e=>{
   const a=me.ch.find(c=>c.id===cid);
   if(!canMessageOrCallChat(a))return alert("Этот пользователь не найден в базе — писать можно только существующим юзерам.");
   mi.value="";
-  const targetWs=peerWsId||(a?.peerHandle?onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id:null);
+  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+  const targetWs=owner?.wsId||peerWsId||null;
   if(targetWs&&ws&&ws.readyState===1){ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"text",text:t,fromUser:me.u,fromName:me.n}))}
   pushMsg({type:"text",t,o:1});
 };
@@ -662,7 +695,8 @@ picFile.onchange=()=>{
   if(!canMessageOrCallChat(a)){picFile.value="";return alert("Этот пользователь не найден в базе — отправлять файлы можно только существующим юзерам.")}
   const r=new FileReader();
   r.onload=()=>{
-    const targetWs=peerWsId||(a?.peerHandle?onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id:null);
+    const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+    const targetWs=owner?.wsId||peerWsId||null;
     if(targetWs&&ws&&ws.readyState===1){ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:r.result,text:f.name,fromUser:me.u,fromName:me.n}))}
     pushMsg({type:"img",src:r.result,t:f.name,o:1});
   };
@@ -684,7 +718,7 @@ ps.onclick=()=>{
   const rawHandle=pu.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
   if(rawHandle&&rawHandle.length<3){pErr.textContent="@username минимум 3 символа";return}
   const nu=parseHandle(rawHandle||me.l,me.l);
-  if(isHandleTaken(nu,me.l)){pErr.textContent=`Юзернейм ${nu} уже занят`;return}
+  if(isHandleTaken(nu,me.l)){pErr.textContent=`Юзернейм ${nu} уже занят — один юз закреплён за одним человеком`;return}
   const ne=pe.value.trim(),np=pp.value;
   if(ne&&!ne.includes("@")){pErr.textContent="Некорректная почта";return}
   me.n=nn||nu;me.u=nu;if(ne)me.email=ne;if(np)me.p=np;
@@ -694,7 +728,13 @@ po.onclick=()=>{localStorage.removeItem(KC);pm.classList.remove("on");boot()};
 
 function renderDbList(filter=""){
   const db=loadDB(),q=normQuery(filter);
-  const users=Object.values(db).filter(u=>!q||normQuery(u.u).includes(q)||(u.n||"").toLowerCase().includes(q)||u.l.toLowerCase().includes(q));
+  const seen=new Set();
+  const users=Object.values(db).filter(u=>{
+    const h=normQuery(parseHandle(u.u,u.l));
+    if(seen.has(h))return false;
+    seen.add(h);
+    return !q||h.includes(q)||(u.n||"").toLowerCase().includes(q)||u.l.toLowerCase().includes(q);
+  });
   dbList.innerHTML=users.map(u=>{
     const h=parseHandle(u.u,u.l);
     return `<div class="ucard"><div><b>${u.n||h}</b> <span style="color:var(--a)">${h}</span><div style="font-size:11.5px;opacity:.65">логин: ${u.l} • ${u.email||"без почты"}</div></div>${u.l!==me.l?`<button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="dbm.classList.remove('on');openDmByHandle('${h}','${(u.n||h).replace(/'/g,"")}',null)">Чат</button>`:`<span class="pill">Вы</span>`}</div>`;
@@ -783,12 +823,11 @@ testRingBtn.onclick=()=>{
 };
 callBtn.onclick=async()=>{
   const a=me.ch.find(c=>c.id===cid);
-  if(!a?.peerHandle||!isKnownExistingUser(a.peerHandle,peerWsId)){
-    return alert("Звонить можно только существующим пользователям.");
-  }
-  const target=peerWsId||onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id;
+  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+  if(!owner)return alert("Звонить можно только существующим пользователям.");
+  const target=owner.wsId||peerWsId||null;
   if(!target||!ws||ws.readyState!==1)return alert("Пользователь сейчас оффлайн.");
-  callPeerId=target;callPeer.textContent="Звонок: "+(a?.n||target);callSt.textContent="Вызов...";callTimer.textContent="Гудок...";
+  callPeerId=target;callPeer.textContent="Звонок: "+(owner.name||a?.n||target);callSt.textContent="Вызов...";callTimer.textContent="Гудок...";
   setCallModeUI("active");callMod.classList.add("on");
   startRingtone();
   try{
@@ -832,7 +871,8 @@ snapBtn.onclick=()=>{
   if(!canMessageOrCallChat(a))return alert("Этот пользователь не найден в базе — отправлять фото можно только существующим юзерам.");
   const c=document.createElement("canvas");c.width=480;c.height=480;
   c.getContext("2d").drawImage(camVid,0,0,480,480);const url=c.toDataURL("image/jpeg",.88);
-  const targetWs=peerWsId||(a?.peerHandle?onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id:null);
+  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+  const targetWs=owner?.wsId||peerWsId||null;
   if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:url,text:"Фото с камеры",fromUser:me.u,fromName:me.n}));
   pushMsg({type:"img",src:url,t:"Фото с камеры",o:1});closeMedia();
 };
@@ -847,7 +887,8 @@ recBtn.onclick=()=>{
     recorder.onstop=()=>{
       const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});const r=new FileReader();
       r.onload=()=>{
-        const targetWs=peerWsId||(a?.peerHandle?onlineUsers.find(o=>normQuery(parseHandle(o.user,o.id))===normQuery(a.peerHandle))?.id:null);
+        const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+        const targetWs=owner?.wsId||peerWsId||null;
         if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"circle",src:r.result,fromUser:me.u,fromName:me.n}));
         pushMsg({type:"circle",src:r.result,o:1});closeMedia();
       };r.readAsDataURL(blob);
