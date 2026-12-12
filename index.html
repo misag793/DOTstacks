@@ -80,7 +80,7 @@ body.compact-chat .msgs{gap:6px;padding:16px}
       <div style="display:flex;gap:6px"><button id="add" class="ib" type="button" title="Новый чат">+</button><button id="dbBtn" class="ib" type="button" title="База пользователей">👥</button><button id="custBtn" class="ib" type="button" title="Кастом">🎨</button><button id="sBtn" class="ib" type="button" title="Настройки">⚙</button></div>
     </div>
     <div style="padding:10px 12px 2px;display:flex;gap:6px;align-items:center">
-      <input id="sr" class="inp" placeholder="⚡ Введи @username друга..." autocomplete="off"/>
+      <input id="sr" class="inp" placeholder="⚡ Введи @username..." autocomplete="off"/>
       <button id="srBtn" class="sr-btn" type="button">Поиск</button>
     </div>
     <div class="sec">Чаты и бот</div>
@@ -186,7 +186,7 @@ body.compact-chat .msgs{gap:6px;padding:16px}
 </div></div>
 <div id="mediaMod" class="mod"><div class="gl box" style="text-align:center"><div style="display:flex;justify-content:space-between"><b id="mediaTitle">Камера</b><button id="mediaClose" class="ib" type="button">✕</button></div><video id="camVid" class="cam-prev" autoplay playsinline muted></video><div id="mediaHint" style="font-size:12.5px;opacity:.7"></div><div style="display:flex;gap:10px;justify-content:center"><button id="snapBtn" class="btn" type="button">📸 Сделать фото</button><button id="recBtn" class="btn" type="button" style="display:none">⏺ Начать кружочек</button></div></div></div>
 <script>
-const DB_KEY="dotstax_users_db_v3",KC="ds_cur_v3",KM="ds_mail_cfg",KW="ds_ws_url",KCU="ds_custom_v2";
+const DB_KEY="dotstax_users_db_v4",KC="ds_cur_v4",KM="ds_mail_cfg",KW="ds_ws_url",KCU="ds_custom_v2";
 let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],serverDirectory=[],remoteMatches=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
 let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,speakerOn=1,stream=null,recorder=null,chunks=[],langIdx=0,dbCache=null,userIndex=[],srTimer=null,listRaf=null,lastEmptyQueryKey="";
 let incomingOffer=null,ringAudioCtx=null,ringInterval=null,isIncomingState=false,wallpaperData="";
@@ -345,6 +345,10 @@ function getMailCfg(){return JSON.parse(localStorage.getItem(KM)||"{}")}
 function saveMailCfg(){localStorage.setItem(KM,JSON.stringify({pub:ejsPub.value.trim(),srv:ejsSrv.value.trim(),tpl:ejsTpl.value.trim()}))}
 (()=>{const c=getMailCfg();if(c.pub)ejsPub.value=c.pub;if(c.srv)ejsSrv.value=c.srv;if(c.tpl)ejsTpl.value=c.tpl})()
 function normQuery(q){return (q||"").trim().toLowerCase().replace(/^@+/,"")}
+function isSelfHandle(handle){
+  if(!me)return false;
+  return normQuery(handle)===normQuery(parseHandle(me.u,me.l));
+}
 function parseHandle(u,fallback="user"){
   const clean=String(u||"").trim().toLowerCase().replace(/^@+/,"").replace(/[^a-z0-9_]/g,"");
   const base=clean||String(fallback||"user").toLowerCase().replace(/[^a-z0-9_]/g,"")||"user";
@@ -352,13 +356,15 @@ function parseHandle(u,fallback="user"){
 }
 function dedupeSingleOwnerByHandle(dbObj){
   const seenOwners=new Set();
-  Object.values(dbObj).forEach(u=>{
-    const h=normQuery(parseHandle(u.u,u.l));
+  const entries=Object.entries(dbObj);
+  const ordered=me?entries.sort(([kA],[kB])=>(kA===me.l?-1:kB===me.l?1:0)):entries;
+  ordered.forEach(([k,u])=>{
+    const h=normQuery(parseHandle(u.u,u.l||k));
     if(!seenOwners.has(h)){
       seenOwners.add(h);
       u.u="@"+h;
     }else{
-      u.u=parseHandle(`${u.l}_${h.slice(0,6)}`,u.l);
+      delete dbObj[k];
     }
   });
   return dbObj;
@@ -380,7 +386,7 @@ function rebuildIndex(){
     const h=parseHandle(u.u,u.l);
     const key=normQuery(h);
     if(!byHandle.has(key)){
-      byHandle.set(key,{ref:u,key:`${key} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l});
+      byHandle.set(key,{ref:u,key:`${key} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l,isSelf:Boolean(me&&u.l===me.l)});
     }
   });
   userIndex=Array.from(byHandle.values());
@@ -395,7 +401,7 @@ function loadDB(){
   dbCache=db;rebuildIndex();return dbCache;
 }
 const saveDB=d=>{dedupeSingleOwnerByHandle(d);dbCache=d;lastEmptyQueryKey="";localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
-function sv(){if(!me)return;ensureBot(me);const db=loadDB();db[me.l]=me;saveDB(db)}
+function sv(){if(!me)return;ensureBot(me);const db={[me.l]:me};saveDB(db)}
 function sendWsAuth(){
   if(!me||!ws||ws.readyState!==1)return;
   me.u=parseHandle(me.u,me.l);
@@ -426,17 +432,18 @@ function syncOnlineHandles(){
 }
 function getSingleOwnerForHandle(handle,wsId=null){
   const q=normQuery(handle);
-  if(!q||q===normQuery(parseHandle(me?.u,me?.l)))return null;
+  if(!q)return null;
+  if(me&&isSelfHandle(q))return {handle:"@"+q,name:me.n||"@"+q,wsId:null,isSelf:true};
   const onHit=onlineUsers.find(u=>(wsId&&u.id===wsId)||normQuery(parseHandle(u.user,u.id))===q);
-  if(onHit)return {handle:"@"+q,name:onHit.name||"@"+q,wsId:onHit.id};
+  if(onHit)return {handle:"@"+q,name:onHit.name||"@"+q,wsId:onHit.id,isSelf:false};
   const remHit=remoteMatches.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
-  if(remHit)return {handle:"@"+q,name:remHit.name||"@"+q,wsId:remHit.id||null};
+  if(remHit)return {handle:"@"+q,name:remHit.name||"@"+q,wsId:remHit.id||null,isSelf:false};
   const dirHit=serverDirectory.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
-  if(dirHit)return {handle:"@"+q,name:dirHit.name||"@"+q,wsId:dirHit.id||null};
-  const localHit=userIndex.find(it=>it.login!==me?.l&&normQuery(it.handle)===q);
-  if(localHit)return {handle:"@"+q,name:localHit.name||"@"+q,wsId:null};
+  if(dirHit)return {handle:"@"+q,name:dirHit.name||"@"+q,wsId:dirHit.id||null,isSelf:false};
+  const localHit=userIndex.find(it=>normQuery(it.handle)===q);
+  if(localHit)return {handle:"@"+q,name:localHit.name||"@"+q,wsId:null,isSelf:localHit.login===me?.l};
   const chatHit=me?.ch?.find(c=>c.peerHandle&&normQuery(c.peerHandle)===q);
-  if(chatHit)return {handle:"@"+q,name:chatHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||"@"+q,wsId:chatHit.peerId||null};
+  if(chatHit)return {handle:"@"+q,name:chatHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||"@"+q,wsId:chatHit.peerId||null,isSelf:false};
   return null;
 }
 function isKnownExistingUser(handle,wsId=null){
@@ -471,7 +478,8 @@ go.onclick=async()=>{
   const db=loadDB();
   if(pendingUser){
     if(otpInp.value.trim()!==pendingCode)return err.textContent="Неверный 6-значный код";
-    const u=ensureBot(db[pendingUser]);recordSession(u);saveDB(db);
+    const u=ensureBot(db[pendingUser]);recordSession(u);
+    saveDB({[u.l]:u});
     err.textContent="";localStorage.setItem(KC,u.l);resetAuthOtp();boot();return;
   }
   const l=al.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,""),p=ap.value;
@@ -482,7 +490,7 @@ go.onclick=async()=>{
     const rawHandle=ru.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
     if(rawHandle&&rawHandle.length<3)return err.textContent="@username минимум 3 символа";
     const un=parseHandle(rawHandle||l,l);
-    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже закреплён за другим человеком`;
+    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже занят — один юз закреплён за одним человеком`;
     db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
     saveDB(db);
   }else if(!db[l]||db[l].p!==p)return err.textContent="Неверный логин или пароль";
@@ -491,7 +499,7 @@ go.onclick=async()=>{
   err.textContent="";otpBox.style.display="flex";go.textContent="Подтвердить код";
   otpInfo.textContent=await sendMailCode(u.email,pendingCode);
 }
-function boot(){loadCust();const l=localStorage.getItem(KC),db=loadDB();if(!l||!db[l]){auth.style.display="flex";app.style.display="none";return}me=ensureBot(db[l]);cid=me.ch[0]?.id||999;auth.style.display="none";app.style.display="flex";draw();connectWs()}
+function boot(){loadCust();const l=localStorage.getItem(KC),db=loadDB();if(!l||!db[l]){auth.style.display="flex";app.style.display="none";return}me=ensureBot(db[l]);saveDB({[me.l]:me});cid=me.ch[0]?.id||999;auth.style.display="none";app.style.display="flex";draw();connectWs()}
 function connectWs(){
   if(!me)return;
   try{if(ws)ws.close()}catch(_){}
@@ -503,11 +511,11 @@ function connectWs(){
     if(d.type==="hello")myWsId=d.id;
     else if(d.type==="users"){
       onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);
-      serverDirectory=(d.directory||[]).filter(u=>parseHandle(u.user)!==parseHandle(me.u,me.l));
+      serverDirectory=(d.directory||[]);
       lastEmptyQueryKey="";syncOnlineHandles();scheduleLists();
     }
     else if(d.type==="search-result"){
-      remoteMatches=(d.matches||[]).filter(u=>parseHandle(u.user)!==parseHandle(me.u,me.l));
+      remoteMatches=(d.matches||[]);
       lastEmptyQueryKey="";scheduleLists();
     }
     else if(d.type==="chat"){
@@ -522,16 +530,17 @@ function connectWs(){
     else if(d.type==="call-end"){endCallUI(false)}
   };
 }
-function openDmByHandle(handle,displayName,wsId=null){
+function openDmByHandle(handle,displayName,wsId=null,isSelf=false){
   const owner=getSingleOwnerForHandle(handle,wsId);
-  if(!owner)return;
-  const h=owner.handle;
-  const resolvedWsId=owner.wsId||null;
-  const nameToUse=displayName&&!displayName.startsWith("@")?displayName:owner.name;
+  if(!owner&&!isSelf)return;
+  const h=owner?.handle||parseHandle(handle);
+  if(isSelf||owner?.isSelf){cid=1;peerWsId=null;draw();return}
+  const resolvedWsId=owner?.wsId||null;
+  const nameToUse=displayName&&!displayName.startsWith("@")?displayName:(owner?.name||h);
   const label=nameToUse&&!nameToUse.startsWith("@")?`${nameToUse} (${h})`:h;
   let dm=me.ch.find(c=>c.peerHandle===h);
   if(!dm){dm={id:Date.now()+Math.random(),peerId:resolvedWsId,peerHandle:h,n:label,m:[]};me.ch.push(dm);sv()}
-  else{dm.peerHandle=h;if(resolvedWsId)dm.peerId=resolvedWsId;sv()}
+  else{dm.peerHandle=h;dm.peerId=resolvedWsId;sv()}
   cid=dm.id;peerWsId=dm.peerId||null;draw();
 }
 function scheduleLists(){
@@ -557,35 +566,35 @@ function drawLists(){
     onShown++;
     const d=document.createElement("div");d.className="row"+(peerWsId===u.id?" on":"");
     d.innerHTML=`<div class="av" style="background:linear-gradient(135deg,#10b981,#3b82f6)">${u.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${u.name}</b> <span style="color:var(--a);font-size:12px">${h}</span><div style="font-size:12px;color:#34d399">в сети</div></div>`;
-    d.onclick=()=>openDmByHandle(h,u.name,u.id);f2.appendChild(d);
+    d.onclick=()=>openDmByHandle(h,u.name,u.id,false);f2.appendChild(d);
   });
   onCnt.textContent=onShown;ol.replaceChildren(f2);
 
   const merged=new Map();
+  const myH=parseHandle(me.u,me.l);
+  merged.set(normQuery(myH),{handle:myH,name:me.n||myH,wsId:null,isSelf:true});
+
   for(let i=0;i<userIndex.length;i++){
     const it=userIndex[i];
-    if(it.login===me.l)continue;
     const key=normQuery(it.handle);
-    if(!merged.has(key))merged.set(key,{handle:it.handle,name:it.name,wsId:onlineMap.get(key)||null});
+    if(!merged.has(key))merged.set(key,{handle:it.handle,name:it.name,wsId:onlineMap.get(key)||null,isSelf:Boolean(it.isSelf)});
   }
   serverDirectory.forEach(u=>{
     const h=parseHandle(u.user,u.login||u.id);
-    if(h===parseHandle(me.u,me.l))return;
     const key=normQuery(h);
-    if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:u.id||onlineMap.get(key)||null});
+    if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)});
   });
   remoteMatches.forEach(u=>{
     const h=parseHandle(u.user,u.login||u.id);
-    if(h===parseHandle(me.u,me.l))return;
     const key=normQuery(h);
-    if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:u.id||onlineMap.get(key)||null});
+    if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)});
   });
   me.ch.forEach(c=>{
     if(!c.peerHandle)return;
     const h=parseHandle(c.peerHandle);
     const key=normQuery(h);
     if(!merged.has(key)){
-      merged.set(key,{handle:h,name:c.n.replace(/\s*\(@[^)]+\)\s*$/,"")||h,wsId:onlineMap.get(key)||c.peerId||null});
+      merged.set(key,{handle:h,name:c.n.replace(/\s*\(@[^)]+\)\s*$/,"")||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)});
     }
   });
 
@@ -619,8 +628,9 @@ function drawLists(){
     lastEmptyQueryKey="";
     foundItems.forEach(item=>{
       const d=document.createElement("div");d.className="row";
-      d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">${item.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${item.name}</b> <span style="color:var(--a);font-size:12px">${item.handle}</span><div style="font-size:12px;opacity:.65">${item.wsId?"В сети • открыть чат":"Открыть чат"}</div></div>`;
-      d.onclick=()=>openDmByHandle(item.handle,item.name,item.wsId);f3.appendChild(d);
+      const statusText=item.isSelf?"Ваш аккаунт • Избранное":(item.wsId?"В сети • открыть чат":"Открыть чат");
+      d.innerHTML=`<div class="av" style="width:34px;height:34px;font-size:12px">${item.name.slice(0,2).toUpperCase()}</div><div style="min-width:0"><b>${item.name}</b> <span style="color:var(--a);font-size:12px">${item.handle}</span><div style="font-size:12px;opacity:.65">${statusText}</div></div>`;
+      d.onclick=()=>openDmByHandle(item.handle,item.name,item.wsId,item.isSelf);f3.appendChild(d);
     });
     ul.replaceChildren(f3);
   }
@@ -650,10 +660,10 @@ function runSearchNow(){
   drawLists();
   if(!q)return;
   requestServerSearch(q);
-  const localHit=userIndex.find(it=>it.login!==me.l&&(normQuery(it.handle).includes(q)||it.name.toLowerCase().includes(q)));
-  if(localHit){openDmByHandle(localHit.handle,localHit.name,null);return}
+  const localHit=userIndex.find(it=>normQuery(it.handle).includes(q)||it.name.toLowerCase().includes(q));
+  if(localHit){openDmByHandle(localHit.handle,localHit.name,null,localHit.login===me.l);return}
   const onHit=onlineUsers.find(u=>{const h=parseHandle(u.user,u.id);return normQuery(h).includes(q)||u.name.toLowerCase().includes(q)});
-  if(onHit){openDmByHandle(parseHandle(onHit.user,onHit.id),onHit.name,onHit.id)}
+  if(onHit){openDmByHandle(parseHandle(onHit.user,onHit.id),onHit.name,onHit.id,false)}
 }
 sr.oninput=()=>{
   srBtn.classList.toggle("show",sr.value.trim().length>0);
@@ -737,7 +747,7 @@ function renderDbList(filter=""){
   });
   dbList.innerHTML=users.map(u=>{
     const h=parseHandle(u.u,u.l);
-    return `<div class="ucard"><div><b>${u.n||h}</b> <span style="color:var(--a)">${h}</span><div style="font-size:11.5px;opacity:.65">логин: ${u.l} • ${u.email||"без почты"}</div></div>${u.l!==me.l?`<button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="dbm.classList.remove('on');openDmByHandle('${h}','${(u.n||h).replace(/'/g,"")}',null)">Чат</button>`:`<span class="pill">Вы</span>`}</div>`;
+    return `<div class="ucard"><div><b>${u.n||h}</b> <span style="color:var(--a)">${h}</span><div style="font-size:11.5px;opacity:.65">логин: ${u.l} • ${u.email||"без почты"}</div></div>${u.l!==me.l?`<button class="ib" type="button" style="width:auto;padding:0 10px;font-size:12px" onclick="dbm.classList.remove('on');openDmByHandle('${h}','${(u.n||h).replace(/'/g,"")}',null,false)">Чат</button>`:`<span class="pill">Вы</span>`}</div>`;
   }).join("")||`<div style="opacity:.6;font-size:13px">Никого не найдено</div>`;
 }
 dbBtn.onclick=()=>{dbSr.value="";renderDbList("");dbm.classList.add("on")};
