@@ -287,11 +287,16 @@ function formatChatForUser(c, meId) {
 
 function sendToUser(userId, payload) {
   const set = activeSocketsByUser.get(userId);
-  if (!set) return;
+  if (!set || set.size === 0) return false;
   const raw = JSON.stringify(payload);
+  let sent = false;
   for (const ws of set) {
-    if (ws.readyState === 1) ws.send(raw);
+    if (ws.readyState === 1) {
+      ws.send(raw);
+      sent = true;
+    }
   }
+  return sent;
 }
 
 function broadcastPresence() {
@@ -308,7 +313,6 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '18mb' }));
 
-// Отключаем кэширование HTML, чтобы браузер всегда брал свежую версию сайта
 app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   next();
@@ -336,6 +340,25 @@ app.get('/healthz', async (req, res) => {
     ok: true,
     storage: pool ? 'postgresql' : 'local-json',
     usersCount: db.users.length,
+    onlineSockets: activeSocketsByUser.size,
+  });
+});
+
+app.get('/api/ice-servers', (req, res) => {
+  res.json({
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      {
+        urls: [
+          'turn:openrelay.metered.ca:80',
+          'turn:openrelay.metered.ca:443',
+          'turn:openrelay.metered.ca:443?transport=tcp',
+        ],
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+    ],
   });
 });
 
@@ -678,10 +701,38 @@ app.post('/api/chats/:chatId/read', authMiddleware, async (req, res) => {
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-wss.on('connection', (ws, req) => {
+// Heartbeat каждые 25 сек, чтобы Render / балансировщик не закрывал WS при простое
+const heartbeatInterval = setInterval(() => {
+  wss.clients.forEach((client) => {
+    if (client.isAlive === false) {
+      return client.terminate();
+    }
+    client.isAlive = false;
+    try {
+      client.ping();
+    } catch (_) {}
+  });
+}, 25000);
+
+wss.on('close', () => {
+  clearInterval(heartbeatInterval);
+});
+
+wss.on('connection', async (ws, req) => {
+  ws.isAlive = true;
+  ws.on('pong', () => {
+    ws.isAlive = true;
+  });
+
   const url = new URL(req.url, `http://${req.headers.host}`);
   const token = url.searchParams.get('token') || '';
-  const userId = db.sessions[token];
+  let userId = db.sessions[token];
+
+  if (!userId && pool) {
+    await reloadFromStorage();
+    userId = db.sessions[token];
+  }
+
   const user = db.users.find((u) => u.id === userId);
 
   if (!user) {
@@ -702,6 +753,12 @@ wss.on('connection', (ws, req) => {
     try {
       data = JSON.parse(raw.toString());
     } catch (_) {
+      return;
+    }
+
+    if (data.type === 'ping') {
+      ws.isAlive = true;
+      if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pong' }));
       return;
     }
 
@@ -754,6 +811,7 @@ wss.on('connection', (ws, req) => {
           message: formatMessageForUser(msg, mid),
         });
       }
+      return;
     }
 
     if (data.type === 'chat:edit') {
@@ -771,6 +829,7 @@ wss.on('connection', (ws, req) => {
           message: formatMessageForUser(msg, mid),
         });
       }
+      return;
     }
 
     if (data.type === 'chat:delete') {
@@ -804,6 +863,26 @@ wss.on('connection', (ws, req) => {
           forAll: false,
         });
       }
+      return;
+    }
+
+    if (data.type === 'call:chat') {
+      const chat = db.chats.find((c) => c.id === data.chatId && c.memberIds.includes(user.id));
+      if (!chat) return;
+      for (const mid of chat.memberIds) {
+        if (mid !== user.id) {
+          sendToUser(mid, {
+            type: 'call:chat',
+            roomId: data.roomId,
+            chatId: chat.id,
+            senderId: user.id,
+            senderName: user.displayName,
+            text: String(data.text || ''),
+            createdAt: new Date().toISOString(),
+          });
+        }
+      }
+      return;
     }
 
     if (
@@ -814,12 +893,21 @@ wss.on('connection', (ws, req) => {
     ) {
       const targetId = data.targetUserId;
       if (!targetId || targetId === user.id) return;
-      sendToUser(targetId, {
+
+      const delivered = sendToUser(targetId, {
         ...data,
         fromUserId: user.id,
         fromName: user.displayName,
         fromUsername: user.username,
       });
+
+      if (!delivered && data.type === 'call:offer') {
+        sendToUser(user.id, {
+          type: 'call:unavailable',
+          targetUserId: targetId,
+          reason: 'Абонент не в сети',
+        });
+      }
     }
   });
 
