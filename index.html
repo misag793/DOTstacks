@@ -850,22 +850,23 @@ body.theme-amoled .bar-wrap{background:rgba(5,8,13,.9)}
     </div>
 
     <div id="searchCats" class="search-cats">
-      <button type="button" class="scat on" data-cat="chats">Чаты</button>
+      <button type="button" class="scat on" data-cat="chats">Все чаты</button>
       <button type="button" class="scat" data-cat="channels">Каналы</button>
     </div>
 
-    <div id="cl" class="list" style="flex:1.4 1 auto;min-height:120px"></div>
+    <div id="cl" class="list" style="flex:1.25 1 auto;min-height:110px"></div>
 
     <div class="sec">
       <span>В сети</span>
       <span id="onCnt">0</span>
     </div>
-    <div id="ol" class="list" style="flex:0 1 auto;max-height:22%"></div>
+    <div id="ol" class="list" style="flex:0 1 auto;max-height:20%"></div>
 
     <div class="sec">
       <span id="dirTitle">Контакты</span>
+      <span id="dirCnt" style="color:var(--tg-accent-hi)"></span>
     </div>
-    <div id="ul" class="list" style="flex:0.8 1 auto;max-height:26%"></div>
+    <div id="ul" class="list" style="flex:1 1 auto;max-height:32%"></div>
 
     <div id="drawerBackdrop" class="drawer-bg"></div>
     <nav id="tgDrawer" class="drawer">
@@ -1457,7 +1458,7 @@ function generateAiBotReply(question, userName) {
       'Я встроенный ИИ-бот команды DOTstax.\n' +
       'Могу подсказать по функциям мессенджера:\n' +
       '• как работают виртуальные номера (+999) и вход по коду;\n' +
-      '• как искать людей, создавать группы и каналы;\n' +
+      '• как искать людей по @username и номеру, создавать группы и каналы;\n' +
       '• как настроить зимнюю тему, снегопад, звонки, GIF и видеокружки;\n' +
       '• а также ответить на общие вопросы.'
     );
@@ -1466,7 +1467,13 @@ function generateAiBotReply(question, userName) {
   if (q.includes('номер') || q.includes('+999') || q.includes('регистрац') || q.includes('код') || q.includes('войти')) {
     return (
       'При регистрации в DOTstax каждому аккаунту автоматически выдаётся внутренний виртуальный номер формата +999 XXX XX XX.\n' +
-      'По нему и по @username вас могут находить другие участники, добавлять в контакты и приглашать в группы.'
+      'По нему и по @username вас могут находить другие участники в строке поиска, добавлять в контакты и приглашать в группы.'
+    );
+  }
+
+  if (q.includes('поиск') || q.includes('найти') || q.includes('юзернейм') || q.includes('username')) {
+    return (
+      'Чтобы найти собеседника, введите в верхнюю строку поиска его @username (например, @alex_dev) или цифры номера (например, +999 100 00 02 или 0002) и нажмите на найденный контакт.'
     );
   }
 
@@ -1527,7 +1534,7 @@ function generateAiBotReply(question, userName) {
     const topic = raw.replace(/\?+$/, '').trim();
     return (
       `Отличный вопрос по теме «${topic}»!\n` +
-      'Если речь о работе DOTstax — уточните, что именно нужно настроить (чаты, виртуальные номера, звонки или оформление). ' +
+      'Если речь о работе DOTstax — уточните, что именно нужно настроить (чаты, виртуальные номера, поиск, звонки или оформление). ' +
       'А если это общий вопрос — сформулируйте его чуть подробнее, и я разберу его по пунктам.'
     );
   }
@@ -1643,7 +1650,7 @@ function loadDB() {
         chatId: 1,
         senderId: 1,
         msgType: 'text',
-        content: 'Добро пожаловать в зимний DOTstax! Цвета исправлены, добавлен снегопад и ледяные кнопки.',
+        content: 'Добро пожаловать в зимний DOTstax! Поиск по @username и виртуальным номерам +999 полностью работает.',
         createdAt: now,
         isRead: true,
       },
@@ -1694,18 +1701,56 @@ function cleanDigits(s) {
   return String(s || '').replace(/\D/g, '');
 }
 
+function matchesUserSearch(u, rawQuery) {
+  const raw = String(rawQuery || '').trim().toLowerCase();
+  if (!raw) return false;
+
+  const textQuery = raw.replace(/^@+/, '').trim();
+  const digitsQuery = cleanDigits(raw);
+
+  const uName = (u.displayName || '').toLowerCase();
+  const uHandle = (u.username || '').toLowerCase().replace(/^@+/, '');
+  const uFullHandle = '@' + uHandle;
+  const uPhone = (u.virtualNumber || '').toLowerCase();
+  const uDigits = cleanDigits(u.virtualNumber);
+
+  // Поиск по цифрам номера (например +999100, 999 100, 0002)
+  if (digitsQuery.length > 0 && uDigits.includes(digitsQuery)) {
+    return true;
+  }
+
+  // Поиск по имени, @username или части строки номера
+  if (textQuery.length > 0) {
+    if (
+      uName.includes(textQuery) ||
+      uHandle.includes(textQuery) ||
+      uFullHandle.includes(raw) ||
+      uPhone.includes(textQuery)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function findUserByIdentifier(db, identifier) {
   const raw = String(identifier || '').trim().toLowerCase();
   if (!raw) return null;
   const h = raw.replace(/^@+/, '');
   const d = cleanDigits(raw);
-  return (
-    db.users.find(
-      (u) =>
-        u.username.toLowerCase().replace(/^@+/, '') === h ||
-        (d.length >= 4 && cleanDigits(u.virtualNumber) === d)
-    ) || null
+
+  // Сначала точное совпадение
+  const exact = db.users.find(
+    (u) =>
+      (h && u.username.toLowerCase().replace(/^@+/, '') === h) ||
+      (d.length >= 4 && cleanDigits(u.virtualNumber) === d)
   );
+  if (exact) return exact;
+
+  // Затем частичное совпадение, если нашёлся ровно 1 пользователь
+  const partial = db.users.filter((u) => matchesUserSearch(u, raw));
+  return partial.length === 1 ? partial[0] : null;
 }
 
 function formatUserPublic(u) {
@@ -1917,17 +1962,14 @@ const api = {
   async searchUsers(q) {
     const db = loadDB();
     const me = getCurrentUser(db);
-    const raw = String(q || '').trim().toLowerCase();
-    const h = raw.replace(/^@+/, '');
-    const digits = cleanDigits(raw);
-    const myContacts = new Set((me && db.contacts[me.id]) || []);
+    const raw = String(q || '').trim();
+    if (!raw) return { users: [] };
 
+    const myContacts = new Set((me && db.contacts[me.id]) || []);
     const users = db.users
       .filter((u) => {
         if (me && u.id === me.id) return false;
-        const hay = `${u.displayName} ${u.username} ${u.virtualNumber}`.toLowerCase();
-        const uDigits = cleanDigits(u.virtualNumber);
-        return hay.includes(h) || (digits.length >= 2 && uDigits.includes(digits));
+        return matchesUserSearch(u, raw);
       })
       .map((u) => ({
         ...formatUserPublic(u),
@@ -2395,7 +2437,6 @@ let gifQuery = '';
 let gifLoading = false;
 let gifHasMore = true;
 let gifSearchDebounce = null;
-let searchTimer = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -2750,6 +2791,13 @@ async function refreshChatsAndContacts() {
   if (!state.activeChatId || !state.chats.some((c) => c.id === state.activeChatId)) {
     state.activeChatId = state.chats[0]?.id || null;
   }
+  const q = $('sr').value.trim();
+  if (q) {
+    const { users } = await api.searchUsers(q);
+    state.searchResults = users;
+  } else {
+    state.searchResults = [];
+  }
   renderChatList();
   renderOnlineList();
   renderSearchResults();
@@ -2939,18 +2987,18 @@ function renderUserProfileChrome() {
 function renderChatList() {
   const rawVal = $('sr').value.trim();
   const q = normQuery(rawVal);
+  const qDigits = cleanDigits(rawVal);
   $('srClear').classList.toggle('show', rawVal.length > 0);
   $('searchCats').classList.toggle('open', rawVal.length > 0);
 
   const frag = document.createDocumentFragment();
   for (const c of state.chats) {
     if (state.activeSearchCat === 'channels' && c.type !== 'channel') continue;
-    if (q) {
+    if (rawVal) {
       const hay = `${c.title} ${c.peer?.username || ''} ${c.peer?.virtualNumber || ''}`.toLowerCase();
-      const digits = (c.peer?.virtualNumber || '').replace(/\D/g, '');
-      const qDigits = rawVal.replace(/\D/g, '');
-      const matchText = hay.includes(q);
-      const matchDigits = qDigits.length >= 2 && digits.includes(qDigits);
+      const digits = cleanDigits(c.peer?.virtualNumber || '');
+      const matchText = q.length > 0 && hay.includes(q);
+      const matchDigits = qDigits.length > 0 && digits.includes(qDigits);
       if (!matchText && !matchDigits) continue;
     }
 
@@ -3043,13 +3091,16 @@ function renderSearchResults() {
   const listEl = $('ul');
   const q = $('sr').value.trim();
   const items = q ? state.searchResults : state.contacts;
-  $('dirTitle').textContent = q ? 'Поиск по номеру и @username' : 'Контакты';
+  $('dirTitle').textContent = q ? 'Глобальный поиск' : 'Контакты';
+  if ($('dirCnt')) $('dirCnt').textContent = items.length ? String(items.length) : '';
 
   const frag = document.createDocumentFragment();
   if (!items.length) {
     const empty = document.createElement('div');
     empty.style.cssText = 'padding:8px 12px;font-size:12.5px;color:var(--tg-muted)';
-    empty.textContent = q ? 'Пользователи не найдены' : 'Найдите собеседника по +999... или @username';
+    empty.textContent = q
+      ? 'Никого не найдено. Проверьте @username или номер +999...'
+      : 'Найдите собеседника по +999... или @username';
     frag.appendChild(empty);
     listEl.replaceChildren(frag);
     return;
@@ -3058,7 +3109,9 @@ function renderSearchResults() {
   for (const u of items) {
     const d = document.createElement('div');
     d.className = 'chat-row';
-    const statusLabel = u.isBot ? 'AI Бот • ' + u.virtualNumber : u.isOnline ? 'в сети' : u.virtualNumber;
+    const statusLabel = u.isBot
+      ? 'AI Бот • ' + u.virtualNumber
+      : `${u.virtualNumber}${u.isOnline ? ' • в сети' : ''}`;
     d.innerHTML = `
       <div class="av-wrap sm">
         <div class="av" style="background:${escapeAttr(u.avatarColor || '#3b88c3')}">${u.isBot ? 'AI' : escapeHtml((u.displayName || u.username).slice(0, 2).toUpperCase())}</div>
@@ -3426,20 +3479,21 @@ $('mi').onkeydown = (e) => {
   }
 };
 
-$('sr').oninput = () => {
-  renderChatList();
-  clearTimeout(searchTimer);
+async function runLiveSearch() {
   const q = $('sr').value.trim();
+  renderChatList();
   if (!q) {
     state.searchResults = [];
     renderSearchResults();
     return;
   }
-  searchTimer = setTimeout(async () => {
-    const { users } = await api.searchUsers(q);
-    state.searchResults = users;
-    renderSearchResults();
-  }, 150);
+  const { users } = await api.searchUsers(q);
+  state.searchResults = users;
+  renderSearchResults();
+}
+
+$('sr').oninput = () => {
+  runLiveSearch();
 };
 
 $('sr').onkeydown = async (e) => {
@@ -3450,7 +3504,7 @@ $('sr').onkeydown = async (e) => {
     const { users } = await api.searchUsers(q);
     state.searchResults = users;
     renderSearchResults();
-    if (users.length === 1) {
+    if (users.length >= 1) {
       await openDirectWithUser(users[0].id);
     }
   }
@@ -3476,6 +3530,7 @@ document.querySelectorAll('#searchCats .scat').forEach((btn) => {
 
 async function openContactsModal() {
   $('dbSr').value = '';
+  $('addContactErr').textContent = '';
   await renderContactsModal('');
   $('dbm').classList.add('on');
 }
