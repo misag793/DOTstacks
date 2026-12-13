@@ -33,6 +33,20 @@ if (DATABASE_URL) {
 let db = createEmptyDB();
 let saveTimer = null;
 
+async function reloadFromStorage() {
+  if (pool) {
+    const res = await pool.query('SELECT payload FROM app_state WHERE id = 1');
+    if (res.rows.length > 0 && res.rows[0].payload) {
+      db = { ...createEmptyDB(), ...res.rows[0].payload };
+    }
+    return;
+  }
+  if (fs.existsSync(DB_FILE)) {
+    const raw = fs.readFileSync(DB_FILE, 'utf8');
+    db = { ...createEmptyDB(), ...JSON.parse(raw) };
+  }
+}
+
 async function initDB() {
   if (pool) {
     await pool.query(`
@@ -57,7 +71,6 @@ async function initDB() {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf8');
       db = { ...createEmptyDB(), ...JSON.parse(raw) };
-      console.log(`База загружена из db.json (пользователей: ${db.users.length})`);
       return;
     }
   } catch (err) {
@@ -114,6 +127,7 @@ function cleanDigits(s) {
 function matchesUserSearch(u, rawQuery) {
   const raw = String(rawQuery || '').trim().toLowerCase();
   if (!raw) return false;
+
   const textQuery = raw.replace(/^@+/, '').trim();
   const digitsQuery = cleanDigits(raw);
 
@@ -123,17 +137,23 @@ function matchesUserSearch(u, rawQuery) {
   const uPhone = (u.virtualNumber || '').toLowerCase();
   const uDigits = cleanDigits(u.virtualNumber);
 
-  if (digitsQuery.length > 0 && uDigits.includes(digitsQuery)) return true;
-  if (textQuery.length > 0) {
+  // Поиск по цифрам номера (работает и с пробелами "+999 442 91 35", и слитно "+9994429135")
+  if (digitsQuery.length >= 3 && uDigits.includes(digitsQuery)) {
+    return true;
+  }
+
+  // Поиск по @username или имени
+  if (textQuery.length > 0 && !/^\+?\d[\d\s-]*$/.test(raw)) {
     if (
-      uName.includes(textQuery) ||
       uHandle.includes(textQuery) ||
       uFullHandle.includes(raw) ||
+      uName.includes(textQuery) ||
       uPhone.includes(textQuery)
     ) {
       return true;
     }
   }
+
   return false;
 }
 
@@ -303,7 +323,6 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '18mb' }));
 
-// Автопоиск index.html в public/ или в корне репозитория
 const HTML_FILE = fs.existsSync(path.join(PUBLIC_DIR, 'index.html'))
   ? path.join(PUBLIC_DIR, 'index.html')
   : path.join(__dirname, 'index.html');
@@ -317,9 +336,7 @@ app.get('/', (req, res) => {
   if (fs.existsSync(HTML_FILE)) {
     return res.sendFile(HTML_FILE);
   }
-  res
-    .status(404)
-    .send('Файл index.html не найден. Загрузите index.html в корень репозитория GitHub или в папку public/index.html');
+  res.status(404).send('Файл index.html не найден.');
 });
 
 app.get('/healthz', (req, res) => {
@@ -327,7 +344,6 @@ app.get('/healthz', (req, res) => {
     ok: true,
     storage: pool ? 'postgresql' : 'local-json',
     usersCount: db.users.length,
-    htmlFound: fs.existsSync(HTML_FILE),
   });
 });
 
@@ -462,16 +478,23 @@ app.patch('/api/profile', authMiddleware, (req, res) => {
   res.json({ user: formatUserPublic(req.user) });
 });
 
-app.get('/api/users/search', authMiddleware, (req, res) => {
+// Поиск ТОЛЬКО существующих пользователей по введённому номеру или @username
+app.get('/api/users/search', authMiddleware, async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) return res.json({ users: [] });
+
   const myContacts = new Set(db.contacts[req.user.id] || []);
-  const users = db.users
-    .filter((u) => u.id !== req.user.id && matchesUserSearch(u, q))
-    .map((u) => ({
-      ...formatUserPublic(u),
-      isContact: myContacts.has(u.id),
-    }));
+  let matched = db.users.filter((u) => u.id !== req.user.id && matchesUserSearch(u, q));
+
+  if (matched.length === 0 && pool) {
+    await reloadFromStorage().catch(() => {});
+    matched = db.users.filter((u) => u.id !== req.user.id && matchesUserSearch(u, q));
+  }
+
+  const users = matched.map((u) => ({
+    ...formatUserPublic(u),
+    isContact: myContacts.has(u.id),
+  }));
   res.json({ users });
 });
 
@@ -484,8 +507,12 @@ app.get('/api/contacts', authMiddleware, (req, res) => {
   res.json({ contacts });
 });
 
-app.post('/api/contacts', authMiddleware, (req, res) => {
-  const target = findUserByIdentifier(req.body.identifier);
+app.post('/api/contacts', authMiddleware, async (req, res) => {
+  let target = findUserByIdentifier(req.body.identifier);
+  if (!target && pool) {
+    await reloadFromStorage().catch(() => {});
+    target = findUserByIdentifier(req.body.identifier);
+  }
   if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
   if (target.id === req.user.id) return res.status(400).json({ error: 'Нельзя добавить себя' });
   db.contacts[req.user.id] = db.contacts[req.user.id] || [];
@@ -690,122 +717,4 @@ wss.on('connection', (ws, req) => {
           msgType = orig.msgType;
           content = orig.content;
           mediaSrc = orig.mediaSrc || '';
-          forwardedFromName = origSender?.displayName || 'Пользователь';
-        }
-      }
-
-      const msg = {
-        id: genId('msg'),
-        chatId: chat.id,
-        senderId: user.id,
-        msgType,
-        content,
-        mediaSrc,
-        replyToId: data.replyToId || null,
-        forwardedFromName,
-        createdAt: new Date().toISOString(),
-        isRead: chat.type === 'saved',
-      };
-      db.messages.push(msg);
-
-      chat.unreadBy = chat.unreadBy || {};
-      for (const mid of chat.memberIds) {
-        if (mid !== user.id) {
-          chat.unreadBy[mid] = (chat.unreadBy[mid] || 0) + 1;
-        }
-      }
-      saveDB();
-
-      for (const mid of chat.memberIds) {
-        sendToUser(mid, {
-          type: 'message:new',
-          chatId: chat.id,
-          message: formatMessageForUser(msg, mid),
-        });
-      }
-    }
-
-    if (data.type === 'chat:edit') {
-      const msg = db.messages.find((m) => m.id === data.messageId && m.senderId === user.id);
-      if (!msg) return;
-      const chat = db.chats.find((c) => c.id === msg.chatId);
-      if (!chat) return;
-      msg.content = String(data.content || '');
-      msg.editedAt = new Date().toISOString();
-      saveDB();
-      for (const mid of chat.memberIds) {
-        sendToUser(mid, {
-          type: 'message:edited',
-          chatId: chat.id,
-          message: formatMessageForUser(msg, mid),
-        });
-      }
-    }
-
-    if (data.type === 'chat:delete') {
-      const msg = db.messages.find((m) => m.id === data.messageId);
-      if (!msg) return;
-      const chat = db.chats.find((c) => c.id === msg.chatId && c.memberIds.includes(user.id));
-      if (!chat) return;
-
-      if (data.forAll) {
-        msg.deletedForAll = true;
-        msg.content = 'Сообщение удалено';
-        msg.mediaSrc = '';
-        saveDB();
-        for (const mid of chat.memberIds) {
-          sendToUser(mid, {
-            type: 'message:deleted',
-            chatId: chat.id,
-            messageId: msg.id,
-            forAll: true,
-            message: formatMessageForUser(msg, mid),
-          });
-        }
-      } else {
-        msg.hiddenFor = msg.hiddenFor || [];
-        if (!msg.hiddenFor.includes(user.id)) msg.hiddenFor.push(user.id);
-        saveDB();
-        sendToUser(user.id, {
-          type: 'message:deleted',
-          chatId: chat.id,
-          messageId: msg.id,
-          forAll: false,
-        });
-      }
-    }
-
-    if (
-      data.type === 'call:offer' ||
-      data.type === 'call:answer' ||
-      data.type === 'call:ice' ||
-      data.type === 'call:hangup'
-    ) {
-      const targetId = data.targetUserId;
-      if (!targetId || targetId === user.id) return;
-      sendToUser(targetId, {
-        ...data,
-        fromUserId: user.id,
-        fromName: user.displayName,
-        fromUsername: user.username,
-      });
-    }
-  });
-
-  ws.on('close', () => {
-    const set = activeSocketsByUser.get(user.id);
-    if (set) {
-      set.delete(ws);
-      if (set.size === 0) activeSocketsByUser.delete(user.id);
-    }
-    user.lastSeenAt = new Date().toISOString();
-    saveDB();
-    broadcastPresence();
-  });
-});
-
-initDB().then(() => {
-  server.listen(PORT, () => {
-    console.log(`DOTstax сервер запущен на порту ${PORT}`);
-  });
-});
+          forwardedFrom
