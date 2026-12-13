@@ -3,314 +3,327 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>DOTstax — Messenger</title>
+<title>DOTstax</title>
 <style>
 :root{
-  --bg-app:#0f1419;
-  --bg-side:#17212b;
-  --bg-side-hover:#202b36;
-  --bg-active:#2b5278;
-  --bg-main:#0e1621;
-  --bg-panel:#17212b;
-  --bg-input:#242f3d;
-  --bg-elevated:#1e2936;
-  --border:#0b1219;
-  --line:rgba(255,255,255,.08);
-  --text:#f3f4f6;
-  --text-sec:#8b9bb0;
-  --accent:#3b82f6;
-  --accent-hi:#60a5fa;
-  --accent-rgb:59,130,246;
-  --msg-out:#2b5278;
-  --msg-in:#182533;
-  --danger:#ef4444;
-  --success:#22c55e;
-  --rd:10px;
+  --tg-bg:#0e1621;
+  --tg-side:#17212b;
+  --tg-side-hover:#202b36;
+  --tg-active:#2b5278;
+  --tg-panel:#17212b;
+  --tg-input:#242f3d;
+  --tg-elev:#1d2a38;
+  --tg-border:#0b1219;
+  --tg-line:rgba(255,255,255,.07);
+  --tg-text:#f5f5f5;
+  --tg-muted:#708499;
+  --tg-accent:#5288c1;
+  --tg-accent-hi:#64b5f6;
+  --tg-accent-rgb:82,136,193;
+  --tg-out:#2b5278;
+  --tg-in:#182533;
+  --tg-pill:#3b88c3;
+  --tg-danger:#e53935;
+  --tg-ok:#4caf50;
+  --rd:12px;
   --msg-pad:8px 12px;
   --font-scale:14px;
   --sc:1;
 }
 
 html{font-size:var(--font-scale)}
-*{box-sizing:border-box;margin:0;padding:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 body{
   height:100vh;overflow:hidden;
-  background:var(--bg-app);color:var(--text);
+  background:var(--tg-bg);color:var(--tg-text);
   display:flex;align-items:center;justify-content:center;
   -webkit-font-smoothing:antialiased;
 }
 
-/* Светлая тема */
 body.theme-light{
-  --bg-app:#e5e9f0;
-  --bg-side:#ffffff;
-  --bg-side-hover:#f3f4f6;
-  --bg-active:#2563eb;
-  --bg-main:#eef2f6;
-  --bg-panel:#ffffff;
-  --bg-input:#f3f4f6;
-  --bg-elevated:#f8fafc;
-  --border:#e2e8f0;
-  --line:rgba(15,23,42,.08);
-  --text:#0f172a;
-  --text-sec:#64748b;
-  --msg-out:#dbeafe;
-  --msg-in:#ffffff;
+  --tg-bg:#e6ecf2;
+  --tg-side:#ffffff;
+  --tg-side-hover:#f1f3f5;
+  --tg-active:#3390ec;
+  --tg-panel:#ffffff;
+  --tg-input:#f1f3f5;
+  --tg-elev:#f4f6f8;
+  --tg-border:#dce1e6;
+  --tg-line:rgba(0,0,0,.08);
+  --tg-text:#000000;
+  --tg-muted:#707579;
+  --tg-accent:#3390ec;
+  --tg-accent-hi:#2481cc;
+  --tg-accent-rgb:51,144,236;
+  --tg-out:#effdde;
+  --tg-in:#ffffff;
+  --tg-pill:#3390ec;
 }
 
-/* AMOLED тема */
 body.theme-amoled{
-  --bg-app:#000000;
-  --bg-side:#050608;
-  --bg-side-hover:#111318;
-  --bg-active:#1d3557;
-  --bg-main:#000000;
-  --bg-panel:#090b0e;
-  --bg-input:#12151c;
-  --bg-elevated:#141820;
-  --border:#161a22;
-  --line:rgba(255,255,255,.09);
-  --msg-out:#1a2e47;
-  --msg-in:#11141a;
+  --tg-bg:#000000;
+  --tg-side:#000000;
+  --tg-side-hover:#101216;
+  --tg-active:#1f3b58;
+  --tg-panel:#080a0d;
+  --tg-input:#12151a;
+  --tg-elev:#14181f;
+  --tg-border:#181c22;
+  --tg-line:rgba(255,255,255,.08);
+  --tg-out:#1b334c;
+  --tg-in:#11141a;
 }
 
 body.density-compact .msgs{gap:3px;padding:12px 18px}
-body.density-compact .row{padding:6px 9px}
-body.density-spacious .msgs{gap:11px;padding:22px 28px}
-body.density-spacious .row{padding:11px 12px}
+body.density-compact .chat-row{padding:6px 10px}
+body.density-spacious .msgs{gap:10px;padding:20px 26px}
+body.density-spacious .chat-row{padding:11px 12px}
 
-/* SVG утилиты */
-svg.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-svg.ico-sm{width:15px;height:15px}
-svg.ico-lg{width:22px;height:22px}
+/* Строгие иконки в стиле Telegram Desktop */
+svg.tg-ico{
+  width:20px;height:20px;
+  stroke:currentColor;fill:none;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+  flex-shrink:0;display:block;
+}
+svg.tg-ico-sm{width:16px;height:16px;stroke-width:1.8}
+svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 
-/* Базовые компоненты */
 .panel{
-  position:relative;z-index:2;
-  background:var(--bg-panel);
-  border:1px solid var(--line);
-  box-shadow:0 20px 48px rgba(0,0,0,.45);
+  background:var(--tg-panel);
+  border:1px solid var(--tg-line);
+  box-shadow:0 16px 40px rgba(0,0,0,.45);
 }
 .inp, .sel{
   width:100%;padding:9px 12px;border-radius:8px;
-  border:1px solid var(--line);
-  background:var(--bg-input);
-  color:var(--text);outline:none;font-size:.93rem;
-  transition:border-color .15s, background .15s;
+  border:1px solid var(--tg-line);
+  background:var(--tg-input);color:var(--tg-text);
+  outline:none;font-size:.93rem;
 }
-.inp:focus, .sel:focus{border-color:var(--accent)}
-.inp::placeholder{color:var(--text-sec)}
+.inp:focus, .sel:focus{border-color:var(--tg-accent)}
+.inp::placeholder{color:var(--tg-muted)}
 
 .btn{
-  padding:9px 15px;border-radius:8px;border:none;
-  background:var(--accent);color:#fff;
-  font-weight:600;font-size:.9rem;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  transition:filter .15s, opacity .15s;
+  padding:8px 14px;border-radius:8px;border:none;
+  background:var(--tg-accent);color:#fff;font-weight:600;
+  font-size:.88rem;cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;gap:6px;
 }
 .btn:hover{filter:brightness(1.08)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-sec{background:var(--bg-input);color:var(--text);border:1px solid var(--line)}
-.btn-ok{background:var(--success);color:#fff}
-.btn-danger{background:var(--danger);color:#fff}
+.btn-ghost{background:var(--tg-input);color:var(--tg-text);border:1px solid var(--tg-line)}
+.btn-ok{background:var(--tg-ok);color:#fff}
+.btn-danger{background:var(--tg-danger);color:#fff}
 
 .ib{
-  width:34px;height:34px;border-radius:8px;border:none;
-  background:transparent;color:var(--text-sec);
-  cursor:pointer;
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:transparent;color:var(--tg-muted);cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;
-  flex-shrink:0;transition:background .12s, color .12s;
+  flex-shrink:0;transition:background .12s,color .12s;
 }
-.ib:hover{background:var(--bg-side-hover);color:var(--text)}
-.ib.active{background:rgba(var(--accent-rgb),.18);color:var(--accent-hi)}
+.ib:hover{background:var(--tg-side-hover);color:var(--tg-text)}
+.ib.active{background:rgba(var(--tg-accent-rgb),.18);color:var(--tg-accent-hi)}
 
 .pill{
-  font-size:11px;padding:2px 8px;border-radius:6px;
-  background:rgba(var(--accent-rgb),.16);color:var(--accent-hi);
-  font-weight:600;white-space:nowrap;letter-spacing:.2px;
+  font-size:11px;padding:2px 7px;border-radius:10px;
+  background:rgba(var(--tg-accent-rgb),.16);color:var(--tg-accent-hi);
+  font-weight:600;white-space:nowrap;
 }
 
 /* Авторизация */
 .auth{
-  width:370px;max-width:94vw;border-radius:12px;padding:28px;
+  width:360px;max-width:94vw;border-radius:12px;padding:26px;
   display:flex;flex-direction:column;gap:12px;z-index:5;
 }
-.auth-brand{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.3px}
-.auth-sub{font-size:13px;color:var(--text-sec);text-align:center;margin-top:-4px;margin-bottom:4px}
-.tabs{display:flex;background:var(--bg-input);padding:3px;border-radius:8px;border:1px solid var(--line)}
-.tab{
-  flex:1;padding:7px;border:none;border-radius:6px;
-  background:none;color:var(--text-sec);font-weight:600;font-size:13px;cursor:pointer;
-}
-.tab.on{background:var(--bg-panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.auth-title{font-size:20px;font-weight:700;text-align:center}
+.auth-sub{font-size:13px;color:var(--tg-muted);text-align:center;margin-top:-4px}
+.tabs{display:flex;background:var(--tg-input);padding:3px;border-radius:8px}
+.tab{flex:1;padding:7px;border:none;border-radius:6px;background:none;color:var(--tg-muted);font-weight:600;font-size:13px;cursor:pointer}
+.tab.on{background:var(--tg-panel);color:var(--tg-text)}
 
 /* Главное окно */
 .app{
   width:100vw;height:100vh;display:none;overflow:hidden;
-  position:relative;z-index:2;
-  transform:scale(var(--sc));transform-origin:center;
+  position:relative;transform:scale(var(--sc));transform-origin:center;
 }
 
 /* Левая колонка */
 .side{
-  width:340px;max-width:40vw;height:100%;
-  background:var(--bg-side);
-  border-right:1px solid var(--border);
+  width:350px;max-width:42vw;height:100%;
+  background:var(--tg-side);border-right:1px solid var(--tg-border);
   display:flex;flex-direction:column;flex-shrink:0;position:relative;
 }
 .top-bar{
   height:56px;padding:0 12px;
-  display:flex;align-items:center;gap:8px;
-  border-bottom:1px solid var(--line);
-  flex-shrink:0;
+  display:flex;align-items:center;gap:8px;flex-shrink:0;
 }
 .search-wrap{
-  flex:1;height:36px;border-radius:8px;
-  background:var(--bg-input);
-  border:1px solid transparent;
-  display:flex;align-items:center;gap:8px;padding:0 10px;min-width:0;
+  flex:1;height:36px;border-radius:18px;
+  background:var(--tg-input);border:1px solid transparent;
+  display:flex;align-items:center;gap:8px;padding:0 12px;min-width:0;
 }
-.search-wrap:focus-within{border-color:var(--accent);background:var(--bg-main)}
+.search-wrap:focus-within{border-color:var(--tg-accent);background:var(--tg-bg)}
 .search-inp{
   flex:1;min-width:0;border:none;background:transparent;
-  color:var(--text);outline:none;font-size:.9rem;
+  color:var(--tg-text);outline:none;font-size:.92rem;
 }
-.search-inp::placeholder{color:var(--text-sec)}
-.sr-btn{
-  padding:3px 8px;border-radius:5px;border:none;
-  background:var(--accent);color:#fff;font-size:11px;font-weight:600;
-  cursor:pointer;display:none;flex-shrink:0;
+.search-inp::placeholder{color:var(--tg-muted)}
+.sr-clear{
+  border:none;background:none;color:var(--tg-muted);cursor:pointer;
+  display:none;align-items:center;justify-content:center;padding:2px;
 }
-.sr-btn.show{display:inline-block}
+.sr-clear.show{display:inline-flex}
+
+/* Вкладки поиска как на скриншоте 4 */
+.search-cats{
+  display:none;gap:2px;padding:0 10px 6px;
+  overflow-x:auto;border-bottom:1px solid var(--tg-line);flex-shrink:0;
+}
+.search-cats.open{display:flex}
+.search-cats::-webkit-scrollbar{height:0}
+.scat{
+  padding:6px 8px;border:none;background:none;color:var(--tg-muted);
+  font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;
+}
+.scat.on{color:var(--tg-accent-hi);border-bottom-color:var(--tg-accent)}
+
+/* Блок Частые контакты как на скриншоте 4 */
+.freq-box{
+  display:none;flex-direction:column;padding:8px 12px;
+  border-bottom:1px solid var(--tg-line);background:var(--tg-elev);flex-shrink:0;
+}
+.freq-box.open{display:flex}
+.freq-title{font-size:12px;color:var(--tg-muted);margin-bottom:8px;font-weight:500}
+.freq-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px}
+.freq-row::-webkit-scrollbar{height:0}
+.freq-item{
+  width:56px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;flex-shrink:0;
+}
+.freq-av{
+  width:46px;height:46px;border-radius:50%;background:var(--tg-accent);color:#fff;
+  font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;
+}
+.freq-lbl{font-size:11.5px;color:var(--tg-text);width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .sec{
-  padding:10px 14px 4px;font-size:11px;font-weight:600;
-  text-transform:uppercase;letter-spacing:.6px;color:var(--text-sec);
+  padding:8px 14px 4px;font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--tg-muted);
   display:flex;align-items:center;justify-content:space-between;
 }
 .list{
-  flex:1;overflow-y:auto;padding:4px 8px;
-  display:flex;flex-direction:column;gap:2px;
+  flex:1;overflow-y:auto;padding:2px 6px 6px;
+  display:flex;flex-direction:column;gap:1px;
 }
 .list::-webkit-scrollbar,.msgs::-webkit-scrollbar,.box::-webkit-scrollbar,.info-body::-webkit-scrollbar,.gif-grid::-webkit-scrollbar{width:5px}
 .list::-webkit-scrollbar-thumb,.msgs::-webkit-scrollbar-thumb,.box::-webkit-scrollbar-thumb,.info-body::-webkit-scrollbar-thumb,.gif-grid::-webkit-scrollbar-thumb{
-  background:rgba(139,155,176,.22);border-radius:3px;
+  background:rgba(128,145,165,.22);border-radius:3px;
 }
 
-.row{
+.chat-row{
   padding:8px 10px;border-radius:8px;cursor:pointer;
   display:flex;align-items:center;gap:11px;min-width:0;
-  transition:background .1s;
 }
-.row:hover{background:var(--bg-side-hover)}
-.row.on{background:var(--bg-active);color:#fff}
-.row.on .row-sub,.row.on .row-time,.row.on .row-handle{color:rgba(255,255,255,.82)}
+.chat-row:hover{background:var(--tg-side-hover)}
+.chat-row.on{background:var(--tg-active);color:#fff}
+.chat-row.on .row-sub,.chat-row.on .row-time,.chat-row.on .row-handle{color:rgba(255,255,255,.82)}
 
-.av-wrap{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.av-wrap.sm{width:34px;height:34px}
+.av-wrap{position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.av-wrap.sm{width:36px;height:36px}
 .av{
   width:42px;height:42px;border-radius:50%;
-  background:#2c4c6e;color:#fff;
+  background:#3b88c3;color:#fff;
   display:flex;align-items:center;justify-content:center;
-  font-weight:600;font-size:.9rem;flex-shrink:0;user-select:none;
-  letter-spacing:.4px;
+  font-weight:600;font-size:.92rem;flex-shrink:0;user-select:none;
 }
 .av-wrap.sm .av{width:34px;height:34px;font-size:.8rem}
-.online-dot{
+.on-dot{
   position:absolute;bottom:1px;right:1px;width:10px;height:10px;
-  border-radius:50%;background:var(--success);border:2px solid var(--bg-side);
+  border-radius:50%;background:var(--tg-ok);border:2px solid var(--tg-side);
 }
 
 .row-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .row-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.row-title{font-weight:600;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-handle{color:var(--accent-hi);font-size:11.5px;font-weight:500}
-.row-time{font-size:11px;color:var(--text-sec);flex-shrink:0}
+.row-title{font-weight:600;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-handle{color:var(--tg-accent-hi);font-size:12px;font-weight:500}
+.row-time{font-size:11.5px;color:var(--tg-muted);flex-shrink:0}
 .row-bot{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.row-sub{font-size:12.5px;color:var(--text-sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.row-sub{font-size:13px;color:var(--tg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
 .badge-cnt{
-  min-width:18px;height:18px;padding:0 5px;border-radius:9px;
-  background:var(--accent);color:#fff;font-size:11px;font-weight:600;
+  min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+  background:var(--tg-pill);color:#fff;font-size:11px;font-weight:600;
   display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
 }
-.row.on .badge-cnt{background:#fff;color:var(--bg-active)}
+.chat-row.on .badge-cnt{background:#fff;color:var(--tg-active)}
 
-/* Нижняя панель настроек в левой колонке */
-.side-footer{
-  padding:8px 10px;border-top:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--bg-side);flex-shrink:0;
-}
-.user-chip{
-  display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;
-  padding:4px 6px;border-radius:7px;flex:1;
-}
-.user-chip:hover{background:var(--bg-side-hover)}
-.settings-launch-btn{
-  padding:7px 11px;border-radius:8px;border:1px solid var(--line);
-  background:var(--bg-input);color:var(--text);font-size:12.5px;font-weight:600;
-  cursor:pointer;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
-}
-.settings-launch-btn:hover{border-color:var(--accent);color:var(--accent-hi)}
-
-/* Выдвижное меню (Drawer) */
-.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:15;display:none}
+/* Выдвижное меню Telegram Desktop (скриншот 2) */
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.48);z-index:15;display:none}
 .drawer-bg.open{display:block}
 .drawer{
-  position:absolute;top:0;left:0;bottom:0;width:270px;max-width:85%;
-  background:var(--bg-side);border-right:1px solid var(--border);
+  position:absolute;top:0;left:0;bottom:0;width:276px;max-width:85%;
+  background:var(--tg-side);border-right:1px solid var(--tg-border);
   z-index:16;transform:translateX(-102%);transition:transform .18s ease;
   display:flex;flex-direction:column;overflow-y:auto;
 }
 .drawer.open{transform:translateX(0)}
 .drawer-head{
-  padding:18px 16px;background:var(--bg-elevated);
-  border-bottom:1px solid var(--line);
+  padding:16px;background:var(--tg-elev);border-bottom:1px solid var(--tg-line);
   display:flex;flex-direction:column;gap:10px;
 }
-.drawer-top{display:flex;align-items:center;justify-content:space-between}
+.drawer-av{
+  width:46px;height:46px;border-radius:50%;background:#c86d7c;color:#fff;
+  font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;
+}
+.drawer-name{font-size:15px;font-weight:600;color:var(--tg-text)}
+.drawer-sublink{
+  font-size:12.5px;color:var(--tg-accent-hi);cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;background:none;border:none;padding:0;text-align:left;
+}
+.drawer-sublink:hover{text-decoration:underline}
+
 .menu-list{padding:6px 0;display:flex;flex-direction:column}
 .menu-item{
   padding:10px 16px;display:flex;align-items:center;justify-content:space-between;
-  gap:12px;cursor:pointer;font-size:.92rem;font-weight:500;
-  color:var(--text);background:none;border:none;width:100%;text-align:left;
+  gap:12px;cursor:pointer;font-size:.93rem;font-weight:500;
+  color:var(--tg-text);background:none;border:none;width:100%;text-align:left;
 }
-.menu-item:hover{background:var(--bg-side-hover)}
-.menu-left{display:flex;align-items:center;gap:12px;color:var(--text)}
-.menu-left svg{color:var(--text-sec)}
-.menu-sep{height:1px;background:var(--line);margin:6px 0}
-.drawer-foot{margin-top:auto;padding:12px 16px;font-size:11.5px;color:var(--text-sec);display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+.menu-item:hover{background:var(--tg-side-hover)}
+.menu-left{display:flex;align-items:center;gap:14px}
+.menu-left svg{color:var(--tg-muted)}
+.menu-sep{height:1px;background:var(--tg-line);margin:5px 0}
+.drawer-foot{
+  margin-top:auto;padding:12px 16px;font-size:12px;color:var(--tg-muted);
+  display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--tg-line);
+}
 
-/* Центральная область чата */
+/* Правая область чата */
 .main{
-  flex:1;height:100%;background:var(--bg-main);
+  flex:1;height:100%;background:var(--tg-bg);
   display:flex;flex-direction:column;min-width:0;position:relative;
 }
 #chatBgLayer{
   position:absolute;inset:0;z-index:0;pointer-events:none;
-  background-size:cover;background-position:center;opacity:.28;
+  background-size:cover;background-position:center;
 }
-.chat-bg-pattern{
-  background-image:radial-gradient(rgba(139,155,176,.16) 1px, transparent 1px);
-  background-size:20px 20px;
-  opacity:.6 !important;
+.bg-tg-default{
+  background-image:radial-gradient(rgba(112,132,153,.14) 1px, transparent 1px);
+  background-size:18px 18px;
 }
-.chat-bg-slate{background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);opacity:.75 !important}
-.chat-bg-ocean{background:linear-gradient(135deg,#0c192c 0%,#16324f 100%);opacity:.75 !important}
-.chat-bg-graphite{background:linear-gradient(135deg,#141417 0%,#23252c 100%);opacity:.8 !important}
+.bg-tg-dark{background:#0e1621}
+.bg-tg-blue{background:linear-gradient(160deg,#122436 0%,#0d1824 100%)}
+.bg-tg-warm{background:linear-gradient(160deg,#241d1a 0%,#141214 100%)}
 
 .chat-head{
-  height:56px;padding:0 16px;
-  background:var(--bg-side);
-  border-bottom:1px solid var(--border);
+  height:56px;padding:0 14px;background:var(--tg-side);
+  border-bottom:1px solid var(--tg-border);
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   flex-shrink:0;position:relative;z-index:2;
 }
-.chat-head-left{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;padding:4px 6px;border-radius:8px}
-.chat-head-left:hover{background:var(--bg-side-hover)}
+.chat-head-left{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;padding:3px 6px;border-radius:8px}
+.chat-head-left:hover{background:var(--tg-side-hover)}
 .chat-info{display:flex;flex-direction:column;min-width:0}
 .chat-title-row{display:flex;align-items:center;gap:8px;min-width:0}
-.chat-sub{font-size:12px;color:var(--text-sec)}
+.chat-sub{font-size:12px;color:var(--tg-muted)}
 
 .msgs{
   flex:1;padding:16px 22px;overflow-y:auto;
@@ -319,221 +332,167 @@ svg.ico-lg{width:22px;height:22px}
 }
 .msgs.is-empty{align-items:center;justify-content:center}
 .empty-pill{
-  padding:7px 14px;border-radius:8px;
-  background:var(--bg-side);color:var(--text-sec);
-  font-size:12.5px;border:1px solid var(--line);
+  padding:6px 14px;border-radius:16px;
+  background:rgba(23,33,43,.85);color:var(--tg-text);
+  font-size:12.5px;border:1px solid var(--tg-line);
 }
 
 .msg{
-  max-width:64%;padding:var(--msg-pad);border-radius:var(--rd);
-  font-size:.94rem;line-height:1.42;
+  max-width:65%;padding:var(--msg-pad);border-radius:var(--rd);
+  font-size:.94rem;line-height:1.38;
   word-break:break-word;white-space:pre-line;
-  border:1px solid var(--line);
+  border:1px solid var(--tg-line);
 }
-.out{
-  align-self:flex-end;background:var(--msg-out);
-  border-bottom-right-radius:3px;
-}
-.in{
-  align-self:flex-start;background:var(--msg-in);
-  border-bottom-left-radius:3px;
-}
+.out{align-self:flex-end;background:var(--tg-out);border-bottom-right-radius:3px}
+.in{align-self:flex-start;background:var(--tg-in);border-bottom-left-radius:3px}
 .msg-meta{
   display:flex;align-items:center;justify-content:flex-end;gap:4px;
-  font-size:10.5px;color:var(--text-sec);margin-top:3px;
+  font-size:10.5px;color:var(--tg-muted);margin-top:2px;
 }
-.msg-ticks{color:var(--accent-hi);font-weight:600;letter-spacing:-1px}
+.msg-ticks{color:var(--tg-accent-hi);font-weight:600}
 
-/* Панель ввода и GIF пикер */
-.bar-wrap{position:relative;z-index:3;background:var(--bg-side);border-top:1px solid var(--border)}
-.bar{
-  min-height:52px;padding:6px 12px;
-  display:flex;gap:6px;align-items:center;
+/* Панель ввода и Giphy */
+.bar-wrap{position:relative;z-index:3;background:var(--tg-side);border-top:1px solid var(--tg-border)}
+.bar{min-height:52px;padding:6px 12px;display:flex;gap:6px;align-items:center}
+.bar .inp{background:transparent;border:none;padding:8px 10px}
+.bar .inp:focus{border:none}
+.gif-tag-btn{
+  height:28px;padding:0 7px;border-radius:6px;border:1px solid var(--tg-line);
+  background:var(--tg-input);color:var(--tg-muted);font-size:11px;font-weight:700;
+  cursor:pointer;letter-spacing:.3px;flex-shrink:0;
 }
-.bar .inp{background:var(--bg-input);border:1px solid transparent;padding:8px 12px;border-radius:8px}
-.bar .inp:focus{border-color:var(--accent)}
-.gif-btn{
-  height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line);
-  background:var(--bg-input);color:var(--text-sec);font-size:11.5px;font-weight:700;
-  cursor:pointer;letter-spacing:.4px;flex-shrink:0;
-}
-.gif-btn:hover,.gif-btn.active{border-color:var(--accent);color:var(--accent-hi);background:rgba(var(--accent-rgb),.14)}
-
+.gif-tag-btn:hover,.gif-tag-btn.active{border-color:var(--tg-accent);color:var(--tg-accent-hi)}
 .send-btn{
-  width:36px;height:36px;border-radius:8px;border:none;
-  background:var(--accent);color:#fff;
-  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:var(--tg-accent);color:#fff;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
 }
 .send-btn:hover{filter:brightness(1.08)}
 
-/* Всплывающее окно GIF (Giphy) */
 .gif-popover{
   position:absolute;bottom:58px;left:12px;
-  width:380px;max-width:calc(100vw - 24px);height:370px;
-  background:var(--bg-panel);border:1px solid var(--line);
-  border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.55);
+  width:370px;max-width:calc(100vw - 24px);height:360px;
+  background:var(--tg-panel);border:1px solid var(--tg-line);
+  border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.5);
   display:none;flex-direction:column;overflow:hidden;z-index:20;
 }
 .gif-popover.open{display:flex}
-.gif-head{padding:10px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
-.gif-grid{
-  flex:1;overflow-y:auto;padding:8px;
-  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;align-content:start;
-}
-.gif-item{
-  position:relative;border-radius:6px;overflow:hidden;background:var(--bg-input);
-  aspect-ratio:16/10;cursor:pointer;border:1px solid transparent;
-}
-.gif-item:hover{border-color:var(--accent)}
+.gif-head{padding:8px 10px;border-bottom:1px solid var(--tg-line);display:flex;gap:6px;align-items:center}
+.gif-grid{flex:1;overflow-y:auto;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;align-content:start}
+.gif-item{border-radius:6px;overflow:hidden;background:var(--tg-input);aspect-ratio:16/10;cursor:pointer;border:1px solid transparent}
+.gif-item:hover{border-color:var(--tg-accent)}
 .gif-item img{width:100%;height:100%;object-fit:cover;display:block}
-.gif-foot{padding:5px 10px;font-size:10.5px;color:var(--text-sec);border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.gif-foot{padding:5px 10px;font-size:11px;color:var(--tg-muted);border-top:1px solid var(--tg-line);display:flex;justify-content:space-between}
 
-/* ПРАВАЯ ПАНЕЛЬ ИНФОРМАЦИИ О СОБЕСЕДНИКЕ (как на скриншоте Telegram Desktop) */
+/* Панель «Информация» как на скриншоте 3 */
 .info-pane{
-  width:310px;height:100%;background:var(--bg-side);
-  border-left:1px solid var(--border);
+  width:320px;height:100%;background:var(--tg-side);
+  border-left:1px solid var(--tg-border);
   display:none;flex-direction:column;flex-shrink:0;z-index:4;
 }
 .info-pane.open{display:flex}
 .info-top{
   height:56px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;
-  border-bottom:1px solid var(--line);font-weight:600;font-size:14.5px;
+  border-bottom:1px solid var(--tg-line);font-size:15px;font-weight:600;
 }
 .info-body{flex:1;overflow-y:auto;display:flex;flex-direction:column}
 .info-hero{
-  padding:20px 16px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;
-  border-bottom:1px solid var(--line);
+  padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;
+  border-bottom:6px solid var(--tg-bg);
 }
+.info-av-box{position:relative;width:86px;height:86px;margin-bottom:12px}
 .info-av{
-  width:84px;height:84px;border-radius:50%;background:#2b5278;color:#fff;
-  font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;
-  margin-bottom:12px;border:2px solid var(--line);
+  width:86px;height:86px;border-radius:50%;background:#c86d7c;color:#fff;
+  font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;
 }
-.info-name{font-size:17px;font-weight:700;margin-bottom:3px}
-.info-status{font-size:12.5px;color:var(--text-sec);display:flex;align-items:center;gap:5px}
-.info-actions{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:16px;
+.info-cam-badge{
+  position:absolute;bottom:0;right:0;width:28px;height:28px;border-radius:50%;
+  background:var(--tg-accent);color:#fff;border:2px solid var(--tg-side);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
 }
-.info-act-btn{
-  padding:10px 6px;border-radius:8px;background:var(--bg-input);border:1px solid var(--line);
-  color:var(--text);font-size:12px;font-weight:500;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:5px;
-}
-.info-act-btn:hover{background:var(--bg-side-hover);border-color:var(--accent)}
-.info-track{
-  padding:10px 16px;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);
-  background:rgba(var(--accent-rgb),.06);
-}
-.info-sec{padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
-.info-field{padding:8px 16px;display:flex;flex-direction:column;gap:2px}
-.info-field-val{font-size:13.5px;color:var(--text)}
-.info-field-lbl{font-size:11.5px;color:var(--text-sec)}
-.info-row{
-  padding:10px 16px;display:flex;align-items:center;gap:14px;
-  font-size:13.5px;color:var(--text);background:none;border:none;
-  width:100%;text-align:left;cursor:pointer;
-}
-.info-row:hover{background:var(--bg-side-hover)}
-.info-row svg{color:var(--text-sec)}
-.info-row.danger{color:var(--danger)}
-.info-row.danger svg{color:var(--danger)}
+.info-name{font-size:17px;font-weight:600}
+.info-status{font-size:13px;color:var(--tg-accent-hi);margin-top:2px}
 
-/* Модальные окна */
+.info-block{padding:12px 16px;border-bottom:6px solid var(--tg-bg);display:flex;flex-direction:column;gap:4px}
+.info-block-title{font-size:13px;font-weight:600;color:var(--tg-text);display:flex;justify-content:space-between}
+.info-block-note{font-size:12.5px;color:var(--tg-muted);line-height:1.4}
+
+.info-kv{padding:10px 16px;display:flex;align-items:center;gap:16px;cursor:pointer}
+.info-kv:hover{background:var(--tg-side-hover)}
+.info-kv svg{color:var(--tg-muted)}
+.info-kv-col{display:flex;flex-direction:column;gap:2px}
+.info-kv-main{font-size:14px;color:var(--tg-text)}
+.info-kv-sub{font-size:12px;color:var(--tg-muted)}
+
+.info-link-row{
+  padding:11px 16px;display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;color:var(--tg-text);background:none;border:none;width:100%;cursor:pointer;text-align:left;
+}
+.info-link-row:hover{background:var(--tg-side-hover)}
+.info-link-left{display:flex;align-items:center;gap:16px}
+.info-link-left svg{color:var(--tg-muted)}
+.info-link-val{font-size:13.5px;color:var(--tg-accent-hi)}
+
+/* Модальные окна и настройки */
 .mod{
-  position:fixed;inset:0;background:rgba(0,0,0,.62);
+  position:fixed;inset:0;background:rgba(0,0,0,.58);
   display:none;align-items:center;justify-content:center;
   z-index:40;padding:14px;
 }
 .mod.on{display:flex}
 .box{
-  width:560px;max-width:100%;max-height:88vh;overflow-y:auto;
-  border-radius:12px;padding:20px;
-  display:flex;flex-direction:column;gap:12px;
+  width:520px;max-width:100%;max-height:88vh;overflow-y:auto;
+  border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;
 }
-.box-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.box-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--tg-line)}
 
-/* Вкладки расширенных настроек */
-.st-tabs{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  background:var(--bg-input);padding:4px;border-radius:8px;border:1px solid var(--line);
-}
-.st-tab{
-  padding:8px 6px;border:none;border-radius:6px;background:none;
-  color:var(--text-sec);font-weight:600;font-size:12px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-}
-.st-tab.on{background:var(--bg-panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.22)}
-.st-pane{display:none;flex-direction:column;gap:11px}
-.st-pane.on{display:flex}
-
-.st-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text-sec);margin-top:4px}
+.st-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--tg-input);padding:3px;border-radius:8px}
+.st-tab{padding:7px 4px;border:none;border-radius:6px;background:none;color:var(--tg-muted);font-weight:600;font-size:12px;cursor:pointer}
+.st-tab.on{background:var(--tg-panel);color:var(--tg-text)}
+.st-pane{display:none;flex-direction:column;gap:9px}.st-pane.on{display:flex}
+.st-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tg-muted);margin-top:2px}
 .krow{
-  display:flex;gap:12px;align-items:center;justify-content:space-between;
-  padding:9px 12px;border-radius:8px;background:var(--bg-input);border:1px solid var(--line);
-  font-size:13.5px;
+  display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:9px 12px;border-radius:8px;background:var(--tg-input);border:1px solid var(--tg-line);font-size:13px;
 }
 .krow-col{display:flex;flex-direction:column;gap:2px}
-.krow-sub{font-size:11.5px;color:var(--text-sec)}
+.krow-sub{font-size:11.5px;color:var(--tg-muted)}
 
 .sw{
-  appearance:none;width:38px;height:20px;border-radius:10px;
-  background:rgba(139,155,176,.35);position:relative;cursor:pointer;
-  outline:none;border:none;flex-shrink:0;transition:background .15s;
+  appearance:none;width:36px;height:20px;border-radius:10px;
+  background:rgba(128,145,165,.35);position:relative;cursor:pointer;
+  outline:none;border:none;flex-shrink:0;
 }
-.sw:checked{background:var(--accent)}
+.sw:checked{background:var(--tg-accent)}
 .sw::after{
   content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
   border-radius:50%;background:#fff;transition:.15s;
 }
-.sw:checked::after{left:20px}
+.sw:checked::after{left:18px}
 
-.accent-swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.swatch{
-  width:24px;height:24px;border-radius:50%;border:2px solid transparent;
-  cursor:pointer;transition:transform .12s;
-}
-.swatch.on{border-color:#fff;transform:scale(1.12);box-shadow:0 0 0 2px var(--accent)}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.swatch{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--tg-accent)}
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bg-btn{padding:7px 6px;border-radius:7px;border:1px solid var(--tg-line);background:var(--tg-input);color:var(--tg-text);font-size:12px;cursor:pointer}
+.bg-btn.on{border-color:var(--tg-accent);color:var(--tg-accent-hi);background:rgba(var(--tg-accent-rgb),.16)}
 
-.bg-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.bg-opt{
-  padding:8px 6px;border-radius:8px;border:1px solid var(--line);
-  background:var(--bg-input);color:var(--text);font-size:11.5px;font-weight:500;
-  cursor:pointer;text-align:center;
-}
-.bg-opt.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.18);color:var(--accent-hi)}
+.meter{height:6px;border-radius:4px;background:var(--tg-bg);overflow:hidden;border:1px solid var(--tg-line)}
+.meter>i{display:block;height:100%;width:0%;background:var(--tg-ok)}
+.ucard{padding:8px 10px;border-radius:8px;background:var(--tg-input);border:1px solid var(--tg-line);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.mimg{max-width:250px;max-height:250px;border-radius:8px;display:block;cursor:pointer}
+.circle-vid{width:180px;height:180px;border-radius:50%;object-fit:cover;border:2px solid var(--tg-accent);display:block}
+.cam-prev{width:220px;height:220px;object-fit:cover;margin:0 auto;border-radius:50%;border:2px solid var(--tg-accent);background:#000}
 
-.meter{height:6px;border-radius:4px;background:var(--bg-main);overflow:hidden;border:1px solid var(--line)}
-.meter>i{display:block;height:100%;width:0%;background:var(--success);transition:width .06s linear}
-
-.ucard{
-  padding:9px 12px;border-radius:8px;background:var(--bg-input);
-  border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;
-}
-.mimg{max-width:260px;max-height:260px;border-radius:8px;display:block;cursor:pointer}
-.circle-vid{width:190px;height:190px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);display:block}
-.cam-prev{width:220px;height:220px;object-fit:cover;margin:0 auto;border-radius:50%;border:2px solid var(--accent);background:#000}
-
-/* Окно звонка (Аудио и Видео) */
-.call-box{width:420px;max-width:96vw;text-align:center}
-.call-avatar{
-  width:80px;height:80px;border-radius:50%;margin:10px auto;
-  background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;
-  transition:transform .08s;
-}
-.video-stage{
-  position:relative;width:100%;height:240px;border-radius:10px;
-  background:#090d12;overflow:hidden;border:1px solid var(--line);display:none;
-}
+.call-box{width:400px;max-width:96vw;text-align:center}
+.call-ring{width:76px;height:76px;border-radius:50%;margin:8px auto;background:var(--tg-accent);color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.video-stage{position:relative;width:100%;height:230px;border-radius:10px;background:#090d12;overflow:hidden;border:1px solid var(--tg-line);display:none}
 .video-stage.on{display:block}
 #remVideo{width:100%;height:100%;object-fit:cover}
-#locVideo{
-  position:absolute;bottom:10px;right:10px;width:96px;height:128px;
-  border-radius:8px;object-fit:cover;border:1px solid rgba(255,255,255,.25);background:#000;
-}
+#locVideo{position:absolute;bottom:8px;right:8px;width:90px;height:120px;border-radius:8px;object-fit:cover;border:1px solid rgba(255,255,255,.25);background:#000}
 
-@media (max-width:960px){
-  .info-pane{position:fixed;right:0;top:0;bottom:0;z-index:25;box-shadow:-12px 0 32px rgba(0,0,0,.5)}
+@media (max-width:980px){
+  .info-pane{position:fixed;right:0;top:0;bottom:0;z-index:25;box-shadow:-10px 0 30px rgba(0,0,0,.45)}
 }
 @media (max-width:760px){
   .side{width:100%;max-width:100%}
@@ -550,50 +509,66 @@ svg.ico-lg{width:22px;height:22px}
 
 <!-- АВТОРИЗАЦИЯ -->
 <div id="auth" class="panel auth">
-  <div class="auth-brand">
-    <svg class="ico ico-lg" style="color:var(--accent)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span>DOTstax</span>
-  </div>
-  <div class="auth-sub">Корпоративный и личный мессенджер</div>
+  <div class="auth-title">DOTstax</div>
+  <div class="auth-sub">Вход в аккаунт</div>
   <div class="tabs">
     <button id="t1" class="tab on" type="button">Вход</button>
     <button id="t2" class="tab" type="button">Регистрация</button>
   </div>
   <div id="reg" style="display:none;flex-direction:column;gap:9px">
-    <input id="rn" class="inp" placeholder="Имя и фамилия"/>
+    <input id="rn" class="inp" placeholder="Имя"/>
     <input id="ru" class="inp" placeholder="@username (латиница, _)" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_@]/g,'')"/>
-    <input id="re" class="inp" type="email" placeholder="Электронная почта"/>
+    <input id="re" class="inp" type="email" placeholder="Почта (name@mail.com)"/>
   </div>
   <input id="al" class="inp" placeholder="Логин"/>
   <input id="ap" class="inp" type="password" placeholder="Пароль"/>
   <div id="otpBox" style="display:none;flex-direction:column;gap:8px">
-    <div id="otpInfo" style="font-size:12px;color:var(--accent-hi);text-align:center"></div>
-    <input id="otpInp" class="inp" maxlength="6" placeholder="000000" style="text-align:center;letter-spacing:4px;font-weight:700"/>
+    <div id="otpInfo" style="font-size:12px;color:var(--tg-accent-hi);text-align:center"></div>
+    <input id="otpInp" class="inp" maxlength="6" placeholder="6-значный код" style="text-align:center;letter-spacing:4px;font-weight:700"/>
   </div>
-  <div id="err" style="color:var(--danger);font-size:12.5px;text-align:center"></div>
+  <div id="err" style="color:var(--tg-danger);font-size:12.5px;text-align:center"></div>
   <button id="go" class="btn" type="button">Продолжить</button>
-  <div style="font-size:11.5px;color:var(--text-sec);text-align:center">Демо-доступ: <b>admin</b> / <b>1234</b></div>
+  <div style="font-size:11.5px;color:var(--tg-muted);text-align:center">Демо-доступ: <b>admin</b> / <b>1234</b></div>
 </div>
 
-<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<!-- ИНТЕРФЕЙС TELEGRAM DESKTOP -->
 <div id="app" class="app">
-  <!-- Левая колонка -->
   <aside class="side">
     <div class="top-bar">
-      <button id="burgerBtn" class="ib" type="button" title="Меню навигации">
-        <svg class="ico"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <button id="burgerBtn" class="ib" type="button" title="Меню">
+        <svg class="tg-ico"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <div class="search-wrap">
-        <svg class="ico ico-sm" style="color:var(--text-sec)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="sr" class="search-inp" placeholder="Поиск чатов и @username" autocomplete="off"/>
-        <button id="srBtn" class="sr-btn" type="button">Найти</button>
+        <svg class="tg-ico tg-ico-sm" style="color:var(--tg-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="sr" class="search-inp" placeholder="Поиск" autocomplete="off"/>
+        <button id="srClear" class="sr-clear" type="button" title="Очистить поиск">
+          <svg class="tg-ico tg-ico-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
       <button id="topSettingsBtn" class="ib" type="button" title="Настройки">
-        <svg class="ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg class="tg-ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
 
-    <div id="cl" class="list" style="flex:1.4 1 auto;min-height:120px"></div>
+    <!-- Вкладки поиска как на скриншоте 4 -->
+    <div id="searchCats" class="search-cats">
+      <button type="button" class="scat on" data-cat="chats">Чаты</button>
+      <button type="button" class="scat" data-cat="channels">Каналы</button>
+      <button type="button" class="scat" data-cat="apps">Приложения</button>
+      <button type="button" class="scat" data-cat="posts">Посты</button>
+      <button type="button" class="scat" data-cat="photo">Фото</button>
+      <button type="button" class="scat" data-cat="video">Видео</button>
+      <button type="button" class="scat" data-cat="links">Ссылки</button>
+      <button type="button" class="scat" data-cat="files">Файлы</button>
+    </div>
+
+    <!-- Блок Частые контакты как на скриншоте 4 -->
+    <div id="freqBox" class="freq-box">
+      <div class="freq-title">Частые контакты</div>
+      <div id="freqRow" class="freq-row"></div>
+    </div>
+
+    <div id="cl" class="list" style="flex:1.4 1 auto;min-height:110px"></div>
 
     <div class="sec">
       <span>В сети</span>
@@ -602,85 +577,103 @@ svg.ico-lg{width:22px;height:22px}
     <div id="ol" class="list" style="flex:0 1 auto;max-height:22%"></div>
 
     <div class="sec">
-      <span>Директория пользователей</span>
+      <span>Пользователи (@username)</span>
     </div>
     <div id="ul" class="list" style="flex:0.8 1 auto;max-height:26%"></div>
 
-    <!-- Нижняя панель с заметной кнопкой Настройки -->
-    <div class="side-footer">
-      <div class="user-chip" id="footerProfileBtn" title="Мой профиль">
-        <div class="av-wrap sm"><div id="footAv" class="av">AD</div></div>
-        <div style="min-width:0">
-          <div id="footName" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Admin</div>
-          <div id="footUser" style="font-size:11.5px;color:var(--text-sec)">@admin</div>
-        </div>
-      </div>
-      <button id="footerSettingsBtn" class="settings-launch-btn" type="button">
-        <svg class="ico ico-sm"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Настройки</span>
-      </button>
-    </div>
-
-    <!-- Боковое меню -->
+    <!-- Боковое меню Telegram Desktop (скриншот 2) -->
     <div id="drawerBackdrop" class="drawer-bg"></div>
     <nav id="tgDrawer" class="drawer">
       <div class="drawer-head">
-        <div class="drawer-top">
-          <div class="av-wrap"><div id="av" class="av">AD</div></div>
-          <button id="drawerCloseBtn" class="ib" type="button">
-            <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div id="drawerAv" class="drawer-av">M</div>
+          <button id="drawerCloseBtn" class="ib" type="button" title="Закрыть">
+            <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <b id="nm" style="font-size:15px">User</b>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span id="nm" class="drawer-name">minnka07</span>
             <span id="drawerWsPill" class="pill">Оффлайн</span>
           </div>
-          <div id="us" style="font-size:12.5px;color:var(--text-sec)">@user</div>
+          <button id="drawerStatusBtn" class="drawer-sublink" type="button">
+            <span id="drawerStatusText">Установить эмодзи-статус</span>
+            <svg class="tg-ico tg-ico-sm"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
       </div>
 
       <div class="menu-list">
         <button id="menuProfileBtn" class="menu-item" type="button">
-          <span class="menu-left"><svg class="ico"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Мой профиль</span></span>
+          <span class="menu-left">
+            <svg class="tg-ico"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+            <span>Мой профиль</span>
+          </span>
         </button>
-        <button id="menuNewChatBtn" class="menu-item" type="button">
-          <span class="menu-left"><svg class="ico"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Создать чат</span></span>
+        <button id="menuNewGroupBtn" class="menu-item" type="button">
+          <span class="menu-left">
+            <svg class="tg-ico"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Создать группу</span>
+          </span>
         </button>
-        <button id="menuUsersBtn" class="menu-item" type="button">
-          <span class="menu-left"><svg class="ico"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Контакты и база</span></span>
+        <button id="menuNewChannelBtn" class="menu-item" type="button">
+          <span class="menu-left">
+            <svg class="tg-ico"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span>Создать канал</span>
+          </span>
+        </button>
+        <button id="menuContactsBtn" class="menu-item" type="button">
+          <span class="menu-left">
+            <svg class="tg-ico"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>
+            <span>Контакты</span>
+          </span>
+        </button>
+        <button id="menuCallsBtn" class="menu-item" type="button">
+          <span class="menu-left">
+            <svg class="tg-ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Звонки</span>
+          </span>
         </button>
         <button id="menuFavBtn" class="menu-item" type="button">
-          <span class="menu-left"><svg class="ico"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Избранное</span></span>
+          <span class="menu-left">
+            <svg class="tg-ico"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>Избранное</span>
+          </span>
+        </button>
+        <button id="menuSettingsBtn" class="menu-item" type="button">
+          <span class="menu-left">
+            <svg class="tg-ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Настройки</span>
+          </span>
         </button>
         <div class="menu-sep"></div>
-        <button id="menuSettingsBtn" class="menu-item" type="button">
-          <span class="menu-left"><svg class="ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Настройки</span></span>
-        </button>
         <div class="menu-item" id="nightModeRow">
-          <span class="menu-left"><svg class="ico"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Темная тема</span></span>
+          <span class="menu-left">
+            <svg class="tg-ico"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>Ночной режим</span>
+          </span>
           <input id="drawerNightSw" type="checkbox" class="sw" checked/>
         </div>
       </div>
 
       <div class="drawer-foot">
-        <span>DOTstax Desktop</span>
-        <span>v5.0</span>
+        <span>Telegram Desktop</span>
+        <span>DOTstax • v5.1</span>
       </div>
     </nav>
   </aside>
 
   <!-- Правая область чата -->
   <section class="main">
-    <div id="chatBgLayer" class="chat-bg-pattern"></div>
+    <div id="chatBgLayer" class="bg-tg-default"></div>
 
     <header class="chat-head">
       <div style="display:flex;align-items:center;gap:6px;min-width:0">
         <button id="backBtn" class="ib back-btn" type="button" title="Назад">
-          <svg class="ico"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <svg class="tg-ico"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
-        <div class="chat-head-left" id="chatHeaderInfoBtn" title="Информация о чате и пользователе">
-          <div class="av-wrap sm"><div id="chatHeadAv" class="av">DS</div></div>
+        <div id="chatHeaderInfoBtn" class="chat-head-left" title="Информация">
+          <div class="av-wrap sm"><div id="chatHeadAv" class="av">EW</div></div>
           <div class="chat-info">
             <div class="chat-title-row">
               <b id="ct" style="font-size:.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Избранное</b>
@@ -691,136 +684,173 @@ svg.ico-lg{width:22px;height:22px}
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:4px">
-        <button id="testRingBtn" class="ib" type="button" title="Тест входящего звонка (iPhone Ringtone)">
-          <svg class="ico"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div style="display:flex;align-items:center;gap:2px">
+        <button id="testRingBtn" class="ib" type="button" title="Тест входящего звонка">
+          <svg class="tg-ico"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </button>
-        <button id="callBtn" class="ib" type="button" title="Голосовой звонок (Громкая связь)">
-          <svg class="ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <button id="callBtn" class="ib" type="button" title="Позвонить">
+          <svg class="tg-ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </button>
-        <button id="videoCallBtn" class="ib" type="button" title="Видеозвонок (Громкая связь)">
-          <svg class="ico"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        <button id="videoCallBtn" class="ib" type="button" title="Видеозвонок">
+          <svg class="tg-ico"><polygon points="23 7 16 12 23 17 23 7"/><rect x="2" y="5" width="14" height="14" rx="2" ry="2"/></svg>
         </button>
-        <button id="toggleInfoPaneBtn" class="ib" type="button" title="Информация о собеседнике">
-          <svg class="ico"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <button id="toggleInfoPaneBtn" class="ib" type="button" title="Информация">
+          <svg class="tg-ico"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
         </button>
         <button id="clr" class="ib" type="button" title="Очистить историю">
-          <svg class="ico"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <svg class="tg-ico"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
       </div>
     </header>
 
     <div id="ml" class="msgs"></div>
 
-    <!-- Панель ввода сообщения + Giphy -->
     <div class="bar-wrap">
       <div id="gifPopover" class="gif-popover">
         <div class="gif-head">
-          <input id="gifSearchInp" class="inp" style="padding:7px 10px;font-size:13px" placeholder="Поиск GIF в Giphy..."/>
+          <input id="gifSearchInp" class="inp" style="padding:6px 10px;font-size:13px" placeholder="Поиск GIF в Giphy..."/>
           <button id="gifCloseBtn" class="ib" type="button" title="Закрыть">
-            <svg class="ico ico-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg class="tg-ico tg-ico-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div id="gifGrid" class="gif-grid"></div>
         <div class="gif-foot">
           <span id="gifStatus">Популярные GIF</span>
-          <span>Powered by GIPHY</span>
+          <span>GIPHY</span>
         </div>
       </div>
 
       <form id="mf" class="bar">
-        <button id="picBtn" class="ib" type="button" title="Прикрепить изображение">
-          <svg class="ico"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        <button id="picBtn" class="ib" type="button" title="Прикрепить файл">
+          <svg class="tg-ico"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </button>
         <input id="picFile" type="file" accept="image/*" style="display:none"/>
-        <button id="gifToggleBtn" class="gif-btn" type="button" title="Отправить GIF">GIF</button>
-        <button id="camBtn" class="ib" type="button" title="Снимок с камеры">
-          <svg class="ico"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <button id="gifToggleBtn" class="gif-tag-btn" type="button" title="GIF">GIF</button>
+        <button id="camBtn" class="ib" type="button" title="Камера">
+          <svg class="tg-ico"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
         <button id="circBtn" class="ib" type="button" title="Видеосообщение">
-          <svg class="ico"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="tg-ico"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
         <input id="mi" class="inp" placeholder="Написать сообщение..." autocomplete="off"/>
         <button class="send-btn" type="submit" title="Отправить">
-          <svg class="ico ico-sm"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <svg class="tg-ico tg-ico-sm"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </form>
     </div>
   </section>
 
-  <!-- Правая панель информации о собеседнике (в духе Telegram Desktop) -->
+  <!-- Правая колонка «Информация» (скриншот 3) -->
   <aside id="infoPane" class="info-pane">
     <div class="info-top">
-      <span>Информация</span>
-      <button id="closeInfoPaneBtn" class="ib" type="button">
-        <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button id="closeInfoPaneBtn" class="ib" type="button" title="Закрыть">
+          <svg class="tg-ico"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        </button>
+        <span>Информация</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px">
+        <button id="infoGridBtn" class="ib" type="button" title="Настройки" onclick="openSettingsModal('stAppearance')">
+          <svg class="tg-ico"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+        <button id="infoTopCloseX" class="ib" type="button" title="Закрыть панель">
+          <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
     </div>
+
     <div class="info-body">
       <div class="info-hero">
-        <div id="infoAv" class="info-av">ГЛ</div>
-        <div id="infoName" class="info-name">Собеседник</div>
-        <div id="infoStatus" class="info-status">был(а) недавно</div>
-
-        <div class="info-actions">
-          <button type="button" class="info-act-btn" id="infoActChat">
-            <svg class="ico"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>Чат</span>
-          </button>
-          <button type="button" class="info-act-btn" id="infoActMute">
-            <svg class="ico"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span id="infoMuteLbl">Звук</span>
-          </button>
-          <button type="button" class="info-act-btn" id="infoActCall">
-            <svg class="ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-            <span>Звонок</span>
+        <div class="info-av-box">
+          <div id="infoAv" class="info-av">M</div>
+          <button type="button" class="info-cam-badge" title="Сменить фото" onclick="openProfile()">
+            <svg class="tg-ico tg-ico-sm"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.5"/></svg>
           </button>
         </div>
+        <div id="infoName" class="info-name">minnka07</div>
+        <div id="infoStatus" class="info-status">в сети</div>
       </div>
 
-      <div class="info-track">
-        <svg class="ico ico-sm" style="color:var(--accent-hi)"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-        <span id="infoBioLine" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Статус: Доступен для звонков</span>
+      <div class="info-block">
+        <div class="info-block-title">
+          <span>О себе</span>
+          <span id="infoBioLen" style="color:var(--tg-muted);font-weight:400">70</span>
+        </div>
+        <div id="infoBioText" class="info-block-note">Любые подробности, например: возраст, род занятий или город. Пример: 23 года, дизайнер из Санкт-Петербурга.</div>
       </div>
 
-      <div class="info-sec">
-        <div class="info-field">
-          <span id="infoPhoneVal" class="info-field-val">+7 (900) 000-00-00</span>
-          <span class="info-field-lbl">Телефон</span>
+      <div class="info-block" style="padding:6px 0">
+        <div class="info-kv" onclick="openProfile()">
+          <svg class="tg-ico"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+          <div class="info-kv-col">
+            <span id="infoFullNameVal" class="info-kv-main">minnka07</span>
+            <span class="info-kv-sub">Имя</span>
+          </div>
         </div>
-        <div class="info-field">
-          <span id="infoHandleVal" class="info-field-val" style="color:var(--accent-hi)">@username</span>
-          <span class="info-field-lbl">Имя пользователя</span>
+
+        <div class="info-kv">
+          <svg class="tg-ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <div class="info-kv-col">
+            <span id="infoPhoneVal" class="info-kv-main" style="color:var(--tg-accent-hi)">+7 961 515 4599</span>
+            <span class="info-kv-sub">Номер телефона</span>
+          </div>
+        </div>
+
+        <div class="info-kv">
+          <span style="width:20px;text-align:center;font-size:17px;color:var(--tg-muted);font-weight:500">@</span>
+          <div class="info-kv-col">
+            <span id="infoHandleVal" class="info-kv-main" style="color:var(--tg-accent-hi)">@minnka07</span>
+            <span class="info-kv-sub">Имя пользователя</span>
+          </div>
         </div>
       </div>
 
-      <div class="info-sec">
-        <div class="info-row" style="cursor:default">
-          <svg class="ico"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          <span id="infoPhotoCount">0 фотографий</span>
-        </div>
-        <div class="info-row" style="cursor:default">
-          <svg class="ico"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
-          <span id="infoVideoCount">0 видео и GIF</span>
-        </div>
-        <div class="info-row" style="cursor:default">
-          <svg class="ico"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span id="infoLinkCount">0 ссылок</span>
-        </div>
-      </div>
-
-      <div class="info-sec" style="border-bottom:none">
-        <button type="button" class="info-row" id="infoShareBtn">
-          <svg class="ico"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>Поделиться контактом</span>
+      <div style="padding:6px 0;border-bottom:6px solid var(--tg-bg)">
+        <button type="button" class="info-link-row" onclick="openNewChatModal('channel')">
+          <span class="info-link-left">
+            <svg class="tg-ico"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <span>Личный канал</span>
+          </span>
+          <span class="info-link-val">Добавить</span>
         </button>
-        <button type="button" class="info-row" id="infoDeleteChatBtn">
-          <svg class="ico"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          <span>Удалить переписку</span>
+
+        <button type="button" class="info-link-row" onclick="openSettingsModal('stPrivacy')">
+          <span class="info-link-left">
+            <svg class="tg-ico"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+            <span>Автоматизация чатов <span class="pill">НОВОЕ</span></span>
+          </span>
+          <span id="infoAutoVal" class="info-link-val">Выкл.</span>
         </button>
-        <button type="button" class="info-row danger" id="infoBlockBtn">
-          <svg class="ico"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-          <span id="infoBlockLbl">Заблокировать</span>
+
+        <button type="button" class="info-link-row" onclick="openSettingsModal('stAppearance')">
+          <span class="info-link-left">
+            <svg class="tg-ico"><path d="M18 2l4 4-11 11-5 1 1-5L18 2z"/><path d="M4 20h16"/></svg>
+            <span>Цвет имени</span>
+          </span>
+          <span id="infoColorChip" class="pill">DOTstax</span>
+        </button>
+
+        <button type="button" class="info-link-row" onclick="openProfile()">
+          <span class="info-link-left">
+            <svg class="tg-ico"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13"/><path d="M3 12h18"/><path d="M12 8c-1.5 0-3-1.2-3-2.5S10.2 3 12 4.5C13.8 3 15 4.2 15 5.5S13.5 8 12 8z"/></svg>
+            <span>День рождения</span>
+          </span>
+          <span class="info-link-val">Добавить</span>
+        </button>
+      </div>
+
+      <div style="padding:6px 0">
+        <button type="button" class="info-link-row" id="infoBlockToggleBtn">
+          <span class="info-link-left" style="color:var(--tg-danger)">
+            <svg class="tg-ico" style="color:var(--tg-danger)"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
+            <span id="infoBlockText">Заблокировать</span>
+          </span>
+        </button>
+        <button type="button" class="info-link-row" onclick="openAuthSwitch()">
+          <span class="info-link-left" style="color:var(--tg-accent-hi)">
+            <svg class="tg-ico" style="color:var(--tg-accent-hi)"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <span>Добавить аккаунт</span>
+          </span>
         </button>
       </div>
     </div>
@@ -831,12 +861,9 @@ svg.ico-lg{width:22px;height:22px}
 <div id="sm" class="mod">
   <div class="panel box">
     <div class="box-head">
-      <div style="display:flex;align-items:center;gap:8px">
-        <svg class="ico" style="color:var(--accent-hi)"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <b style="font-size:15.5px">Настройки DOTstax</b>
-      </div>
+      <b>Настройки</b>
       <button class="ib" type="button" id="smCloseBtn">
-        <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
@@ -844,176 +871,107 @@ svg.ico-lg{width:22px;height:22px}
       <button type="button" class="st-tab on" data-pane="stAppearance">Внешний вид</button>
       <button type="button" class="st-tab" data-pane="stPrivacy">Конфиденциальность</button>
       <button type="button" class="st-tab" data-pane="stDevices">Устройства / Звук</button>
-      <button type="button" class="st-tab" data-pane="stAccount">Аккаунт и сеть</button>
+      <button type="button" class="st-tab" data-pane="stAccount">Сеть и профиль</button>
     </div>
 
-    <!-- 1. Внешний вид / Кастомизация -->
     <div id="stAppearance" class="st-pane on">
-      <div class="st-grp">Цветовая схема и акцент</div>
+      <div class="st-grp">Тема и акцент</div>
       <div class="krow">
-        <span>Тема оформления</span>
-        <select id="themeModeSel" class="sel" style="width:auto;padding:6px 10px">
-          <option value="dark">Темная (Telegram Slate)</option>
-          <option value="light">Светлая (Daylight)</option>
-          <option value="amoled">AMOLED (Черная)</option>
+        <span>Тема</span>
+        <select id="themeModeSel" class="sel" style="width:auto;padding:5px 9px">
+          <option value="dark">Тёмная</option>
+          <option value="light">Светлая</option>
+          <option value="amoled">AMOLED</option>
         </select>
       </div>
-
       <div class="krow">
         <span>Акцентный цвет</span>
-        <div class="accent-swatches" id="accentSwatches">
-          <button type="button" class="swatch on" data-color="#3b82f6" style="background:#3b82f6" title="Cobalt Blue"></button>
-          <button type="button" class="swatch" data-color="#0ea5e9" style="background:#0ea5e9" title="Sky"></button>
-          <button type="button" class="swatch" data-color="#10b981" style="background:#10b981" title="Emerald"></button>
-          <button type="button" class="swatch" data-color="#6366f1" style="background:#6366f1" title="Indigo"></button>
-          <button type="button" class="swatch" data-color="#8b5cf6" style="background:#8b5cf6" title="Violet"></button>
-          <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b" title="Amber"></button>
-          <input id="customAccentInp" type="color" value="#3b82f6" style="width:28px;height:28px;border:none;background:none;cursor:pointer"/>
+        <div class="swatches" id="accentSwatches">
+          <button type="button" class="swatch on" data-color="#5288c1" style="background:#5288c1"></button>
+          <button type="button" class="swatch" data-color="#3390ec" style="background:#3390ec"></button>
+          <button type="button" class="swatch" data-color="#2ea043" style="background:#2ea043"></button>
+          <button type="button" class="swatch" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+          <button type="button" class="swatch" data-color="#e57373" style="background:#e57373"></button>
+          <input id="customAccentInp" type="color" value="#5288c1" style="width:24px;height:24px;border:none;background:none;cursor:pointer"/>
         </div>
       </div>
-
-      <div class="st-grp">Типографика и геометрия</div>
+      <div class="st-grp">Сообщения и шрифт</div>
+      <div class="krow"><span>Скругление углов: <b id="radV">12px</b></span><input id="radRng" type="range" min="2" max="18" value="12"/></div>
+      <div class="krow"><span>Размер шрифта: <b id="fsV">14px</b></span><input id="fsRng" type="range" min="12" max="18" value="14"/></div>
       <div class="krow">
-        <span>Скругление углов сообщений: <b id="radV">10px</b></span>
-        <input id="radRng" type="range" min="2" max="18" value="10"/>
-      </div>
-      <div class="krow">
-        <span>Размер шрифта: <b id="fsV">14px</b></span>
-        <input id="fsRng" type="range" min="12" max="18" value="14"/>
-      </div>
-      <div class="krow">
-        <span>Плотность интерфейса</span>
-        <select id="densitySel" class="sel" style="width:auto;padding:6px 10px">
+        <span>Плотность</span>
+        <select id="densitySel" class="sel" style="width:auto;padding:5px 9px">
           <option value="compact">Компактная</option>
-          <option value="comfortable" selected>Стандартная</option>
+          <option value="comfortable" selected>Обычная</option>
           <option value="spacious">Свободная</option>
         </select>
       </div>
-
       <div class="st-grp">Фон чата</div>
-      <div class="bg-choices" id="bgChoices">
-        <button type="button" class="bg-opt on" data-bg="pattern">Сетка</button>
-        <button type="button" class="bg-opt" data-bg="slate">Slate</button>
-        <button type="button" class="bg-opt" data-bg="ocean">Deep Ocean</button>
-        <button type="button" class="bg-opt" data-bg="graphite">Graphite</button>
+      <div class="bg-grid" id="bgChoices">
+        <button type="button" class="bg-btn on" data-bg="tg-default">Точки</button>
+        <button type="button" class="bg-btn" data-bg="tg-dark">Тёмный</button>
+        <button type="button" class="bg-btn" data-bg="tg-blue">Синий</button>
+        <button type="button" class="bg-btn" data-bg="tg-warm">Графит</button>
       </div>
       <div class="krow">
-        <span>Свое изображение фона</span>
+        <span>Свой фон чата</span>
         <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-sec" id="wpUploadBtn" style="padding:5px 10px;font-size:12px">Загрузить</button>
-          <button type="button" class="btn btn-sec" id="wpClearBtn" style="padding:5px 10px;font-size:12px">Сбросить</button>
+          <button type="button" class="btn btn-ghost" id="wpUploadBtn" style="padding:5px 10px;font-size:12px">Выбрать</button>
+          <button type="button" class="btn btn-ghost" id="wpClearBtn" style="padding:5px 10px;font-size:12px">Сброс</button>
         </div>
         <input id="wpFile" type="file" accept="image/*" style="display:none"/>
       </div>
     </div>
 
-    <!-- 2. Конфиденциальность -->
     <div id="stPrivacy" class="st-pane">
-      <div class="st-grp">Видимость и активность</div>
-      <label class="krow">
-        <div class="krow-col">
-          <span>Скрывать статус «В сети»</span>
-          <span class="krow-sub">Собеседники будут видеть «был(а) недавно»</span>
-        </div>
-        <input id="swHideOnline" type="checkbox" class="sw"/>
-      </label>
-
-      <label class="krow">
-        <div class="krow-col">
-          <span>Отключить отчеты о прочтении</span>
-          <span class="krow-sub">Не отправлять и не отображать галочки прочтения</span>
-        </div>
-        <input id="swDisableReceipts" type="checkbox" class="sw"/>
-      </label>
-
-      <label class="krow">
-        <div class="krow-col">
-          <span>Запретить звонки от незнакомцев</span>
-          <span class="krow-sub">Принимать вызовы только от пользователей из списка чатов</span>
-        </div>
-        <input id="swBlockStrangerCalls" type="checkbox" class="sw"/>
-      </label>
-
-      <div class="st-grp">Черный список (заблокированные)</div>
-      <div style="display:flex;gap:8px">
-        <input id="blockUserInp" class="inp" placeholder="Введите @username для блокировки..."/>
-        <button type="button" class="btn btn-danger" id="addBlockBtn">Блокировать</button>
+      <div class="st-grp">Приватность</div>
+      <label class="krow"><div class="krow-col"><span>Скрывать статус «В сети»</span><span class="krow-sub">Не показывать онлайн-активность</span></div><input id="swHideOnline" type="checkbox" class="sw"/></label>
+      <label class="krow"><div class="krow-col"><span>Отключить отчёты о прочтении</span><span class="krow-sub">Скрыть отметки прочтения сообщений</span></div><input id="swDisableReceipts" type="checkbox" class="sw"/></label>
+      <label class="krow"><div class="krow-col"><span>Запретить звонки от незнакомцев</span><span class="krow-sub">Принимать звонки только из списка чатов</span></div><input id="swBlockStrangerCalls" type="checkbox" class="sw"/></label>
+      <div class="st-grp">Блокировка пользователей</div>
+      <div style="display:flex;gap:6px">
+        <input id="blockUserInp" class="inp" placeholder="@username"/>
+        <button type="button" class="btn btn-danger" id="addBlockBtn">Блок</button>
       </div>
-      <div id="blockedUsersList" style="display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto"></div>
+      <div id="blockedUsersList" style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto"></div>
     </div>
 
-    <!-- 3. Устройства / Звук -->
     <div id="stDevices" class="st-pane">
-      <div class="st-grp">Аудиоустройства</div>
-      <div class="krow">
-        <div class="krow-col" style="flex:1">
-          <span>Микрофон</span>
-          <span class="krow-sub">Активное устройство ввода для звонков</span>
-        </div>
-        <select id="micDeviceSel" class="sel" style="width:230px;padding:6px 9px"></select>
-      </div>
-
-      <div class="krow">
-        <div class="krow-col" style="flex:1">
-          <span>Динамик (вывод звука)</span>
-          <span class="krow-sub">По умолчанию активируется громкая связь</span>
-        </div>
-        <select id="spkDeviceSel" class="sel" style="width:230px;padding:6px 9px"></select>
-      </div>
-
+      <div class="st-grp">Устройства</div>
+      <div class="krow"><span>Микрофон</span><select id="micDeviceSel" class="sel" style="width:220px;padding:5px 8px"></select></div>
+      <div class="krow"><span>Динамик</span><select id="spkDeviceSel" class="sel" style="width:220px;padding:5px 8px"></select></div>
       <div style="display:flex;justify-content:flex-end">
-        <button type="button" class="btn btn-sec" id="refreshDevicesBtn" style="padding:5px 10px;font-size:12px">Обновить список устройств</button>
+        <button type="button" class="btn btn-ghost" id="refreshDevicesBtn" style="padding:5px 10px;font-size:12px">Обновить устройства</button>
       </div>
-
       <div class="st-grp">Тест микрофона</div>
-      <div class="krow" style="flex-direction:column;align-items:stretch;gap:8px">
+      <div class="krow" style="flex-direction:column;align-items:stretch;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span id="micTestStatus" style="font-size:12.5px;color:var(--text-sec)">Нажмите «Начать тест» для проверки уровня сигнала</span>
-          <button type="button" class="btn btn-sec" id="micTestToggleBtn" style="padding:5px 12px;font-size:12px">Начать тест</button>
+          <span id="micTestStatus" style="font-size:12px;color:var(--tg-muted)">Проверка уровня сигнала микрофона</span>
+          <button type="button" class="btn btn-ghost" id="micTestToggleBtn" style="padding:5px 10px;font-size:12px">Тест микрофона</button>
         </div>
         <div class="meter"><i id="settingsMicBar"></i></div>
       </div>
-
-      <div class="st-grp">Рингтон и обработка голоса</div>
+      <div class="st-grp">Рингтон и громкость</div>
       <div class="krow">
-        <span>Мелодия входящего вызова</span>
-        <div style="display:flex;gap:6px;align-items:center">
-          <select id="ringSel" class="sel" style="width:auto;padding:6px 9px">
+        <span>Мелодия вызова</span>
+        <div style="display:flex;gap:6px">
+          <select id="ringSel" class="sel" style="width:auto;padding:5px 8px">
             <option value="reflection">iPhone 11/12 Reflection</option>
-            <option value="opening">iPhone Classic Opening</option>
+            <option value="opening">iPhone Opening</option>
           </select>
-          <button type="button" class="btn btn-sec" id="previewRingBtn" style="padding:6px 10px;font-size:12px">Тест</button>
+          <button type="button" class="btn btn-ghost" id="previewRingBtn" style="padding:5px 10px;font-size:12px">Прослушать</button>
         </div>
       </div>
-
-      <div class="krow">
-        <span>Громкость рингтона: <b id="ringVolV">80%</b></span>
-        <input id="ringVolRng" type="range" min="0" max="100" value="80"/>
-      </div>
-
-      <label class="krow">
-        <span>Аппаратное шумоподавление (WebRTC)</span>
-        <input id="swNs" type="checkbox" class="sw" checked/>
-      </label>
+      <div class="krow"><span>Громкость рингтона: <b id="ringVolV">80%</b></span><input id="ringVolRng" type="range" min="0" max="100" value="80"/></div>
+      <label class="krow"><span>Шумоподавление</span><input id="swNs" type="checkbox" class="sw" checked/></label>
     </div>
 
-    <!-- 4. Аккаунт и сеть -->
     <div id="stAccount" class="st-pane">
-      <div class="st-grp">Управление профилем</div>
-      <div class="krow">
-        <span>Редактирование имени, @username и пароля</span>
-        <button type="button" class="btn btn-sec" id="openProfileFromStBtn" style="padding:6px 12px;font-size:12px">Открыть профиль</button>
-      </div>
-      <label class="krow">
-        <span>Отправка сообщений по клавише Enter</span>
-        <input id="swEnter" type="checkbox" class="sw" checked/>
-      </label>
-
-      <div class="st-grp">Сервер WebSocket и EmailJS</div>
-      <div class="krow">
-        <span>WS URL</span>
-        <input id="wsUrl" class="inp" style="width:240px;padding:6px 9px;font-size:12px" placeholder="wss://..."/>
-      </div>
+      <div class="st-grp">Аккаунт и ввод</div>
+      <div class="krow"><span>Редактировать данные профиля</span><button type="button" class="btn btn-ghost" id="openProfileFromStBtn" style="padding:5px 10px;font-size:12px">Профиль</button></div>
+      <label class="krow"><span>Отправка по Enter</span><input id="swEnter" type="checkbox" class="sw" checked/></label>
+      <div class="st-grp">WebSocket / EmailJS</div>
+      <div class="krow"><span>WS URL</span><input id="wsUrl" class="inp" style="width:220px;padding:6px 8px;font-size:12px" placeholder="wss://..."/></div>
       <input id="ejsPub" class="inp" style="padding:7px 10px;font-size:12px" placeholder="EmailJS Public Key"/>
       <input id="ejsSrv" class="inp" style="padding:7px 10px;font-size:12px" placeholder="EmailJS Service ID"/>
       <input id="ejsTpl" class="inp" style="padding:7px 10px;font-size:12px" placeholder="EmailJS Template ID"/>
@@ -1023,89 +981,81 @@ svg.ico-lg{width:22px;height:22px}
 
 <!-- ПРОФИЛЬ -->
 <div id="pm" class="mod">
-  <div class="panel box" style="width:420px">
+  <div class="panel box" style="width:400px">
     <div class="box-head">
       <b>Мой профиль</b>
       <button class="ib" type="button" id="pmCloseBtn">
-        <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <label style="font-size:12px;color:var(--text-sec)">Имя</label>
     <input id="pn" class="inp" placeholder="Имя"/>
-    <label style="font-size:12px;color:var(--text-sec)">Юзернейм (@username)</label>
     <input id="pu" class="inp" placeholder="@username" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_@]/g,'')"/>
-    <label style="font-size:12px;color:var(--text-sec)">Электронная почта</label>
-    <input id="pe" class="inp" type="email" placeholder="name@mail.com"/>
-    <label style="font-size:12px;color:var(--text-sec)">Новый пароль</label>
-    <input id="pp" class="inp" type="password" placeholder="Оставьте пустым, чтобы не менять"/>
-    <div id="pErr" style="color:var(--danger);font-size:12.5px"></div>
-    <button id="ps" class="btn" type="button">Сохранить изменения</button>
-    <button id="po" class="btn btn-sec" type="button" style="color:var(--danger)">Выйти из аккаунта</button>
+    <input id="pbio" class="inp" placeholder="О себе"/>
+    <input id="pe" class="inp" type="email" placeholder="Почта"/>
+    <input id="pp" class="inp" type="password" placeholder="Новый пароль (не менять)"/>
+    <div id="pErr" style="color:var(--tg-danger);font-size:12.5px"></div>
+    <button id="ps" class="btn" type="button">Сохранить</button>
+    <button id="po" class="btn btn-ghost" type="button" style="color:var(--tg-danger)">Выйти</button>
   </div>
 </div>
 
-<!-- БАЗА ПОЛЬЗОВАТЕЛЕЙ -->
+<!-- КОНТАКТЫ И БАЗА -->
 <div id="dbm" class="mod">
-  <div class="panel box" style="width:460px">
+  <div class="panel box" style="width:450px">
     <div class="box-head">
-      <b>Контакты и база пользователей</b>
+      <b>Контакты</b>
       <button class="ib" type="button" id="dbmCloseBtn">
-        <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <input id="dbSr" class="inp" placeholder="Поиск по @username или имени..."/>
     <div id="dbList" style="display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow-y:auto"></div>
     <div style="display:flex;gap:8px">
       <button id="expBtn" class="btn" type="button" style="flex:1">Экспорт JSON</button>
-      <button id="impBtn" class="btn btn-sec" type="button" style="flex:1">Импорт JSON</button>
+      <button id="impBtn" class="btn btn-ghost" type="button" style="flex:1">Импорт JSON</button>
       <input id="impFile" type="file" accept=".json" style="display:none"/>
     </div>
   </div>
 </div>
 
-<!-- СОЗДАТЬ ЧАТ -->
+<!-- СОЗДАТЬ ГРУППУ / КАНАЛ -->
 <div id="newChatMod" class="mod">
-  <div class="panel box" style="width:360px">
+  <div class="panel box" style="width:350px">
     <div class="box-head">
-      <b>Новый чат</b>
+      <b id="newChatTitle">Создать чат</b>
       <button class="ib" type="button" id="newChatCloseBtn">
-        <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
-    <input id="newChatNameInp" class="inp" placeholder="Название чата или канала..."/>
+    <input id="newChatNameInp" class="inp" placeholder="Название..."/>
     <button id="createChatConfirmBtn" class="btn" type="button">Создать</button>
   </div>
 </div>
 
-<!-- ЗВОНОК (ГОЛОСОВОЙ / ВИДЕО) -->
+<!-- ЗВОНОК -->
 <div id="callMod" class="mod">
   <div class="panel box call-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b id="callPeer" style="font-size:15px">Голосовой звонок</b>
-      <span id="speakerBadge" class="pill">Громкая связь ВКЛ</span>
+      <b id="callPeer">Звонок</b>
+      <span id="speakerBadge" class="pill">Громкая связь</span>
     </div>
-
     <div id="videoStage" class="video-stage">
       <video id="remVideo" autoplay playsinline></video>
       <video id="locVideo" autoplay playsinline muted></video>
     </div>
-
-    <div id="callRing" class="call-avatar">
-      <svg class="ico ico-lg"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    <div id="callRing" class="call-ring">
+      <svg class="tg-ico tg-ico-lg"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
     </div>
-
-    <div id="callTimer" style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">00:00</div>
-    <div id="callSt" style="font-size:12.5px;color:var(--text-sec)">Соединение...</div>
+    <div id="callTimer" style="font-size:19px;font-weight:700">00:00</div>
+    <div id="callSt" style="font-size:12.5px;color:var(--tg-muted)">Соединение...</div>
     <div class="meter"><i id="micBar"></i></div>
     <audio id="remAudio" autoplay playsinline></audio>
-
     <div id="incomingActions" style="display:none;gap:10px;justify-content:center;margin-top:6px">
       <button id="declineBtn" class="btn btn-danger" type="button">Отклонить</button>
       <button id="acceptBtn" class="btn btn-ok" type="button">Ответить</button>
     </div>
-
     <div id="activeActions" style="display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap">
-      <button id="muteBtn" class="btn btn-sec" type="button">Микрофон</button>
+      <button id="muteBtn" class="btn btn-ghost" type="button">Микрофон</button>
       <button id="spkBtn" class="btn" type="button">Громкая связь</button>
       <button id="hangBtn" class="btn btn-danger" type="button">Завершить</button>
     </div>
@@ -1114,24 +1064,24 @@ svg.ico-lg{width:22px;height:22px}
 
 <!-- КАМЕРА И ВИДЕОСООБЩЕНИЯ -->
 <div id="mediaMod" class="mod">
-  <div class="panel box" style="width:360px;text-align:center">
+  <div class="panel box" style="width:350px;text-align:center">
     <div class="box-head">
       <b id="mediaTitle">Камера</b>
       <button id="mediaClose" class="ib" type="button">
-        <svg class="ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <video id="camVid" class="cam-prev" autoplay playsinline muted></video>
-    <div id="mediaHint" style="font-size:12.5px;color:var(--text-sec)"></div>
+    <div id="mediaHint" style="font-size:12.5px;color:var(--tg-muted)"></div>
     <div style="display:flex;gap:10px;justify-content:center">
-      <button id="snapBtn" class="btn" type="button">Сделать снимок</button>
-      <button id="recBtn" class="btn" type="button" style="display:none">Записать видео</button>
+      <button id="snapBtn" class="btn" type="button">Сделать фото</button>
+      <button id="recBtn" class="btn" type="button" style="display:none">Начать запись</button>
     </div>
   </div>
 </div>
 
 <script>
-const DB_KEY="dotstax_users_db_v5",KC="ds_cur_v5",KM="ds_mail_cfg",KW="ds_ws_url",KCFG="ds_settings_v5";
+const DB_KEY="dotstax_users_db_v6",KC="ds_cur_v6",KM="ds_mail_cfg",KW="ds_ws_url",KCFG="ds_settings_v6";
 const GIPHY_API_KEY="kxKKWLLLVq9F0b7Er2cXXNgUAN71reqP";
 
 let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],serverDirectory=[],remoteMatches=[];
@@ -1140,45 +1090,20 @@ let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=false,speakerOn
 let stream=null,recorder=null,chunks=[],dbCache=null,userIndex=[],srTimer=null,listRaf=null,lastEmptyQueryKey="";
 let incomingOffer=null,ringAudioCtx=null,ringInterval=null,isIncomingState=false,wallpaperData="";
 let micTestStream=null,micTestCtx=null,micTestAnalyser=null,micTestRaf=null;
-let gifOffset=0,gifQuery="",gifLoading=false,gifHasMore=true,gifSearchDebounce=null;
+let gifOffset=0,gifQuery="",gifLoading=false,gifHasMore=true,gifSearchDebounce=null,activeSearchCat="chats";
 
-/* НАСТРОЙКИ ПО УМОЛЧАНИЮ */
 function getSettings(){
   const raw=JSON.parse(localStorage.getItem(KCFG)||"{}");
   return {
-    themeMode:"dark",
-    accent:"#3b82f6",
-    rad:10,
-    fs:14,
-    density:"comfortable",
-    chatBg:"pattern",
-    wp:"",
-    hideOnline:false,
-    disableReceipts:false,
-    blockStrangerCalls:false,
-    blockedUsers:[],
-    mutedChats:[],
-    micDeviceId:"",
-    spkDeviceId:"",
-    ringtone:"reflection",
-    ringVolume:80,
-    noiseSuppression:true,
-    sendOnEnter:true,
-    ...raw
+    themeMode:"dark",accent:"#5288c1",rad:12,fs:14,density:"comfortable",
+    chatBg:"tg-default",wp:"",hideOnline:false,disableReceipts:false,
+    blockStrangerCalls:false,blockedUsers:[],micDeviceId:"",spkDeviceId:"",
+    ringtone:"reflection",ringVolume:80,noiseSuppression:true,sendOnEnter:true,
+    emojiStatus:"",...raw
   };
 }
-
-function saveSettings(patch){
-  const next={...getSettings(),...patch};
-  localStorage.setItem(KCFG,JSON.stringify(next));
-  return next;
-}
-
-function hexToRgbStr(hex){
-  const clean=hex.replace("#","");
-  const num=parseInt(clean.length===3?clean.split("").map(c=>c+c).join(""):clean,16);
-  return `${(num>>16)&255},${(num>>8)&255},${num&255}`;
-}
+function saveSettings(patch){const next={...getSettings(),...patch};localStorage.setItem(KCFG,JSON.stringify(next));return next}
+function hexToRgb(hex){const c=hex.replace("#","");const n=parseInt(c.length===3?c.split("").map(x=>x+x).join(""):c,16);return `${(n>>16)&255},${(n>>8)&255},${n&255}`}
 
 function applyAllSettings(){
   const s=getSettings();
@@ -1188,299 +1113,166 @@ function applyAllSettings(){
   if(drawerNightSw)drawerNightSw.checked=(s.themeMode!=="light");
   if(themeModeSel)themeModeSel.value=s.themeMode;
 
-  document.documentElement.style.setProperty("--accent",s.accent);
-  document.documentElement.style.setProperty("--accent-hi",s.accent);
-  document.documentElement.style.setProperty("--accent-rgb",hexToRgbStr(s.accent));
+  document.documentElement.style.setProperty("--tg-accent",s.accent);
+  document.documentElement.style.setProperty("--tg-accent-hi",s.accent);
+  document.documentElement.style.setProperty("--tg-accent-rgb",hexToRgb(s.accent));
   if(customAccentInp)customAccentInp.value=s.accent;
   document.querySelectorAll("#accentSwatches .swatch").forEach(el=>el.classList.toggle("on",el.dataset.color.toLowerCase()===s.accent.toLowerCase()));
 
   document.documentElement.style.setProperty("--rd",s.rad+"px");
-  if(radV)radV.textContent=s.rad+"px";
-  if(radRng)radRng.value=s.rad;
-
+  if(radV)radV.textContent=s.rad+"px";if(radRng)radRng.value=s.rad;
   document.documentElement.style.setProperty("--font-scale",s.fs+"px");
-  if(fsV)fsV.textContent=s.fs+"px";
-  if(fsRng)fsRng.value=s.fs;
+  if(fsV)fsV.textContent=s.fs+"px";if(fsRng)fsRng.value=s.fs;
 
   document.body.classList.remove("density-compact","density-spacious");
   if(s.density==="compact"){document.body.classList.add("density-compact");document.documentElement.style.setProperty("--msg-pad","6px 10px")}
-  else if(s.density==="spacious"){document.body.classList.add("density-spacious");document.documentElement.style.setProperty("--msg-pad","11px 15px")}
+  else if(s.density==="spacious"){document.body.classList.add("density-spacious");document.documentElement.style.setProperty("--msg-pad","10px 15px")}
   else{document.documentElement.style.setProperty("--msg-pad","8px 12px")}
   if(densitySel)densitySel.value=s.density;
 
   wallpaperData=s.wp||"";
   chatBgLayer.className="";
-  if(wallpaperData){
-    chatBgLayer.style.backgroundImage=`url("${wallpaperData}")`;
-    chatBgLayer.style.opacity="0.32";
-  }else{
-    chatBgLayer.style.backgroundImage="";
-    chatBgLayer.style.opacity="";
-    chatBgLayer.classList.add("chat-bg-"+(s.chatBg||"pattern"));
-  }
-  document.querySelectorAll("#bgChoices .bg-opt").forEach(b=>b.classList.toggle("on",!wallpaperData&&b.dataset.bg===s.chatBg));
+  if(wallpaperData){chatBgLayer.style.backgroundImage=`url("${wallpaperData}")`;chatBgLayer.style.opacity=".32"}
+  else{chatBgLayer.style.backgroundImage="";chatBgLayer.style.opacity="";chatBgLayer.classList.add("bg-"+(s.chatBg||"tg-default"))}
+  document.querySelectorAll("#bgChoices .bg-btn").forEach(b=>b.classList.toggle("on",!wallpaperData&&b.dataset.bg===s.chatBg));
 
   if(swHideOnline)swHideOnline.checked=Boolean(s.hideOnline);
   if(swDisableReceipts)swDisableReceipts.checked=Boolean(s.disableReceipts);
   if(swBlockStrangerCalls)swBlockStrangerCalls.checked=Boolean(s.blockStrangerCalls);
   if(ringSel)ringSel.value=s.ringtone||"reflection";
-  if(ringVolRng)ringVolRng.value=s.ringVolume;
-  if(ringVolV)ringVolV.textContent=s.ringVolume+"%";
+  if(ringVolRng)ringVolRng.value=s.ringVolume;if(ringVolV)ringVolV.textContent=s.ringVolume+"%";
   if(swNs)swNs.checked=s.noiseSuppression!==false;
   if(swEnter)swEnter.checked=s.sendOnEnter!==false;
-
+  if(drawerStatusText)drawerStatusText.textContent=s.emojiStatus?`Статус: ${s.emojiStatus}`:"Установить эмодзи-статус";
+  if(infoAutoVal)infoAutoVal.textContent=s.blockStrangerCalls?"Вкл.":"Выкл.";
+  if(infoColorChip)infoColorChip.textContent=me?.n||"DOTstax";
   renderBlockedList();
 }
 
-/* КЛАССИЧЕСКИЙ РИНГТОН IPHONE 11 / 12 (REFLECTION) ЧЕРЕЗ WEB AUDIO API */
+/* РИНГТОН IPHONE 11/12 REFLECTION */
 function playIphoneReflectionCycle(){
-  const s=getSettings();
-  const vol=(Number(s.ringVolume)||80)/100;
+  const s=getSettings(),vol=(Number(s.ringVolume)||80)/100;
   if(vol<=0.01)return;
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
     if(!ringAudioCtx)ringAudioCtx=new Ctx();
     if(ringAudioCtx.state==="suspended")ringAudioCtx.resume();
     const now=ringAudioCtx.currentTime;
-
-    // Классическая фраза iPhone Reflection (ми-мажор / фа#-минор арпеджио с колокольчатым обертоном)
-    const reflectionSeq=[
-      {f:659.25,t:0.00,d:0.22}, // E5
-      {f:830.61,t:0.13,d:0.22}, // G#5
-      {f:987.77,t:0.26,d:0.24}, // B5
-      {f:1318.51,t:0.39,d:0.36},// E6
-      {f:987.77,t:0.62,d:0.22}, // B5
-      {f:1108.73,t:0.76,d:0.24},// C#6
-      {f:830.61,t:0.90,d:0.28}, // G#5
-      {f:659.25,t:1.06,d:0.42}  // E5
-    ];
-    const openingSeq=[
-      {f:440.00,t:0.00,d:0.18},
-      {f:554.37,t:0.14,d:0.18},
-      {f:659.25,t:0.28,d:0.20},
-      {f:880.00,t:0.42,d:0.32},
-      {f:659.25,t:0.68,d:0.20},
-      {f:880.00,t:0.84,d:0.38}
-    ];
-    const notes=(s.ringtone==="opening")?openingSeq:reflectionSeq;
-
-    notes.forEach(n=>{
-      const oscMain=ringAudioCtx.createOscillator();
-      const oscHarm=ringAudioCtx.createOscillator();
-      const gain=ringAudioCtx.createGain();
-
-      oscMain.type="sine";
-      oscMain.frequency.setValueAtTime(n.f,now+n.t);
-
-      oscHarm.type="triangle";
-      oscHarm.frequency.setValueAtTime(n.f*2,now+n.t);
-
-      const harmGain=ringAudioCtx.createGain();
-      harmGain.gain.setValueAtTime(0.18,now+n.t);
-
-      gain.gain.setValueAtTime(0.0001,now+n.t);
-      gain.gain.linearRampToValueAtTime(0.24*vol,now+n.t+0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001,now+n.t+n.d+0.12);
-
-      oscMain.connect(gain);
-      oscHarm.connect(harmGain);
-      harmGain.connect(gain);
-      gain.connect(ringAudioCtx.destination);
-
-      oscMain.start(now+n.t);
-      oscHarm.start(now+n.t);
-      oscMain.stop(now+n.t+n.d+0.15);
-      oscHarm.stop(now+n.t+n.d+0.15);
+    const seq=s.ringtone==="opening"
+      ? [{f:440,t:0,d:.18},{f:554.37,t:.14,d:.18},{f:659.25,t:.28,d:.2},{f:880,t:.42,d:.32},{f:659.25,t:.68,d:.2},{f:880,t:.84,d:.38}]
+      : [{f:659.25,t:0,d:.22},{f:830.61,t:.13,d:.22},{f:987.77,t:.26,d:.24},{f:1318.51,t:.39,d:.36},{f:987.77,t:.62,d:.22},{f:1108.73,t:.76,d:.24},{f:830.61,t:.9,d:.28},{f:659.25,t:1.06,d:.42}];
+    seq.forEach(n=>{
+      const o1=ringAudioCtx.createOscillator(),o2=ringAudioCtx.createOscillator(),g=ringAudioCtx.createGain(),hg=ringAudioCtx.createGain();
+      o1.type="sine";o1.frequency.setValueAtTime(n.f,now+n.t);
+      o2.type="triangle";o2.frequency.setValueAtTime(n.f*2,now+n.t);
+      hg.gain.setValueAtTime(.18,now+n.t);
+      g.gain.setValueAtTime(.0001,now+n.t);
+      g.gain.linearRampToValueAtTime(.24*vol,now+n.t+.015);
+      g.gain.exponentialRampToValueAtTime(.0001,now+n.t+n.d+.12);
+      o1.connect(g);o2.connect(hg);hg.connect(g);g.connect(ringAudioCtx.destination);
+      o1.start(now+n.t);o2.start(now+n.t);o1.stop(now+n.t+n.d+.15);o2.stop(now+n.t+n.d+.15);
     });
   }catch(_){}
 }
+function startRingtone(){stopRingtone();playIphoneReflectionCycle();ringInterval=setInterval(()=>playIphoneReflectionCycle(),2400)}
+function stopRingtone(){if(ringInterval){clearInterval(ringInterval);ringInterval=null}}
 
-function startRingtone(){
-  stopRingtone();
-  playIphoneReflectionCycle();
-  ringInterval=setInterval(()=>playIphoneReflectionCycle(),2400);
-}
-function stopRingtone(){
-  if(ringInterval){clearInterval(ringInterval);ringInterval=null}
-}
-
-/* ВЫБОР АУДИОУСТРОЙСТВ И ТЕСТ МИКРОФОНА */
+/* УСТРОЙСТВА И ТЕСТ МИКРОФОНА */
 async function populateAudioDevices(){
   if(!navigator.mediaDevices?.enumerateDevices)return;
   try{
-    const devices=await navigator.mediaDevices.enumerateDevices();
-    const mics=devices.filter(d=>d.kind==="audioinput");
-    const spks=devices.filter(d=>d.kind==="audiooutput");
-    const s=getSettings();
-
-    micDeviceSel.innerHTML=mics.length
-      ? mics.map((m,i)=>`<option value="${m.deviceId}">${m.label||`Микрофон ${i+1}`}</option>`).join("")
-      : `<option value="">Микрофон по умолчанию</option>`;
-    if(s.micDeviceId && mics.some(m=>m.deviceId===s.micDeviceId))micDeviceSel.value=s.micDeviceId;
-
-    spkDeviceSel.innerHTML=spks.length
-      ? spks.map((d,i)=>`<option value="${d.deviceId}">${d.label||`Динамик ${i+1}`}</option>`).join("")
-      : `<option value="">Системный динамик (Громкая связь)</option>`;
-    if(s.spkDeviceId && spks.some(d=>d.deviceId===s.spkDeviceId))spkDeviceSel.value=s.spkDeviceId;
+    const devs=await navigator.mediaDevices.enumerateDevices(),mics=devs.filter(d=>d.kind==="audioinput"),spks=devs.filter(d=>d.kind==="audiooutput"),s=getSettings();
+    micDeviceSel.innerHTML=mics.length?mics.map((m,i)=>`<option value="${m.deviceId}">${m.label||`Микрофон ${i+1}`}</option>`).join(""):`<option value="">Микрофон по умолчанию</option>`;
+    if(s.micDeviceId&&mics.some(m=>m.deviceId===s.micDeviceId))micDeviceSel.value=s.micDeviceId;
+    spkDeviceSel.innerHTML=spks.length?spks.map((d,i)=>`<option value="${d.deviceId}">${d.label||`Динамик ${i+1}`}</option>`).join(""):`<option value="">Громкая связь по умолчанию</option>`;
+    if(s.spkDeviceId&&spks.some(d=>d.deviceId===s.spkDeviceId))spkDeviceSel.value=s.spkDeviceId;
   }catch(_){}
 }
-
 async function applySpeakerSink(deviceId){
   if(!deviceId)return;
-  try{
-    if(typeof remAudio.setSinkId==="function")await remAudio.setSinkId(deviceId);
-    if(typeof remVideo.setSinkId==="function")await remVideo.setSinkId(deviceId);
-  }catch(_){}
+  try{if(typeof remAudio.setSinkId==="function")await remAudio.setSinkId(deviceId);if(typeof remVideo.setSinkId==="function")await remVideo.setSinkId(deviceId)}catch(_){}
 }
-
-micDeviceSel.onchange=()=>{
-  saveSettings({micDeviceId:micDeviceSel.value});
-  if(micTestStream){stopMicTest();startMicTest()}
-};
-spkDeviceSel.onchange=()=>{
-  saveSettings({spkDeviceId:spkDeviceSel.value});
-  applySpeakerSink(spkDeviceSel.value);
-};
-refreshDevicesBtn.onclick=async()=>{
-  try{
-    const tmp=await navigator.mediaDevices.getUserMedia({audio:true});
-    tmp.getTracks().forEach(t=>t.stop());
-  }catch(_){}
-  await populateAudioDevices();
-};
+micDeviceSel.onchange=()=>{saveSettings({micDeviceId:micDeviceSel.value});if(micTestStream){stopMicTest();startMicTest()}};
+spkDeviceSel.onchange=()=>{saveSettings({spkDeviceId:spkDeviceSel.value});applySpeakerSink(spkDeviceSel.value)};
+refreshDevicesBtn.onclick=async()=>{try{const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(x=>x.stop())}catch(_){}await populateAudioDevices()};
 
 async function startMicTest(){
-  stopMicTest();
-  const s=getSettings();
+  stopMicTest();const s=getSettings();
   try{
-    const constraints={audio:s.micDeviceId?{deviceId:{exact:s.micDeviceId}}:true};
-    micTestStream=await navigator.mediaDevices.getUserMedia(constraints);
+    micTestStream=await navigator.mediaDevices.getUserMedia({audio:s.micDeviceId?{deviceId:{exact:s.micDeviceId}}:true});
     await populateAudioDevices();
     const Ctx=window.AudioContext||window.webkitAudioContext;
-    micTestCtx=new Ctx();
-    const src=micTestCtx.createMediaStreamSource(micTestStream);
-    micTestAnalyser=micTestCtx.createAnalyser();
-    micTestAnalyser.fftSize=256;
-    src.connect(micTestAnalyser);
-    micTestToggleBtn.textContent="Остановить тест";
-    micTestStatus.textContent="Говорите в микрофон — индикатор показывает уровень сигнала";
+    micTestCtx=new Ctx();const src=micTestCtx.createMediaStreamSource(micTestStream);
+    micTestAnalyser=micTestCtx.createAnalyser();micTestAnalyser.fftSize=256;src.connect(micTestAnalyser);
+    micTestToggleBtn.textContent="Остановить";micTestStatus.textContent="Уровень сигнала микрофона:";
     const arr=new Uint8Array(micTestAnalyser.frequencyBinCount);
-    const loop=()=>{
-      if(!micTestAnalyser)return;
-      micTestAnalyser.getByteFrequencyData(arr);
-      const level=Math.min(100,Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*1.8));
-      settingsMicBar.style.width=level+"%";
-      micTestRaf=requestAnimationFrame(loop);
-    };
+    const loop=()=>{if(!micTestAnalyser)return;micTestAnalyser.getByteFrequencyData(arr);settingsMicBar.style.width=Math.min(100,Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*1.8))+"%";micTestRaf=requestAnimationFrame(loop)};
     loop();
-  }catch(_){
-    micTestStatus.textContent="Нет доступа к выбранному микрофону";
-  }
+  }catch(_){micTestStatus.textContent="Нет доступа к микрофону"}
 }
-
 function stopMicTest(){
-  cancelAnimationFrame(micTestRaf);
-  micTestAnalyser=null;
+  cancelAnimationFrame(micTestRaf);micTestAnalyser=null;
   if(micTestStream){micTestStream.getTracks().forEach(t=>t.stop());micTestStream=null}
   if(micTestCtx){micTestCtx.close().catch(()=>{});micTestCtx=null}
   if(settingsMicBar)settingsMicBar.style.width="0%";
-  if(micTestToggleBtn)micTestToggleBtn.textContent="Начать тест";
-  if(micTestStatus)micTestStatus.textContent="Нажмите «Начать тест» для проверки уровня сигнала";
+  if(micTestToggleBtn)micTestToggleBtn.textContent="Тест микрофона";
 }
 micTestToggleBtn.onclick=()=>micTestStream?stopMicTest():startMicTest();
 
-/* ИНТЕГРАЦИЯ GIF (GIPHY API С ЛЕНИВОЙ ЗАГРУЗКОЙ) */
+/* GIPHY GIF */
 async function fetchGiphy(reset=false){
   if(gifLoading)return;
   if(reset){gifOffset=0;gifHasMore=true;gifGrid.innerHTML=""}
   if(!gifHasMore)return;
-  gifLoading=true;
-  gifStatus.textContent="Загрузка...";
+  gifLoading=true;gifStatus.textContent="Загрузка...";
   try{
-    const endpoint=gifQuery
+    const url=gifQuery
       ? `https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(gifQuery)}&limit=16&offset=${gifOffset}&rating=pg-13&lang=ru`
       : `https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=16&offset=${gifOffset}&rating=pg-13`;
-    const res=await fetch(endpoint);
-    const json=await res.json();
-    const items=json.data||[];
-    if(items.length<16)gifHasMore=false;
-    gifOffset+=items.length;
-
+    const r=await fetch(url),j=await r.json(),items=j.data||[];
+    if(items.length<16)gifHasMore=false;gifOffset+=items.length;
     const frag=document.createDocumentFragment();
     items.forEach(item=>{
-      const previewUrl=item.images?.fixed_width_small?.url||item.images?.fixed_width?.url;
-      const sendUrl=item.images?.fixed_width?.url||previewUrl;
-      if(!previewUrl)return;
-      const cell=document.createElement("div");
-      cell.className="gif-item";
-      const img=document.createElement("img");
-      img.src=previewUrl;
-      img.alt=item.title||"GIF";
-      img.loading="lazy";
-      cell.appendChild(img);
-      cell.onclick=()=>sendGifMessage(sendUrl,item.title||"GIF");
-      frag.appendChild(cell);
+      const p=item.images?.fixed_width_small?.url||item.images?.fixed_width?.url,sUrl=item.images?.fixed_width?.url||p;
+      if(!p)return;
+      const cell=document.createElement("div");cell.className="gif-item";
+      const im=document.createElement("img");im.src=p;im.alt=item.title||"GIF";im.loading="lazy";
+      cell.appendChild(im);cell.onclick=()=>sendGifMessage(sUrl,item.title||"GIF");frag.appendChild(cell);
     });
-    gifGrid.appendChild(frag);
-    gifStatus.textContent=gifQuery?`Результаты: «${gifQuery}»`:"Популярные GIF";
-  }catch(_){
-    gifStatus.textContent="Ошибка загрузки Giphy";
-  }finally{
-    gifLoading=false;
-  }
+    gifGrid.appendChild(frag);gifStatus.textContent=gifQuery?`Поиск: ${gifQuery}`:"Популярные GIF";
+  }catch(_){gifStatus.textContent="Ошибка загрузки"}
+  finally{gifLoading=false}
 }
-
 function sendGifMessage(url,title){
-  const a=me.ch.find(c=>c.id===cid);
-  if(!canMessageOrCallChat(a))return;
-  if(a?.peerHandle && isUserBlocked(a.peerHandle))return alert("Пользователь заблокирован.");
-  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
-  const targetWs=owner?.wsId||peerWsId||null;
-  if(targetWs&&ws&&ws.readyState===1){
-    ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"gif",src:url,text:title,fromUser:me.u,fromName:me.n}));
-  }
+  const a=me.ch.find(c=>c.id===cid);if(!canMessageOrCallChat(a))return;
+  if(a?.peerHandle&&isUserBlocked(a.peerHandle))return alert("Пользователь заблокирован");
+  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;
+  if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"gif",src:url,text:title,fromUser:me.u,fromName:me.n}));
   pushMsg({type:"gif",src:url,t:title,o:1});
-  gifPopover.classList.remove("open");
-  gifToggleBtn.classList.remove("active");
+  gifPopover.classList.remove("open");gifToggleBtn.classList.remove("active");
 }
-
 gifToggleBtn.onclick=()=>{
-  const willOpen=!gifPopover.classList.contains("open");
-  gifPopover.classList.toggle("open",willOpen);
-  gifToggleBtn.classList.toggle("active",willOpen);
-  if(willOpen && !gifGrid.children.length)fetchGiphy(true);
-  if(willOpen)setTimeout(()=>gifSearchInp.focus(),30);
+  const open=!gifPopover.classList.contains("open");
+  gifPopover.classList.toggle("open",open);gifToggleBtn.classList.toggle("active",open);
+  if(open&&!gifGrid.children.length)fetchGiphy(true);
+  if(open)setTimeout(()=>gifSearchInp.focus(),30);
 };
 gifCloseBtn.onclick=()=>{gifPopover.classList.remove("open");gifToggleBtn.classList.remove("active")};
-gifSearchInp.oninput=()=>{
-  clearTimeout(gifSearchDebounce);
-  gifSearchDebounce=setTimeout(()=>{
-    gifQuery=gifSearchInp.value.trim();
-    fetchGiphy(true);
-  },320);
-};
-gifGrid.onscroll=()=>{
-  if(gifGrid.scrollTop+gifGrid.clientHeight>=gifGrid.scrollHeight-60){
-    fetchGiphy(false);
-  }
-};
+gifSearchInp.oninput=()=>{clearTimeout(gifSearchDebounce);gifSearchDebounce=setTimeout(()=>{gifQuery=gifSearchInp.value.trim();fetchGiphy(true)},300)};
+gifGrid.onscroll=()=>{if(gifGrid.scrollTop+gifGrid.clientHeight>=gifGrid.scrollHeight-60)fetchGiphy(false)};
 
-/* НАВИГАЦИЯ, НАСТРОЙКИ И ВКЛАДКИ */
+/* НАВИГАЦИЯ И ПАНЕЛИ */
 function openDrawer(){tgDrawer.classList.add("open");drawerBackdrop.classList.add("open")}
 function closeDrawer(){tgDrawer.classList.remove("open");drawerBackdrop.classList.remove("open")}
-burgerBtn.onclick=openDrawer;
-drawerBackdrop.onclick=closeDrawer;
-drawerCloseBtn.onclick=closeDrawer;
+burgerBtn.onclick=openDrawer;drawerBackdrop.onclick=closeDrawer;drawerCloseBtn.onclick=closeDrawer;
 
-function openSettingsModal(tabId="stAppearance"){
-  applyAllSettings();
-  populateAudioDevices();
-  document.querySelectorAll("#stTabs .st-tab").forEach(b=>b.classList.toggle("on",b.dataset.pane===tabId));
-  document.querySelectorAll("#sm .st-pane").forEach(p=>p.classList.toggle("on",p.id===tabId));
+function openSettingsModal(tab="stAppearance"){
+  applyAllSettings();populateAudioDevices();
+  document.querySelectorAll("#stTabs .st-tab").forEach(b=>b.classList.toggle("on",b.dataset.pane===tab));
+  document.querySelectorAll("#sm .st-pane").forEach(p=>p.classList.toggle("on",p.id===tab));
   sm.classList.add("on");
 }
 topSettingsBtn.onclick=()=>openSettingsModal("stAppearance");
-footerSettingsBtn.onclick=()=>openSettingsModal("stAppearance");
 menuSettingsBtn.onclick=()=>{closeDrawer();openSettingsModal("stAppearance")};
 smCloseBtn.onclick=()=>{stopMicTest();sm.classList.remove("on")};
 
@@ -1489,35 +1281,24 @@ document.querySelectorAll("#stTabs .st-tab").forEach(btn=>{
     stopMicTest();
     document.querySelectorAll("#stTabs .st-tab").forEach(b=>b.classList.remove("on"));
     document.querySelectorAll("#sm .st-pane").forEach(p=>p.classList.remove("on"));
-    btn.classList.add("on");
-    document.getElementById(btn.dataset.pane)?.classList.add("on");
+    btn.classList.add("on");document.getElementById(btn.dataset.pane)?.classList.add("on");
   };
 });
 
 themeModeSel.onchange=()=>{saveSettings({themeMode:themeModeSel.value});applyAllSettings()};
-document.querySelectorAll("#accentSwatches .swatch").forEach(sw=>{
-  sw.onclick=()=>{saveSettings({accent:sw.dataset.color});applyAllSettings()};
-});
+document.querySelectorAll("#accentSwatches .swatch").forEach(sw=>{sw.onclick=()=>{saveSettings({accent:sw.dataset.color});applyAllSettings()}});
 customAccentInp.oninput=()=>{saveSettings({accent:customAccentInp.value});applyAllSettings()};
 radRng.oninput=()=>{saveSettings({rad:Number(radRng.value)});applyAllSettings()};
 fsRng.oninput=()=>{saveSettings({fs:Number(fsRng.value)});applyAllSettings()};
 densitySel.onchange=()=>{saveSettings({density:densitySel.value});applyAllSettings()};
-
-document.querySelectorAll("#bgChoices .bg-opt").forEach(b=>{
-  b.onclick=()=>{saveSettings({chatBg:b.dataset.bg,wp:""});applyAllSettings()};
-});
+document.querySelectorAll("#bgChoices .bg-btn").forEach(b=>{b.onclick=()=>{saveSettings({chatBg:b.dataset.bg,wp:""});applyAllSettings()}});
 wpUploadBtn.onclick=()=>wpFile.click();
-wpFile.onchange=()=>{
-  const f=wpFile.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{saveSettings({wp:r.result});applyAllSettings()};
-  r.readAsDataURL(f);wpFile.value="";
-};
+wpFile.onchange=()=>{const f=wpFile.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{saveSettings({wp:r.result});applyAllSettings()};r.readAsDataURL(f);wpFile.value=""};
 wpClearBtn.onclick=()=>{saveSettings({wp:""});applyAllSettings()};
 
 swHideOnline.onchange=()=>{saveSettings({hideOnline:swHideOnline.checked});sendWsAuth();drawLists()};
 swDisableReceipts.onchange=()=>{saveSettings({disableReceipts:swDisableReceipts.checked});drawMsgs()};
-swBlockStrangerCalls.onchange=()=>saveSettings({blockStrangerCalls:swBlockStrangerCalls.checked});
+swBlockStrangerCalls.onchange=()=>{saveSettings({blockStrangerCalls:swBlockStrangerCalls.checked});applyAllSettings()};
 ringSel.onchange=()=>saveSettings({ringtone:ringSel.value});
 ringVolRng.oninput=()=>{saveSettings({ringVolume:Number(ringVolRng.value)});applyAllSettings()};
 previewRingBtn.onclick=()=>playIphoneReflectionCycle();
@@ -1525,106 +1306,75 @@ swNs.onchange=()=>saveSettings({noiseSuppression:swNs.checked});
 swEnter.onchange=()=>saveSettings({sendOnEnter:swEnter.checked});
 openProfileFromStBtn.onclick=()=>{stopMicTest();sm.classList.remove("on");openProfile()};
 
-/* БЛОКИРОВКА ПОЛЬЗОВАТЕЛЕЙ */
-function isUserBlocked(handle){
-  const q=normQuery(handle);
-  return getSettings().blockedUsers.some(u=>normQuery(u)===q);
+drawerStatusBtn.onclick=()=>{
+  const cur=getSettings().emojiStatus||"";
+  const next=prompt("Введите эмодзи-статус (или оставьте пустым):",cur);
+  if(next!==null){saveSettings({emojiStatus:next.trim()});applyAllSettings()}
+};
+
+let newChatKind="group";
+function openNewChatModal(kind="group"){
+  newChatKind=kind;
+  newChatTitle.textContent=kind==="channel"?"Создать канал":"Создать группу";
+  newChatNameInp.value="";newChatMod.classList.add("on");
 }
+newChatCloseBtn.onclick=()=>newChatMod.classList.remove("on");
+createChatConfirmBtn.onclick=()=>{
+  if(!me)return;const t=newChatNameInp.value.trim();if(!t)return;
+  const id=Date.now();me.ch.push({id,n:t,kind:newChatKind,customRoom:true,m:[]});
+  sv();cid=id;peerWsId=null;newChatMod.classList.remove("on");app.classList.add("chat-open");draw();
+};
+
+menuProfileBtn.onclick=()=>{closeDrawer();openProfile()};
+menuNewGroupBtn.onclick=()=>{closeDrawer();openNewChatModal("group")};
+menuNewChannelBtn.onclick=()=>{closeDrawer();openNewChatModal("channel")};
+menuContactsBtn.onclick=()=>{closeDrawer();dbSr.value="";renderDbList("");dbm.classList.add("on")};
+dbmCloseBtn.onclick=()=>dbm.classList.remove("on");
+menuCallsBtn.onclick=()=>{closeDrawer();startVoiceCall(false)};
+menuFavBtn.onclick=()=>{closeDrawer();cid=1;peerWsId=null;app.classList.add("chat-open");draw()};
+nightModeRow.onclick=()=>{const s=getSettings();saveSettings({themeMode:s.themeMode==="light"?"dark":"light"});applyAllSettings()};
+drawerNightSw.onclick=e=>{e.stopPropagation();nightModeRow.click()};
+backBtn.onclick=()=>app.classList.remove("chat-open");
+
+/* ПАНЕЛЬ «ИНФОРМАЦИЯ» (СКРИНШОТ 3) */
+function isUserBlocked(handle){const q=normQuery(handle);return getSettings().blockedUsers.some(u=>normQuery(u)===q)}
 function toggleBlockUser(handle){
-  const h=parseHandle(handle);
-  const s=getSettings();
+  const h=parseHandle(handle),s=getSettings();
   const exists=s.blockedUsers.some(u=>normQuery(u)===normQuery(h));
-  const next=exists
-    ? s.blockedUsers.filter(u=>normQuery(u)!==normQuery(h))
-    : [...s.blockedUsers,h];
-  saveSettings({blockedUsers:next});
-  renderBlockedList();
-  updateInfoPane();
+  saveSettings({blockedUsers:exists?s.blockedUsers.filter(u=>normQuery(u)!==normQuery(h)):[...s.blockedUsers,h]});
+  renderBlockedList();updateInfoPane();
 }
 function renderBlockedList(){
   if(!blockedUsersList)return;
   const list=getSettings().blockedUsers;
   blockedUsersList.innerHTML=list.length
-    ? list.map(h=>`<div class="ucard"><b>${h}</b><button type="button" class="btn btn-sec" style="padding:4px 9px;font-size:11.5px" onclick="toggleBlockUser('${h}')">Разблокировать</button></div>`).join("")
-    : `<div style="font-size:12px;color:var(--text-sec)">Список заблокированных пользователей пуст</div>`;
+    ? list.map(h=>`<div class="ucard"><b>${h}</b><button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px" onclick="toggleBlockUser('${h}')">Разблокировать</button></div>`).join("")
+    : `<div style="font-size:12px;color:var(--tg-muted)">Нет заблокированных</div>`;
 }
-addBlockBtn.onclick=()=>{
-  const raw=blockUserInp.value.trim();if(!raw)return;
-  const h=parseHandle(raw);
-  if(!isUserBlocked(h))toggleBlockUser(h);
-  blockUserInp.value="";
-};
+addBlockBtn.onclick=()=>{const r=blockUserInp.value.trim();if(!r)return;const h=parseHandle(r);if(!isUserBlocked(h))toggleBlockUser(h);blockUserInp.value=""};
 
-/* ПРАВАЯ ПАНЕЛЬ ИНФОРМАЦИИ О СОБЕСЕДНИКЕ */
 function updateInfoPane(){
   const a=me?.ch?.find(c=>c.id===cid);if(!a)return;
-  const cleanName=a.n.replace(/\s*\(@[^)]+\)\s*$/,"");
-  infoAv.textContent=cleanName.slice(0,2).toUpperCase();
-  infoName.textContent=cleanName;
-  const isOnline=Boolean(a.peerId && onlineUsers.some(u=>u.id===a.peerId));
-  infoStatus.textContent=a.id===1?"персональное хранилище":(isOnline?"в сети":"был(а) недавно");
+  const clean=a.n.replace(/\s*\(@[^)]+\)\s*$/,"");
+  infoAv.textContent=clean.slice(0,1).toUpperCase();
+  infoName.textContent=clean;
+  infoFullNameVal.textContent=clean;
+  const isOn=Boolean(a.peerId&&onlineUsers.some(u=>u.id===a.peerId));
+  infoStatus.textContent=a.id===1?"избранное":(isOn?"в сети":"был(а) недавно");
   infoHandleVal.textContent=a.peerHandle||me.u;
-  infoPhoneVal.textContent=a.peerHandle?`+7 923 ${Math.abs(a.peerHandle.split("").reduce((acc,c)=>acc+c.charCodeAt(0),100))%899+100} 3581`:"+7 (900) 123-45-67";
-  infoBioLine.textContent=a.peerHandle?`Аккаунт ${a.peerHandle} • DOTstax`:`Заметки и сохранённые файлы`;
-
-  const photos=a.m.filter(m=>m.type==="img").length;
-  const videos=a.m.filter(m=>m.type==="circle"||m.type==="gif").length;
-  const links=a.m.filter(m=>m.type==="text"&&/https?:\/\//i.test(m.t)).length;
-  infoPhotoCount.textContent=`${photos} фотографий`;
-  infoVideoCount.textContent=`${videos} видео и GIF`;
-  infoLinkCount.textContent=`${links} ссылок`;
-
+  const bio=me.bio||"Любые подробности, например: возраст, род занятий или город. Пример: 23 года, дизайнер из Санкт-Петербурга.";
+  infoBioText.textContent=bio;infoBioLen.textContent=String(bio.length);
   const blocked=a.peerHandle?isUserBlocked(a.peerHandle):false;
-  infoBlockLbl.textContent=blocked?"Разблокировать":"Заблокировать";
-  infoBlockBtn.style.display=(a.id===1||a.id===999||!a.peerHandle)?"none":"flex";
-
-  const isMuted=getSettings().mutedChats.includes(a.id);
-  infoMuteLbl.textContent=isMuted?"Вкл. звук":"Звук";
+  infoBlockText.textContent=blocked?"Разблокировать":"Заблокировать";
 }
-
 toggleInfoPaneBtn.onclick=()=>{infoPane.classList.toggle("open");updateInfoPane()};
 chatHeaderInfoBtn.onclick=()=>{infoPane.classList.toggle("open");updateInfoPane()};
 closeInfoPaneBtn.onclick=()=>infoPane.classList.remove("open");
-infoActChat.onclick=()=>{infoPane.classList.remove("open");mi.focus()};
-infoActCall.onclick=()=>startVoiceCall(false);
-infoActMute.onclick=()=>{
-  const s=getSettings();
-  const mutedList=s.mutedChats.includes(cid)?s.mutedChats.filter(x=>x!==cid):[...s.mutedChats,cid];
-  saveSettings({mutedChats:mutedList});
-  updateInfoPane();
-};
-infoShareBtn.onclick=()=>{
-  const a=me?.ch?.find(c=>c.id===cid);if(!a)return;
-  navigator.clipboard?.writeText(`${a.n} ${a.peerHandle||me.u}`);
-  alert("Контакт скопирован в буфер обмена");
-};
-infoDeleteChatBtn.onclick=()=>{
-  const a=me?.ch?.find(c=>c.id===cid);if(!a)return;
-  a.m=[];sv();drawMsgs();updateInfoPane();
-};
-infoBlockBtn.onclick=()=>{
-  const a=me?.ch?.find(c=>c.id===cid);
-  if(a?.peerHandle)toggleBlockUser(a.peerHandle);
-};
+infoTopCloseX.onclick=()=>infoPane.classList.remove("open");
+infoBlockToggleBtn.onclick=()=>{const a=me?.ch?.find(c=>c.id===cid);if(a?.peerHandle)toggleBlockUser(a.peerHandle)};
+function openAuthSwitch(){localStorage.removeItem(KC);boot()}
 
-/* БАЗА ПОЛЬЗОВАТЕЛЕЙ, СЕТЬ И АВТОРИЗАЦИЯ */
-menuProfileBtn.onclick=()=>{closeDrawer();openProfile()};
-footerProfileBtn.onclick=openProfile;
-menuNewChatBtn.onclick=()=>{closeDrawer();newChatNameInp.value="";newChatMod.classList.add("on")};
-newChatCloseBtn.onclick=()=>newChatMod.classList.remove("on");
-createChatConfirmBtn.onclick=()=>{
-  if(!me)return;
-  const title=newChatNameInp.value.trim();if(!title)return;
-  const newId=Date.now();
-  me.ch.push({id:newId,n:title,customRoom:true,m:[]});
-  sv();cid=newId;peerWsId=null;newChatMod.classList.remove("on");app.classList.add("chat-open");draw();
-};
-menuUsersBtn.onclick=()=>{closeDrawer();dbSr.value="";renderDbList("");dbm.classList.add("on")};
-dbmCloseBtn.onclick=()=>dbm.classList.remove("on");
-menuFavBtn.onclick=()=>{closeDrawer();cid=1;peerWsId=null;app.classList.add("chat-open");draw()};
-nightModeRow.onclick=()=>{const s=getSettings();saveSettings({themeMode:s.themeMode==="light"?"dark":"light"});applyAllSettings()};
-backBtn.onclick=()=>app.classList.remove("chat-open");
-
+/* БАЗА, ПОИСК И СЕТИ */
 function defaultWs(){return (location.protocol==="https:"?"wss://":"ws://")+(location.host||"localhost:3000")}
 function getWsUrl(){return localStorage.getItem(KW)||defaultWs()}
 wsUrl.value=getWsUrl();
@@ -1643,85 +1393,56 @@ function parseHandle(u,fallback="user"){
   return "@"+base.slice(0,20);
 }
 function dedupeSingleOwnerByHandle(dbObj){
-  const seenOwners=new Set();
-  const entries=Object.entries(dbObj);
-  const ordered=me?entries.sort(([kA],[kB])=>(kA===me.l?-1:kB===me.l?1:0)):entries;
-  ordered.forEach(([k,u])=>{
-    const h=normQuery(parseHandle(u.u,u.l||k));
-    if(!seenOwners.has(h)){seenOwners.add(h);u.u="@"+h}else{delete dbObj[k]}
-  });
+  const seen=new Set(),entries=Object.entries(dbObj);
+  const ordered=me?entries.sort(([a],[b])=>(a===me.l?-1:b===me.l?1:0)):entries;
+  ordered.forEach(([k,u])=>{const h=normQuery(parseHandle(u.u,u.l||k));if(!seen.has(h)){seen.add(h);u.u="@"+h}else delete dbObj[k]});
   return dbObj;
 }
-function isHandleTaken(handle,excludeLogin=null){
-  const h=parseHandle(handle);
-  return Object.values(loadDB()).some(x=>x.l!==excludeLogin&&parseHandle(x.u,x.l)===h);
-}
+function isHandleTaken(handle,excludeLogin=null){const h=parseHandle(handle);return Object.values(loadDB()).some(x=>x.l!==excludeLogin&&parseHandle(x.u,x.l)===h)}
 function ensureBot(u){
-  u.u=parseHandle(u.u,u.l);
-  if(!u.ch)u.ch=[];
+  u.u=parseHandle(u.u,u.l);if(!u.ch)u.ch=[];
   if(!u.ch.some(x=>x.id===999))u.ch.unshift({id:999,n:"DOTstax System",m:[{type:"text",t:"Системный журнал сеансов DOTstax. Команда: /sessions",o:0}]});
   return u;
 }
 function rebuildIndex(){
-  const vals=Object.values(dbCache||{}),byHandle=new Map();
-  vals.forEach(u=>{
-    const h=parseHandle(u.u,u.l),key=normQuery(h);
-    if(!byHandle.has(key))byHandle.set(key,{ref:u,key:`${key} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l,isSelf:Boolean(me&&u.l===me.l)});
-  });
-  userIndex=Array.from(byHandle.values());
+  const vals=Object.values(dbCache||{}),byH=new Map();
+  vals.forEach(u=>{const h=parseHandle(u.u,u.l),k=normQuery(h);if(!byH.has(k))byH.set(k,{ref:u,key:`${k} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l,isSelf:Boolean(me&&u.l===me.l)})});
+  userIndex=Array.from(byH.values());
 }
 function loadDB(){
   if(dbCache)return dbCache;
   let db=JSON.parse(localStorage.getItem(DB_KEY)||"null");
-  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Рабочее пространство DOTstax готово к использованию.",o:1}]}]})}}
-  Object.values(db).forEach(ensureBot);
-  dedupeSingleOwnerByHandle(db);
-  localStorage.setItem(DB_KEY,JSON.stringify(db));
-  dbCache=db;rebuildIndex();return dbCache;
+  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"minnka07",u:"@minnka07",bio:"",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax.",o:1}]}]})}}
+  Object.values(db).forEach(ensureBot);dedupeSingleOwnerByHandle(db);
+  localStorage.setItem(DB_KEY,JSON.stringify(db));dbCache=db;rebuildIndex();return dbCache;
 }
 const saveDB=d=>{dedupeSingleOwnerByHandle(d);dbCache=d;lastEmptyQueryKey="";localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
 function sv(){if(!me)return;ensureBot(me);saveDB({[me.l]:me})}
-function sendWsAuth(){
-  if(!me||!ws||ws.readyState!==1)return;
-  me.u=parseHandle(me.u,me.l);
-  ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u,login:me.l,hideOnline:getSettings().hideOnline}));
-}
+function sendWsAuth(){if(!me||!ws||ws.readyState!==1)return;me.u=parseHandle(me.u,me.l);ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u,login:me.l,hideOnline:getSettings().hideOnline}))}
 function requestServerSearch(rawQ){const q=normQuery(rawQ);if(!q||!ws||ws.readyState!==1)return;ws.send(JSON.stringify({type:"search-user",query:q}))}
 
 function syncOnlineHandles(){
-  if(!me)return;
-  const onByHandle=new Map();
-  onlineUsers.forEach(u=>{const h=parseHandle(u.user,u.login||u.id),key=normQuery(h);u.handle=h;if(!onByHandle.has(key))onByHandle.set(key,u.id)});
-  let changed=false;
-  me.ch.forEach(c=>{if(c.peerHandle){const freshId=onByHandle.get(normQuery(c.peerHandle))||null;if(c.peerId!==freshId){c.peerId=freshId;changed=true}}});
-  if(changed)sv();
+  if(!me)return;const map=new Map();
+  onlineUsers.forEach(u=>{const h=parseHandle(u.user,u.login||u.id),k=normQuery(h);u.handle=h;if(!map.has(k))map.set(k,u.id)});
+  let chg=false;me.ch.forEach(c=>{if(c.peerHandle){const id=map.get(normQuery(c.peerHandle))||null;if(c.peerId!==id){c.peerId=id;chg=true}}});
+  if(chg)sv();
 }
 function getSingleOwnerForHandle(handle,wsId=null){
   const q=normQuery(handle);if(!q)return null;
   if(me&&isSelfHandle(q))return {handle:"@"+q,name:me.n||"@"+q,wsId:null,isSelf:true};
-  const onHit=onlineUsers.find(u=>(wsId&&u.id===wsId)||normQuery(parseHandle(u.user,u.id))===q);
-  if(onHit)return {handle:"@"+q,name:onHit.name||"@"+q,wsId:onHit.id,isSelf:false};
-  const remHit=remoteMatches.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
-  if(remHit)return {handle:"@"+q,name:remHit.name||"@"+q,wsId:remHit.id||null,isSelf:false};
-  const dirHit=serverDirectory.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
-  if(dirHit)return {handle:"@"+q,name:dirHit.name||"@"+q,wsId:dirHit.id||null,isSelf:false};
-  const localHit=userIndex.find(it=>normQuery(it.handle)===q);
-  if(localHit)return {handle:"@"+q,name:localHit.name||"@"+q,wsId:null,isSelf:localHit.login===me?.l};
-  const chatHit=me?.ch?.find(c=>c.peerHandle&&normQuery(c.peerHandle)===q);
-  if(chatHit)return {handle:"@"+q,name:chatHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||"@"+q,wsId:chatHit.peerId||null,isSelf:false};
+  const onHit=onlineUsers.find(u=>(wsId&&u.id===wsId)||normQuery(parseHandle(u.user,u.id))===q);if(onHit)return {handle:"@"+q,name:onHit.name||"@"+q,wsId:onHit.id,isSelf:false};
+  const remHit=remoteMatches.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);if(remHit)return {handle:"@"+q,name:remHit.name||"@"+q,wsId:remHit.id||null,isSelf:false};
+  const dirHit=serverDirectory.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);if(dirHit)return {handle:"@"+q,name:dirHit.name||"@"+q,wsId:dirHit.id||null,isSelf:false};
+  const locHit=userIndex.find(it=>normQuery(it.handle)===q);if(locHit)return {handle:"@"+q,name:locHit.name||"@"+q,wsId:null,isSelf:locHit.login===me?.l};
+  const chHit=me?.ch?.find(c=>c.peerHandle&&normQuery(c.peerHandle)===q);if(chHit)return {handle:"@"+q,name:chHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||"@"+q,wsId:chHit.peerId||null,isSelf:false};
   return null;
 }
-function canMessageOrCallChat(chatObj){
-  if(!chatObj)return false;
-  if(chatObj.id===999||chatObj.id===1||chatObj.customRoom)return true;
-  if(chatObj.peerHandle)return Boolean(getSingleOwnerForHandle(chatObj.peerHandle,chatObj.peerId));
-  return true;
-}
+function canMessageOrCallChat(c){if(!c)return false;if(c.id===999||c.id===1||c.customRoom)return true;if(c.peerHandle)return Boolean(getSingleOwnerForHandle(c.peerHandle,c.peerId));return true}
 
 async function pushMsg(item,targetCid=cid){
   const a=me.ch.find(c=>c.id===targetCid);if(!a)return;
-  const nowStr=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-  a.m.push({ts:nowStr,...item});sv();drawLists();drawMsgs();updateInfoPane();
+  a.m.push({ts:new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}),...item});
+  sv();drawLists();drawMsgs();updateInfoPane();
 }
 
 function resetAuthOtp(){pendingUser=null;pendingCode="";otpBox.style.display="none";otpInp.value="";go.textContent=isR?"Создать аккаунт":"Продолжить"}
@@ -1731,58 +1452,42 @@ t2.onclick=()=>{isR=1;t2.classList.add("on");t1.classList.remove("on");reg.style
 async function sendMailCode(toEmail,code){
   const cfg=getMailCfg();
   if(cfg.pub&&cfg.srv&&cfg.tpl&&toEmail){
-    try{const r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:cfg.srv,template_id:cfg.tpl,user_id:cfg.pub,template_params:{to_email:toEmail,code}})});if(r.ok)return `Код подтверждения отправлен на ${toEmail}`}catch(_){}
+    try{const r=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({service_id:cfg.srv,template_id:cfg.tpl,user_id:cfg.pub,template_params:{to_email:toEmail,code}})});if(r.ok)return `Код отправлен на ${toEmail}`}catch(_){}
   }
-  return `Код подтверждения (${toEmail||"почта"}): ${code}`;
-}
-function recordSession(u){
-  u.sessions=u.sessions||[];
-  const dev=(navigator.platform||"Device")+" • "+navigator.userAgent.split(" ").slice(-1)[0],dt=new Date().toLocaleString("ru-RU");
-  u.sessions.unshift({dev,dt,active:1});u.sessions=u.sessions.slice(0,8);
+  return `Код для входа (${toEmail||"почта"}): ${code}`;
 }
 go.onclick=async()=>{
   const db=loadDB();
   if(pendingUser){
-    if(otpInp.value.trim()!==pendingCode)return err.textContent="Неверный код подтверждения";
-    const u=ensureBot(db[pendingUser]);recordSession(u);saveDB({[u.l]:u});
-    err.textContent="";localStorage.setItem(KC,u.l);resetAuthOtp();boot();return;
+    if(otpInp.value.trim()!==pendingCode)return err.textContent="Неверный код";
+    const u=ensureBot(db[pendingUser]);saveDB({[u.l]:u});err.textContent="";localStorage.setItem(KC,u.l);resetAuthOtp();boot();return;
   }
   const l=al.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,""),p=ap.value;
   if(!l||!p)return err.textContent="Введите логин и пароль";
   if(isR){
     if(db[l])return err.textContent="Логин занят";
-    const em=re.value.trim();if(!em||!em.includes("@"))return err.textContent="Введите корректную почту";
-    const rawHandle=ru.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
-    if(rawHandle&&rawHandle.length<3)return err.textContent="@username минимум 3 символа";
-    const un=parseHandle(rawHandle||l,l);
-    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже занят`;
-    db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax.",o:1}]}]});
+    const em=re.value.trim();if(!em||!em.includes("@"))return err.textContent="Некорректная почта";
+    const rawH=ru.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
+    if(rawH&&rawH.length<3)return err.textContent="@username минимум 3 символа";
+    const un=parseHandle(rawH||l,l);
+    if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} занят`;
+    db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,bio:"",email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax.",o:1}]}]});
     saveDB(db);
   }else if(!db[l]||db[l].p!==p)return err.textContent="Неверный логин или пароль";
-  const u=ensureBot(db[l]);
-  pendingUser=u.l;pendingCode=String(Math.floor(100000+Math.random()*900000));
-  err.textContent="";otpBox.style.display="flex";go.textContent="Подтвердить";
-  otpInfo.textContent=await sendMailCode(u.email,pendingCode);
+  const u=ensureBot(db[l]);pendingUser=u.l;pendingCode=String(Math.floor(100000+Math.random()*900000));
+  err.textContent="";otpBox.style.display="flex";go.textContent="Подтвердить";otpInfo.textContent=await sendMailCode(u.email,pendingCode);
 };
 
-function setWsStatusUI(isOnline){
-  const label=isOnline?"Онлайн":"Оффлайн";
-  wsBadge.textContent=label;
-  drawerWsPill.textContent=label;
-}
-
+function setWsStatusUI(on){wsBadge.textContent=on?"Онлайн":"Оффлайн";drawerWsPill.textContent=on?"Онлайн":"Оффлайн"}
 function boot(){
-  applyAllSettings();
-  const l=localStorage.getItem(KC),db=loadDB();
+  applyAllSettings();const l=localStorage.getItem(KC),db=loadDB();
   if(!l||!db[l]){auth.style.display="flex";app.style.display="none";return}
   me=ensureBot(db[l]);saveDB({[me.l]:me});cid=me.ch[0]?.id||1;
-  auth.style.display="none";app.style.display="flex";
-  draw();connectWs();
+  auth.style.display="none";app.style.display="flex";draw();connectWs();
 }
 
 function connectWs(){
-  if(!me)return;
-  try{if(ws)ws.close()}catch(_){}
+  if(!me)return;try{if(ws)ws.close()}catch(_){}
   try{
     ws=new WebSocket(getWsUrl());
     ws.onopen=()=>{setWsStatusUI(true);sendWsAuth();if(normQuery(sr.value))requestServerSearch(sr.value)};
@@ -1793,24 +1498,17 @@ function connectWs(){
       else if(d.type==="users"){onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);serverDirectory=(d.directory||[]);lastEmptyQueryKey="";syncOnlineHandles();scheduleLists()}
       else if(d.type==="search-result"){remoteMatches=(d.matches||[]);lastEmptyQueryKey="";scheduleLists()}
       else if(d.type==="chat"){
-        const handle=parseHandle(d.fromUser,d.from);
-        if(isUserBlocked(handle))return;
-        let dm=me.ch.find(c=>c.peerHandle===handle);
-        if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,peerHandle:handle,n:`${d.fromName||handle} (${handle})`,m:[]};me.ch.push(dm)}
-        dm.peerId=d.from;dm.peerHandle=handle;
+        const h=parseHandle(d.fromUser,d.from);if(isUserBlocked(h))return;
+        let dm=me.ch.find(c=>c.peerHandle===h);
+        if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,peerHandle:h,n:`${d.fromName||h} (${h})`,m:[]};me.ch.push(dm)}
+        dm.peerId=d.from;dm.peerHandle=h;
         dm.m.push({type:d.msgType||"text",t:d.text||"",src:d.src||"",o:0,ts:new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})});
         sv();draw();
       }else if(d.type==="call-offer"){
-        const handle=parseHandle(d.fromUser,d.from);
-        const s=getSettings();
-        const isKnown=me.ch.some(c=>c.peerHandle===handle);
-        if(isUserBlocked(handle)||(s.blockStrangerCalls&&!isKnown)){
-          ws?.send(JSON.stringify({type:"call-end",to:d.from}));
-          return;
-        }
+        const h=parseHandle(d.fromUser,d.from),s=getSettings(),known=me.ch.some(c=>c.peerHandle===h);
+        if(isUserBlocked(h)||(s.blockStrangerCalls&&!known)){ws?.send(JSON.stringify({type:"call-end",to:d.from}));return}
         showIncomingCall(d);
-      }
-      else if(d.type==="call-answer"&&pc){stopRingtone();await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));callSt.textContent="Соединение установлено";startCallTimer()}
+      }else if(d.type==="call-answer"&&pc){stopRingtone();await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));callSt.textContent="Соединение установлено";startCallTimer()}
       else if(d.type==="ice"&&pc&&d.cand){try{await pc.addIceCandidate(new RTCIceCandidate(d.cand))}catch(_){}}
       else if(d.type==="call-end")endCallUI(false)
     };
@@ -1821,62 +1519,81 @@ function openDmByHandle(handle,displayName,wsId=null,isSelf=false){
   const owner=getSingleOwnerForHandle(handle,wsId);if(!owner&&!isSelf)return;
   const h=owner?.handle||parseHandle(handle);
   if(isSelf||owner?.isSelf){cid=1;peerWsId=null;app.classList.add("chat-open");draw();return}
-  const resolvedWsId=owner?.wsId||null;
-  const nameToUse=displayName&&!displayName.startsWith("@")?displayName:(owner?.name||h);
+  const resolvedWs=owner?.wsId||null,nameToUse=displayName&&!displayName.startsWith("@")?displayName:(owner?.name||h);
   const label=nameToUse&&!nameToUse.startsWith("@")?`${nameToUse} (${h})`:h;
   let dm=me.ch.find(c=>c.peerHandle===h);
-  if(!dm){dm={id:Date.now()+Math.random(),peerId:resolvedWsId,peerHandle:h,n:label,m:[]};me.ch.push(dm);sv()}
-  else{dm.peerHandle=h;dm.peerId=resolvedWsId;sv()}
-  cid=dm.id;peerWsId=dm.peerId||null;
-  app.classList.add("chat-open");
-  draw();
+  if(!dm){dm={id:Date.now()+Math.random(),peerId:resolvedWs,peerHandle:h,n:label,m:[]};me.ch.push(dm);sv()}
+  else{dm.peerHandle=h;dm.peerId=resolvedWs;sv()}
+  cid=dm.id;peerWsId=dm.peerId||null;app.classList.add("chat-open");draw();
 }
 
 function scheduleLists(){if(listRaf)return;listRaf=requestAnimationFrame(()=>{listRaf=null;drawLists()})}
+
+document.querySelectorAll("#searchCats .scat").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll("#searchCats .scat").forEach(b=>b.classList.remove("on"));
+    btn.classList.add("on");activeSearchCat=btn.dataset.cat;drawLists();
+  };
+});
+
+function renderFreqContacts(merged){
+  const items=[...merged.values()].slice(0,6);
+  freqRow.innerHTML=items.map(it=>`
+    <div class="freq-item" onclick="openDmByHandle('${it.handle}','${(it.name||it.handle).replace(/'/g,"")}',${it.wsId?`'${it.wsId}'`:'null'},${it.isSelf})">
+      <div class="freq-av">${it.isSelf?`<svg class="tg-ico"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`:(it.name||it.handle).slice(0,1).toUpperCase()}</div>
+      <div class="freq-lbl">${it.isSelf?"Избранн...":(it.name||it.handle)}</div>
+    </div>
+  `).join("");
+}
+
 function drawLists(){
   if(!me)return;loadDB();
-  const s=getSettings();
-  const rawVal=sr.value.trim();srBtn.classList.toggle("show",rawVal.length>0);
-  const q=normQuery(rawVal),onlineMap=new Map(),f2=document.createDocumentFragment();let onShown=0;
+  const s=getSettings(),rawVal=sr.value.trim(),q=normQuery(rawVal);
+  srClear.classList.toggle("show",rawVal.length>0);
+  searchCats.classList.toggle("open",rawVal.length>0);
+  freqBox.classList.toggle("open",rawVal.length>0);
+
+  const onlineMap=new Map(),f2=document.createDocumentFragment();let onShown=0;
   onlineUsers.forEach(u=>{
-    const h=parseHandle(u.user,u.id),key=normQuery(h);if(onlineMap.has(key))return;onlineMap.set(key,u.id);
-    if(q&&!u.name.toLowerCase().includes(q)&&!key.includes(q))return;onShown++;
-    const d=document.createElement("div");d.className="row"+(peerWsId===u.id?" on":"");
-    d.innerHTML=`<div class="av-wrap sm"><div class="av">${u.name.slice(0,2).toUpperCase()}</div><span class="online-dot"></span></div><div class="row-body"><div class="row-top"><span class="row-title">${u.name} <span class="row-handle">${h}</span></span><span class="row-time" style="color:var(--success)">в сети</span></div><div class="row-bot"><span class="row-sub">Открыть диалог</span></div></div>`;
+    const h=parseHandle(u.user,u.id),k=normQuery(h);if(onlineMap.has(k))return;onlineMap.set(k,u.id);
+    if(q&&!u.name.toLowerCase().includes(q)&&!k.includes(q))return;onShown++;
+    const d=document.createElement("div");d.className="chat-row"+(peerWsId===u.id?" on":"");
+    d.innerHTML=`<div class="av-wrap sm"><div class="av" style="background:#2e7d5b">${u.name.slice(0,2).toUpperCase()}</div><span class="on-dot"></span></div><div class="row-body"><div class="row-top"><span class="row-title">${u.name} <span class="row-handle">${h}</span></span><span class="row-time" style="color:var(--tg-ok)">в сети</span></div><div class="row-bot"><span class="row-sub">Открыть диалог</span></div></div>`;
     d.onclick=()=>openDmByHandle(h,u.name,u.id,false);f2.appendChild(d);
   });
   onCnt.textContent=onShown;ol.replaceChildren(f2);
 
   const merged=new Map(),myH=parseHandle(me.u,me.l);
   merged.set(normQuery(myH),{handle:myH,name:me.n||myH,wsId:null,isSelf:true});
-  for(let i=0;i<userIndex.length;i++){const it=userIndex[i],key=normQuery(it.handle);if(!merged.has(key))merged.set(key,{handle:it.handle,name:it.name,wsId:onlineMap.get(key)||null,isSelf:Boolean(it.isSelf)})}
-  [...serverDirectory,...remoteMatches].forEach(u=>{const h=parseHandle(u.user,u.login||u.id),key=normQuery(h);if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)})});
-  me.ch.forEach(c=>{if(!c.peerHandle)return;const h=parseHandle(c.peerHandle),key=normQuery(h);if(!merged.has(key))merged.set(key,{handle:h,name:c.n.replace(/\s*\(@[^)]+\)\s*$/,"")||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)})});
+  for(let i=0;i<userIndex.length;i++){const it=userIndex[i],k=normQuery(it.handle);if(!merged.has(k))merged.set(k,{handle:it.handle,name:it.name,wsId:onlineMap.get(k)||null,isSelf:Boolean(it.isSelf)})}
+  [...serverDirectory,...remoteMatches].forEach(u=>{const h=parseHandle(u.user,u.login||u.id),k=normQuery(h);if(!merged.has(k))merged.set(k,{handle:h,name:u.name||h,wsId:onlineMap.get(k)||null,isSelf:k===normQuery(myH)})});
+  me.ch.forEach(c=>{if(!c.peerHandle)return;const h=parseHandle(c.peerHandle),k=normQuery(h);if(!merged.has(k))merged.set(k,{handle:h,name:c.n.replace(/\s*\(@[^)]+\)\s*$/,"")||h,wsId:onlineMap.get(k)||null,isSelf:k===normQuery(myH)})});
+
+  if(rawVal.length>0)renderFreqContacts(merged);
 
   const foundItems=[];merged.forEach(item=>{const hay=`${normQuery(item.handle)} ${String(item.name||"").toLowerCase()}`;if(!q||hay.includes(q))foundItems.push(item)});
   const f1=document.createDocumentFragment();
   me.ch.forEach(c=>{
+    if(activeSearchCat==="channels"&&c.kind!=="channel")return;
     if(q&&!c.n.toLowerCase().includes(q)&&!normQuery(c.peerHandle||"").includes(q))return;
     const last=c.m.at(-1);
     const prev=!last?"Нет сообщений":last.type==="img"?"Фотография":last.type==="gif"?"GIF":last.type==="circle"?"Видеосообщение":last.t.split("\n")[0];
-    const timeStr=last?.ts||"";
-    const cnt=c.m.length;
-    const initials=c.n.replace(/\s*\(@[^)]+\)\s*$/,"").slice(0,2).toUpperCase();
-    const d=document.createElement("div");d.className="row"+(c.id===cid?" on":"");
-    d.innerHTML=`<div class="av-wrap"><div class="av">${initials}</div></div><div class="row-body"><div class="row-top"><span class="row-title">${c.n}</span><span class="row-time">${timeStr}</span></div><div class="row-bot"><span class="row-sub">${prev}</span>${cnt?`<span class="badge-cnt">${cnt}</span>`:""}</div></div>`;
+    const cnt=c.m.length,init=c.n.replace(/\s*\(@[^)]+\)\s*$/,"").slice(0,2).toUpperCase();
+    const d=document.createElement("div");d.className="chat-row"+(c.id===cid?" on":"");
+    d.innerHTML=`<div class="av-wrap"><div class="av">${init}</div></div><div class="row-body"><div class="row-top"><span class="row-title">${c.n}</span><span class="row-time">${last?.ts||""}</span></div><div class="row-bot"><span class="row-sub">${prev}</span>${cnt?`<span class="badge-cnt">${cnt}</span>`:""}</div></div>`;
     d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;app.classList.add("chat-open");draw()};f1.appendChild(d);
   });
   cl.replaceChildren(f1);
 
   const f3=document.createDocumentFragment();
   if(q&&!foundItems.length){
-    const emptyKey=`${q}|${onlineUsers.length}|${serverDirectory.length}|${remoteMatches.length}`;
-    if(lastEmptyQueryKey!==emptyKey){lastEmptyQueryKey=emptyKey;const d=document.createElement("div");d.className="row";d.style.opacity=".65";d.innerHTML=`<div class="av-wrap sm"><div class="av">?</div></div><div class="row-body"><span class="row-title">Ничего не найдено</span><span class="row-sub">Проверьте @username</span></div>`;f3.appendChild(d);ul.replaceChildren(f3)}
+    const key=`${q}|${onlineUsers.length}|${serverDirectory.length}|${remoteMatches.length}`;
+    if(lastEmptyQueryKey!==key){lastEmptyQueryKey=key;const d=document.createElement("div");d.className="chat-row";d.style.opacity=".65";d.innerHTML=`<div class="av-wrap sm"><div class="av">?</div></div><div class="row-body"><span class="row-title">Ничего не найдено</span><span class="row-sub">Проверьте @username</span></div>`;f3.appendChild(d);ul.replaceChildren(f3)}
   }else{
     lastEmptyQueryKey="";
     foundItems.forEach(item=>{
-      const d=document.createElement("div");d.className="row";
-      const st=item.isSelf?"Избранное":(item.wsId&&!s.hideOnline?"в сети":"открыть чат");
+      const d=document.createElement("div");d.className="chat-row";
+      const st=item.isSelf?"Избранное":(item.wsId&&!s.hideOnline?"в сети":"написать сообщение");
       d.innerHTML=`<div class="av-wrap sm"><div class="av">${item.name.slice(0,2).toUpperCase()}</div></div><div class="row-body"><div class="row-top"><span class="row-title">${item.name} <span class="row-handle">${item.handle}</span></span></div><div class="row-bot"><span class="row-sub">${st}</span></div></div>`;
       d.onclick=()=>openDmByHandle(item.handle,item.name,item.wsId,item.isSelf);f3.appendChild(d);
     });
@@ -1886,18 +1603,12 @@ function drawLists(){
 
 function drawMsgs(){
   const a=me.ch.find(c=>c.id===cid)||me.ch[0];if(!a)return;
-  const s=getSettings();
-  cid=a.id;peerWsId=a.peerId||null;
-  const cleanName=a.n.replace(/\s*\(@[^)]+\)\s*$/,"");
-  ct.textContent=a.n;
-  chatHeadAv.textContent=cleanName.slice(0,2).toUpperCase();
-  chatSubStatus.textContent=a.id===1?"сохранённые сообщения":a.id===999?"системный журнал • /sessions":(a.peerHandle?`${a.peerHandle} • нажмите для информации`:"личный диалог");
+  const s=getSettings();cid=a.id;peerWsId=a.peerId||null;
+  const clean=a.n.replace(/\s*\(@[^)]+\)\s*$/,"");
+  ct.textContent=a.n;chatHeadAv.textContent=clean.slice(0,2).toUpperCase();
+  chatSubStatus.textContent=a.id===1?"сохранённые сообщения":a.id===999?"бот сеансов • команда /sessions":(a.peerHandle?`аккаунт ${a.peerHandle}`:"личный чат");
 
-  if(!a.m.length){
-    ml.classList.add("is-empty");
-    ml.innerHTML=`<div class="empty-pill">История сообщений пуста</div>`;
-    return;
-  }
+  if(!a.m.length){ml.classList.add("is-empty");ml.innerHTML=`<div class="empty-pill">Выберите, кому хотели бы написать</div>`;return}
   ml.classList.remove("is-empty");
   const frag=document.createDocumentFragment();
   a.m.forEach(x=>{
@@ -1908,37 +1619,33 @@ function drawMsgs(){
     }else if(x.type==="circle"){
       const v=document.createElement("video");v.src=x.src;v.className="circle-vid";v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;m.appendChild(v);
     }else{
-      const txt=document.createElement("span");txt.textContent=x.t;m.appendChild(txt);
+      const sp=document.createElement("span");sp.textContent=x.t;m.appendChild(sp);
     }
     const meta=document.createElement("div");meta.className="msg-meta";
     if(x.ts){const tm=document.createElement("span");tm.textContent=x.ts;meta.appendChild(tm)}
-    if(x.o && !s.disableReceipts){
-      const tk=document.createElement("span");tk.className="msg-ticks";tk.textContent="✓✓";meta.appendChild(tk);
-    }
-    m.appendChild(meta);
-    frag.appendChild(m);
+    if(x.o&&!s.disableReceipts){const tk=document.createElement("span");tk.className="msg-ticks";tk.textContent="✓✓";meta.appendChild(tk)}
+    m.appendChild(meta);frag.appendChild(m);
   });
   ml.replaceChildren(frag);ml.scrollTop=ml.scrollHeight;
 }
 
 function draw(){
   me.u=parseHandle(me.u,me.l);
-  const init=(me.n||me.u).slice(0,2).toUpperCase();
-  nm.textContent=me.n;us.textContent=me.u;av.textContent=init;
-  footName.textContent=me.n;footUser.textContent=me.u;footAv.textContent=init;
+  const init=(me.n||me.u).slice(0,1).toUpperCase();
+  nm.textContent=me.n;drawerAv.textContent=init;
   lastEmptyQueryKey="";drawLists();drawMsgs();updateInfoPane();
 }
 
 function runSearchNow(){
   const q=normQuery(sr.value);lastEmptyQueryKey="";drawLists();if(!q)return;requestServerSearch(q);
-  const localHit=userIndex.find(it=>normQuery(it.handle).includes(q)||it.name.toLowerCase().includes(q));
-  if(localHit){openDmByHandle(localHit.handle,localHit.name,null,localHit.login===me.l);return}
+  const locHit=userIndex.find(it=>normQuery(it.handle).includes(q)||it.name.toLowerCase().includes(q));
+  if(locHit){openDmByHandle(locHit.handle,locHit.name,null,locHit.login===me.l);return}
   const onHit=onlineUsers.find(u=>{const h=parseHandle(u.user,u.id);return normQuery(h).includes(q)||u.name.toLowerCase().includes(q)});
   if(onHit)openDmByHandle(parseHandle(onHit.user,onHit.id),onHit.name,onHit.id,false);
 }
-sr.oninput=()=>{srBtn.classList.toggle("show",sr.value.trim().length>0);scheduleLists();clearTimeout(srTimer);const q=normQuery(sr.value);if(q)srTimer=setTimeout(()=>requestServerSearch(q),260)};
+sr.oninput=()=>{scheduleLists();clearTimeout(srTimer);const q=normQuery(sr.value);if(q)srTimer=setTimeout(()=>requestServerSearch(q),260)};
 sr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(srTimer);runSearchNow()}};
-srBtn.onclick=()=>{clearTimeout(srTimer);runSearchNow()};
+srClear.onclick=()=>{sr.value="";activeSearchCat="chats";document.querySelectorAll("#searchCats .scat").forEach((b,i)=>b.classList.toggle("on",i===0));scheduleLists()};
 clr.onclick=()=>{const a=me.ch.find(c=>c.id===cid);if(!a)return;a.m=[];sv();drawMsgs();updateInfoPane()};
 
 function handleBotCommand(txt){
@@ -1951,7 +1658,7 @@ function handleBotCommand(txt){
 mf.onsubmit=e=>{
   e.preventDefault();const t=mi.value.trim();if(!t)return;if(handleBotCommand(t)){mi.value="";return}
   const a=me.ch.find(c=>c.id===cid);if(!canMessageOrCallChat(a))return alert("Пользователь не найден в базе.");
-  if(a?.peerHandle && isUserBlocked(a.peerHandle))return alert("Вы заблокировали этого пользователя.");
+  if(a?.peerHandle&&isUserBlocked(a.peerHandle))return alert("Пользователь заблокирован.");
   mi.value="";const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;
   if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"text",text:t,fromUser:me.u,fromName:me.n}));
   pushMsg({type:"text",t,o:1});
@@ -1964,15 +1671,15 @@ picFile.onchange=()=>{
   const r=new FileReader();r.onload=()=>{const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:r.result,text:f.name,fromUser:me.u,fromName:me.n}));pushMsg({type:"img",src:r.result,t:f.name,o:1})};r.readAsDataURL(f);picFile.value="";
 };
 
-function openProfile(){sm.classList.remove("on");pn.value=me.n;pu.value=me.u;pe.value=me.email||"";pp.value="";pErr.textContent="";pm.classList.add("on")}
+function openProfile(){sm.classList.remove("on");pn.value=me.n;pu.value=me.u;pbio.value=me.bio||"";pe.value=me.email||"";pp.value="";pErr.textContent="";pm.classList.add("on")}
 pmCloseBtn.onclick=()=>pm.classList.remove("on");
 ps.onclick=()=>{
-  const nn=pn.value.trim(),rawHandle=pu.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
-  if(rawHandle&&rawHandle.length<3){pErr.textContent="@username минимум 3 символа";return}
-  const nu=parseHandle(rawHandle||me.l,me.l);
-  if(isHandleTaken(nu,me.l)){pErr.textContent=`Юзернейм ${nu} уже занят`;return}
+  const nn=pn.value.trim(),rawH=pu.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
+  if(rawH&&rawH.length<3){pErr.textContent="@username минимум 3 символа";return}
+  const nu=parseHandle(rawH||me.l,me.l);
+  if(isHandleTaken(nu,me.l)){pErr.textContent=`Юзернейм ${nu} занят`;return}
   const ne=pe.value.trim(),np=pp.value;if(ne&&!ne.includes("@")){pErr.textContent="Некорректная почта";return}
-  me.n=nn||nu;me.u=nu;if(ne)me.email=ne;if(np)me.p=np;
+  me.n=nn||nu;me.u=nu;me.bio=pbio.value.trim();if(ne)me.email=ne;if(np)me.p=np;
   sv();sendWsAuth();draw();pm.classList.remove("on");
 };
 po.onclick=()=>{localStorage.removeItem(KC);pm.classList.remove("on");boot()};
@@ -1980,37 +1687,23 @@ po.onclick=()=>{localStorage.removeItem(KC);pm.classList.remove("on");boot()};
 function renderDbList(filter=""){
   const db=loadDB(),q=normQuery(filter),seen=new Set();
   const users=Object.values(db).filter(u=>{const h=normQuery(parseHandle(u.u,u.l));if(seen.has(h))return false;seen.add(h);return !q||h.includes(q)||(u.n||"").toLowerCase().includes(q)||u.l.toLowerCase().includes(q)});
-  dbList.innerHTML=users.map(u=>{const h=parseHandle(u.u,u.l);return `<div class="ucard"><div><b>${u.n||h}</b> <span style="color:var(--accent-hi)">${h}</span><div style="font-size:11.5px;color:var(--text-sec)">логин: ${u.l}</div></div>${u.l!==me.l?`<button class="btn" type="button" style="padding:5px 10px;font-size:12px" onclick="dbm.classList.remove('on');openDmByHandle('${h}','${(u.n||h).replace(/'/g,"")}',null,false)">Написать</button>`:`<span class="pill">Вы</span>`}</div>`}).join("")||`<div style="color:var(--text-sec);font-size:13px">Никого не найдено</div>`;
+  dbList.innerHTML=users.map(u=>{const h=parseHandle(u.u,u.l);return `<div class="ucard"><div><b>${u.n||h}</b> <span style="color:var(--tg-accent-hi)">${h}</span><div style="font-size:11.5px;color:var(--tg-muted)">логин: ${u.l}</div></div>${u.l!==me.l?`<button class="btn" type="button" style="padding:5px 10px;font-size:12px" onclick="dbm.classList.remove('on');openDmByHandle('${h}','${(u.n||h).replace(/'/g,"")}',null,false)">Написать</button>`:`<span class="pill">Вы</span>`}</div>`}).join("")||`<div style="color:var(--tg-muted);font-size:13px">Никого не найдено</div>`;
 }
 dbSr.oninput=()=>renderDbList(dbSr.value);
-expBtn.onclick=()=>{const blob=new Blob([JSON.stringify(loadDB(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dotstax-users.json";a.click()};
+expBtn.onclick=()=>{const b=new Blob([JSON.stringify(loadDB(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dotstax-users.json";a.click()};
 impBtn.onclick=()=>impFile.click();
 impFile.onchange=()=>{const f=impFile.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const imp=JSON.parse(r.result);if(imp&&typeof imp==="object"){const merged={...loadDB(),...imp};Object.values(merged).forEach(ensureBot);saveDB(merged);renderDbList(dbSr.value);drawLists()}}catch(_){}};r.readAsText(f);impFile.value=""};
 
-/* ЗВОНКИ (ГОЛОСОВЫЕ И ВИДЕО) С ГРОМКОЙ СВЯЗЬЮ ПО УМОЛЧАНИЮ */
+/* ЗВОНКИ */
 function enableDefaultSpeakerphone(){
-  speakerOn=true;
-  remAudio.muted=false;
-  remAudio.volume=1.0;
-  remVideo.muted=false;
-  remVideo.volume=1.0;
-  spkBtn.classList.remove("btn-sec");
-  spkBtn.textContent="Громкая связь";
-  speakerBadge.textContent="Громкая связь ВКЛ";
-  const s=getSettings();
-  if(s.spkDeviceId)applySpeakerSink(s.spkDeviceId);
+  speakerOn=true;remAudio.muted=false;remAudio.volume=1;remVideo.muted=false;remVideo.volume=1;
+  spkBtn.classList.remove("btn-ghost");spkBtn.textContent="Громкая связь";speakerBadge.textContent="Громкая связь ВКЛ";
+  const s=getSettings();if(s.spkDeviceId)applySpeakerSink(s.spkDeviceId);
 }
-
 function startCallTimer(){
-  clearInterval(callInt);
-  callSec=0;
-  callTimer.textContent="00:00";
-  callInt=setInterval(()=>{
-    callSec++;
-    callTimer.textContent=String(Math.floor(callSec/60)).padStart(2,"0")+":"+String(callSec%60).padStart(2,"0");
-  },1000);
+  clearInterval(callInt);callSec=0;callTimer.textContent="00:00";
+  callInt=setInterval(()=>{callSec++;callTimer.textContent=String(Math.floor(callSec/60)).padStart(2,"0")+":"+String(callSec%60).padStart(2,"0")},1000);
 }
-
 function setCallModeUI(mode,withVideo=false){
   isIncomingState=(mode==="incoming");
   incomingActions.style.display=isIncomingState?"flex":"none";
@@ -2018,252 +1711,88 @@ function setCallModeUI(mode,withVideo=false){
   videoStage.classList.toggle("on",Boolean(withVideo&&!isIncomingState));
   callRing.style.display=(withVideo&&!isIncomingState)?"none":"flex";
 }
-
 function startMicMeter(st){
   try{
     const Ctx=window.AudioContext||window.webkitAudioContext;
-    ac=new Ctx();
-    const src=ac.createMediaStreamSource(st);
-    analyser=ac.createAnalyser();
-    analyser.fftSize=256;
-    src.connect(analyser);
+    ac=new Ctx();const src=ac.createMediaStreamSource(st);
+    analyser=ac.createAnalyser();analyser.fftSize=256;src.connect(analyser);
     const arr=new Uint8Array(analyser.frequencyBinCount);
-    const tick=()=>{
-      if(!analyser)return;
-      analyser.getByteFrequencyData(arr);
-      const v=Math.min(100,Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*1.6));
-      micBar.style.width=v+"%";
-      callRing.style.transform=`scale(${(1+v/280).toFixed(2)})`;
-      lvlRaf=requestAnimationFrame(tick);
-    };
+    const tick=()=>{if(!analyser)return;analyser.getByteFrequencyData(arr);const v=Math.min(100,Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*1.6));micBar.style.width=v+"%";callRing.style.transform=`scale(${(1+v/280).toFixed(2)})`;lvlRaf=requestAnimationFrame(tick)};
     tick();
   }catch(_){}
 }
-
 async function getCallMediaStream(withVideo){
-  const s=getSettings();
-  const ns=s.noiseSuppression!==false;
-  const audioConstraints={
-    noiseSuppression:ns,
-    echoCancellation:ns,
-    autoGainControl:ns,
-    sampleRate:48000,
-    ...(s.micDeviceId?{deviceId:{exact:s.micDeviceId}}:{})
-  };
-  const constraints=withVideo
-    ? {audio:audioConstraints,video:{facingMode:"user",width:640,height:480}}
-    : {audio:audioConstraints,video:false};
-  const st=await navigator.mediaDevices.getUserMedia(constraints);
-  if(withVideo)locVideo.srcObject=st;
-  return st;
+  const s=getSettings(),ns=s.noiseSuppression!==false;
+  const audio={noiseSuppression:ns,echoCancellation:ns,autoGainControl:ns,sampleRate:48000,...(s.micDeviceId?{deviceId:{exact:s.micDeviceId}}:{})};
+  const st=await navigator.mediaDevices.getUserMedia(withVideo?{audio,video:{facingMode:"user",width:640,height:480}}:{audio,video:false});
+  if(withVideo)locVideo.srcObject=st;return st;
 }
-
 async function createPeer(targetId,withVideo){
   pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-  localStream=await getCallMediaStream(withVideo);
-  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
-  startMicMeter(localStream);
-  pc.ontrack=e=>{
-    const remoteStream=e.streams[0];
-    if(withVideo){
-      remVideo.srcObject=remoteStream;
-      remVideo.muted=!speakerOn;
-    }else{
-      remAudio.srcObject=remoteStream;
-      remAudio.muted=!speakerOn;
-    }
-    enableDefaultSpeakerphone();
-  };
+  localStream=await getCallMediaStream(withVideo);localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));startMicMeter(localStream);
+  pc.ontrack=e=>{const rs=e.streams[0];if(withVideo){remVideo.srcObject=rs;remVideo.muted=!speakerOn}else{remAudio.srcObject=rs;remAudio.muted=!speakerOn}enableDefaultSpeakerphone()};
   pc.onicecandidate=e=>{if(e.candidate&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"ice",to:targetId,cand:e.candidate}))};
 }
-
 function showIncomingCall(d){
   if(pc||incomingOffer){ws?.send(JSON.stringify({type:"call-end",to:d.from}));return}
-  incomingOffer=d;
-  callPeerId=d.from;
-  callIsVideo=Boolean(d.withVideo);
-  callPeer.textContent=`${callIsVideo?"Видеозвонок":"Входящий вызов"}: ${d.fromName||parseHandle(d.fromUser,d.from)}`;
-  callTimer.textContent="Входящий вызов";
-  callSt.textContent="Ожидание ответа...";
-  enableDefaultSpeakerphone();
-  setCallModeUI("incoming",callIsVideo);
-  callMod.classList.add("on");
-  startRingtone();
+  incomingOffer=d;callPeerId=d.from;callIsVideo=Boolean(d.withVideo);
+  callPeer.textContent=`${callIsVideo?"Видеозвонок":"Входящий"}: ${d.fromName||parseHandle(d.fromUser,d.from)}`;
+  callTimer.textContent="Входящий вызов";callSt.textContent="Ожидание ответа...";
+  enableDefaultSpeakerphone();setCallModeUI("incoming",callIsVideo);callMod.classList.add("on");startRingtone();
 }
-
 acceptBtn.onclick=async()=>{
-  stopRingtone();
-  if(!incomingOffer)return;
-  const d=incomingOffer;
-  incomingOffer=null;
-  callIsVideo=Boolean(d.withVideo);
-  enableDefaultSpeakerphone();
-  setCallModeUI("active",callIsVideo);
-  if(!d.sdp||!ws||ws.readyState!==1){
-    callSt.textContent="Тестовый вызов активен (громкая связь)";
-    startCallTimer();
-    try{
-      localStream=await getCallMediaStream(callIsVideo);
-      startMicMeter(localStream);
-    }catch(_){}
-    return;
-  }
+  stopRingtone();if(!incomingOffer)return;const d=incomingOffer;incomingOffer=null;callIsVideo=Boolean(d.withVideo);
+  enableDefaultSpeakerphone();setCallModeUI("active",callIsVideo);
+  if(!d.sdp||!ws||ws.readyState!==1){callSt.textContent="Тестовый вызов активен";startCallTimer();try{localStream=await getCallMediaStream(callIsVideo);startMicMeter(localStream)}catch(_){}return}
   callSt.textContent="Подключение...";
-  try{
-    await createPeer(d.from,callIsVideo);
-    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
-    const ans=await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    ws.send(JSON.stringify({type:"call-answer",to:d.from,sdp:ans}));
-    callSt.textContent="Связь активна";
-    startCallTimer();
-  }catch(_){endCallUI(true)}
+  try{await createPeer(d.from,callIsVideo);await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);ws.send(JSON.stringify({type:"call-answer",to:d.from,sdp:ans}));callSt.textContent="Связь активна";startCallTimer()}catch(_){endCallUI(true)}
 };
-
-declineBtn.onclick=()=>{
-  stopRingtone();
-  const target=incomingOffer?.from||callPeerId;
-  incomingOffer=null;
-  if(target&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"call-end",to:target}));
-  endCallUI(false);
-};
-
-testRingBtn.onclick=()=>{
-  const a=me?.ch?.find(c=>c.id===cid);
-  showIncomingCall({from:peerWsId||"demo-peer",fromName:a?.n||"Тестовый вызов",fromUser:a?.peerHandle||"@demo",sdp:null,withVideo:false});
-};
+declineBtn.onclick=()=>{stopRingtone();const t=incomingOffer?.from||callPeerId;incomingOffer=null;if(t&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"call-end",to:t}));endCallUI(false)};
+testRingBtn.onclick=()=>{const a=me?.ch?.find(c=>c.id===cid);showIncomingCall({from:peerWsId||"demo-peer",fromName:a?.n||"Тестовый вызов",fromUser:a?.peerHandle||"@demo",sdp:null,withVideo:false})};
 
 async function startVoiceCall(withVideo=false){
-  callIsVideo=Boolean(withVideo);
-  enableDefaultSpeakerphone();
-  const a=me?.ch?.find(c=>c.id===cid);
-  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
-  const target=(owner&&!owner.isSelf)?(owner.wsId||peerWsId||null):null;
-  const peerLabel=(owner&&!owner.isSelf)?(owner.name||a?.n):(a?.n||"Вызов");
-
+  callIsVideo=Boolean(withVideo);enableDefaultSpeakerphone();
+  const a=me?.ch?.find(c=>c.id===cid),owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+  const target=(owner&&!owner.isSelf)?(owner.wsId||peerWsId||null):null,peerLabel=(owner&&!owner.isSelf)?(owner.name||a?.n):(a?.n||"Вызов");
   if(!target||!ws||ws.readyState!==1){
-    callPeerId=null;
-    callPeer.textContent=`${callIsVideo?"Видеозвонок":"Звонок"}: ${peerLabel}`;
-    callSt.textContent=(!ws||ws.readyState!==1)?"Локальный режим • громкая связь включена":"Собеседник не в сети • проверка устройства";
-    callTimer.textContent="00:00";
-    setCallModeUI("active",callIsVideo);
-    callMod.classList.add("on");
-    startCallTimer();
-    try{
-      localStream=await getCallMediaStream(callIsVideo);
-      startMicMeter(localStream);
-    }catch(_){
-      callSt.textContent="Нет доступа к микрофону/камере";
-    }
+    callPeerId=null;callPeer.textContent=`${callIsVideo?"Видеозвонок":"Звонок"}: ${peerLabel}`;
+    callSt.textContent=(!ws||ws.readyState!==1)?"Локальный режим • громкая связь":"Собеседник оффлайн • проверка микрофона";
+    callTimer.textContent="00:00";setCallModeUI("active",callIsVideo);callMod.classList.add("on");startCallTimer();
+    try{localStream=await getCallMediaStream(callIsVideo);startMicMeter(localStream)}catch(_){callSt.textContent="Нет доступа к микрофону"}
     return;
   }
-
-  callPeerId=target;
-  callPeer.textContent=`${callIsVideo?"Видеозвонок":"Звонок"}: ${peerLabel}`;
-  callSt.textContent="Вызов...";
-  callTimer.textContent="Гудок...";
-  setCallModeUI("active",callIsVideo);
-  callMod.classList.add("on");
-  startRingtone();
-  try{
-    await createPeer(target,callIsVideo);
-    const offer=await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    ws.send(JSON.stringify({type:"call-offer",to:target,sdp:offer,withVideo:callIsVideo,fromUser:me.u,fromName:me.n}));
-  }catch(_){
-    endCallUI(false);
-  }
+  callPeerId=target;callPeer.textContent=`${callIsVideo?"Видеозвонок":"Звонок"}: ${peerLabel}`;
+  callSt.textContent="Вызов...";callTimer.textContent="Гудок...";setCallModeUI("active",callIsVideo);callMod.classList.add("on");startRingtone();
+  try{await createPeer(target,callIsVideo);const offer=await pc.createOffer();await pc.setLocalDescription(offer);ws.send(JSON.stringify({type:"call-offer",to:target,sdp:offer,withVideo:callIsVideo,fromUser:me.u,fromName:me.n}))}catch(_){endCallUI(false)}
 }
-callBtn.onclick=()=>startVoiceCall(false);
-videoCallBtn.onclick=()=>startVoiceCall(true);
+callBtn.onclick=()=>startVoiceCall(false);videoCallBtn.onclick=()=>startVoiceCall(true);
 
-muteBtn.onclick=()=>{
-  if(!localStream)return;
-  muted=!muted;
-  localStream.getAudioTracks().forEach(t=>t.enabled=!muted);
-  muteBtn.classList.toggle("btn-danger",muted);
-  muteBtn.classList.toggle("btn-sec",!muted);
-  muteBtn.textContent=muted?"Микрофон выкл":"Микрофон";
-};
-
-spkBtn.onclick=()=>{
-  speakerOn=!speakerOn;
-  remAudio.muted=!speakerOn;
-  remVideo.muted=!speakerOn;
-  spkBtn.classList.toggle("btn-sec",!speakerOn);
-  spkBtn.textContent=speakerOn?"Громкая связь":"Динамик выкл";
-  speakerBadge.textContent=speakerOn?"Громкая связь ВКЛ":"Громкая связь ВЫКЛ";
-};
+muteBtn.onclick=()=>{if(!localStream)return;muted=!muted;localStream.getAudioTracks().forEach(t=>t.enabled=!muted);muteBtn.classList.toggle("btn-danger",muted);muteBtn.classList.toggle("btn-ghost",!muted);muteBtn.textContent=muted?"Микрофон выкл":"Микрофон"};
+spkBtn.onclick=()=>{speakerOn=!speakerOn;remAudio.muted=!speakerOn;remVideo.muted=!speakerOn;spkBtn.classList.toggle("btn-ghost",!speakerOn);spkBtn.textContent=speakerOn?"Громкая связь":"Динамик выкл";speakerBadge.textContent=speakerOn?"Громкая связь ВКЛ":"Громкая связь ВЫКЛ"};
 
 function endCallUI(send){
-  stopRingtone();
-  incomingOffer=null;
+  stopRingtone();incomingOffer=null;
   if(send&&callPeerId&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"call-end",to:callPeerId}));
-  clearInterval(callInt);
-  cancelAnimationFrame(lvlRaf);
-  analyser=null;
-  micBar.style.width="0%";
-  callRing.style.transform="";
+  clearInterval(callInt);cancelAnimationFrame(lvlRaf);analyser=null;micBar.style.width="0%";callRing.style.transform="";
   if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}
-  locVideo.srcObject=null;
-  remVideo.srcObject=null;
-  if(pc){pc.close();pc=null}
-  if(ac){ac.close().catch(()=>{});ac=null}
-  muted=false;
-  enableDefaultSpeakerphone();
-  muteBtn.classList.remove("btn-danger");
-  muteBtn.classList.add("btn-sec");
-  muteBtn.textContent="Микрофон";
-  callPeerId=null;
-  callMod.classList.remove("on");
+  locVideo.srcObject=null;remVideo.srcObject=null;
+  if(pc){pc.close();pc=null}if(ac){ac.close().catch(()=>{});ac=null}
+  muted=false;enableDefaultSpeakerphone();muteBtn.classList.remove("btn-danger");muteBtn.classList.add("btn-ghost");muteBtn.textContent="Микрофон";
+  callPeerId=null;callMod.classList.remove("on");
 }
 hangBtn.onclick=()=>endCallUI(true);
 
 /* КАМЕРА И ВИДЕОСООБЩЕНИЯ */
 async function openMedia(mode){
-  mediaTitle.textContent=mode==="photo"?"Снимок с камеры":"Видеосообщение";
-  snapBtn.style.display=mode==="photo"?"inline-flex":"none";
-  recBtn.style.display=mode==="circle"?"inline-flex":"none";
-  recBtn.textContent="Начать запись";
-  mediaHint.textContent="Инициализация камеры...";
-  mediaMod.classList.add("on");
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:480,height:480},audio:mode==="circle"});
-    camVid.srcObject=stream;
-    mediaHint.textContent=mode==="circle"?"Нажмите «Начать запись» (до 15 сек)":"Нажмите «Сделать снимок»";
-  }catch(_){mediaHint.textContent="Нет доступа к камере"}
+  mediaTitle.textContent=mode==="photo"?"Камера":"Видеосообщение";
+  snapBtn.style.display=mode==="photo"?"inline-flex":"none";recBtn.style.display=mode==="circle"?"inline-flex":"none";
+  recBtn.textContent="Начать запись";mediaHint.textContent="Запуск камеры...";mediaMod.classList.add("on");
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:480,height:480},audio:mode==="circle"});camVid.srcObject=stream;mediaHint.textContent=mode==="circle"?"До 15 сек":"Наведите камеру"}catch(_){mediaHint.textContent="Нет доступа к камере"}
 }
 function closeMedia(){if(recorder&&recorder.state!=="inactive")recorder.stop();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}camVid.srcObject=null;mediaMod.classList.remove("on")}
 camBtn.onclick=()=>openMedia("photo");circBtn.onclick=()=>openMedia("circle");mediaClose.onclick=closeMedia;
-snapBtn.onclick=()=>{
-  if(!stream)return;const a=me.ch.find(x=>x.id===cid);if(!canMessageOrCallChat(a))return;
-  const c=document.createElement("canvas");c.width=480;c.height=480;c.getContext("2d").drawImage(camVid,0,0,480,480);
-  const url=c.toDataURL("image/jpeg",.88);
-  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;
-  if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:url,text:"Снимок",fromUser:me.u,fromName:me.n}));
-  pushMsg({type:"img",src:url,t:"Снимок",o:1});closeMedia();
-};
-recBtn.onclick=()=>{
-  if(!stream)return;const a=me.ch.find(x=>x.id===cid);if(!canMessageOrCallChat(a))return;
-  if(!recorder||recorder.state==="inactive"){
-    chunks=[];
-    const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")?"video/webm;codecs=vp8,opus":"video/webm";
-    recorder=new MediaRecorder(stream,{mimeType:mime});
-    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-    recorder.onstop=()=>{
-      const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
-      const r=new FileReader();
-      r.onload=()=>{
-        const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;
-        if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"circle",src:r.result,fromUser:me.u,fromName:me.n}));
-        pushMsg({type:"circle",src:r.result,o:1});closeMedia();
-      };
-      r.readAsDataURL(blob);
-    };
-    recorder.start();recBtn.textContent="Остановить и отправить";mediaHint.textContent="Идёт запись...";
-    setTimeout(()=>{if(recorder&&recorder.state==="recording")recorder.stop()},15000);
-  }else recorder.stop();
-};
+snapBtn.onclick=()=>{if(!stream)return;const a=me.ch.find(x=>x.id===cid);if(!canMessageOrCallChat(a))return;const c=document.createElement("canvas");c.width=480;c.height=480;c.getContext("2d").drawImage(camVid,0,0,480,480);const url=c.toDataURL("image/jpeg",.88);const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:url,text:"Фото",fromUser:me.u,fromName:me.n}));pushMsg({type:"img",src:url,t:"Фото",o:1});closeMedia()};
+recBtn.onclick=()=>{if(!stream)return;const a=me.ch.find(x=>x.id===cid);if(!canMessageOrCallChat(a))return;if(!recorder||recorder.state==="inactive"){chunks=[];const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")?"video/webm;codecs=vp8,opus":"video/webm";recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});const r=new FileReader();r.onload=()=>{const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"circle",src:r.result,fromUser:me.u,fromName:me.n}));pushMsg({type:"circle",src:r.result,o:1});closeMedia()};r.readAsDataURL(blob)};recorder.start();recBtn.textContent="Остановить";mediaHint.textContent="Запись...";setTimeout(()=>{if(recorder&&recorder.state==="recording")recorder.stop()},15000)}else recorder.stop()};
 
 boot();
 </script>
