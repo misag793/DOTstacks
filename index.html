@@ -88,7 +88,6 @@ body.density-compact .chat-row{padding:6px 10px}
 body.density-spacious .msgs{gap:10px;padding:20px 26px}
 body.density-spacious .chat-row{padding:11px 12px}
 
-/* Снегопад поверх фона */
 #snowCanvas{
   position:fixed;inset:0;width:100vw;height:100vh;
   pointer-events:none;z-index:1;
@@ -129,7 +128,6 @@ body.theme-light .panel{
 .inp::placeholder{color:var(--tg-muted)}
 .sel option{background:var(--tg-panel);color:var(--tg-text)}
 
-/* Заледеневший дизайн кнопок */
 .btn{
   position:relative;overflow:hidden;
   padding:8px 15px;border-radius:10px;
@@ -188,7 +186,6 @@ body.theme-light .btn-ghost{
   box-shadow:inset 0 1px 1px rgba(255,255,255,.55), 0 4px 14px rgba(225,65,70,.3);
 }
 
-/* Ледяные круглые кнопки иконок */
 .ib{
   width:36px;height:36px;border-radius:50%;
   border:1px solid transparent;
@@ -217,6 +214,15 @@ body.theme-light .btn-ghost{
   color:var(--tg-accent-hi);
   font-weight:600;white-space:nowrap;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+}
+.pill-ai{
+  background:linear-gradient(145deg,rgba(139,92,246,.32),rgba(96,165,250,.22));
+  border-color:rgba(196,181,253,.5);
+  color:#ddd6fe;
+}
+body.theme-light .pill-ai{
+  color:#5b21b6;
+  border-color:rgba(139,92,246,.45);
 }
 
 .auth{
@@ -495,8 +501,22 @@ body.theme-light .sys-pill{background:rgba(255,255,255,.85)}
   background:var(--tg-in);
   border-bottom-left-radius:3px;
 }
+.msg.ai-msg{
+  border-color:rgba(167,139,250,.45);
+  box-shadow:0 4px 14px rgba(139,92,246,.16), inset 0 1px 0 rgba(221,214,254,.22);
+}
 .msg.deleted-msg{opacity:.65;font-style:italic}
-.msg-sender-name{font-size:12px;font-weight:600;color:var(--tg-accent-hi);margin-bottom:3px}
+.msg-sender-name{
+  font-size:12px;font-weight:600;color:var(--tg-accent-hi);margin-bottom:3px;
+  display:flex;align-items:center;gap:6px;
+}
+.ai-mini-tag{
+  font-size:10px;padding:1px 6px;border-radius:6px;
+  background:rgba(139,92,246,.28);border:1px solid rgba(196,181,253,.45);
+  color:#ddd6fe;font-weight:700;letter-spacing:.3px;
+}
+body.theme-light .ai-mini-tag{color:#5b21b6}
+
 .msg-fwd{font-size:11.5px;color:var(--tg-accent-hi);margin-bottom:4px;font-style:italic}
 .msg-reply-quote{
   border-left:3px solid var(--tg-accent-hi);
@@ -562,7 +582,6 @@ body.theme-amoled .bar-wrap{background:rgba(5,8,13,.9)}
 .bar .inp{background:transparent;border:none;padding:8px 10px;box-shadow:none}
 .bar .inp:focus{border:none;box-shadow:none}
 
-/* Заледеневшая кнопка GIF */
 .gif-tag-btn{
   height:28px;padding:0 8px;border-radius:8px;
   border:1px solid var(--ice-border);
@@ -578,7 +597,6 @@ body.theme-amoled .bar-wrap{background:rgba(5,8,13,.9)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 0 12px var(--ice-glow);
 }
 
-/* Заледеневшая кнопка отправки */
 .send-btn{
   width:38px;height:38px;border-radius:50%;
   border:1px solid rgba(220,245,255,.55);
@@ -925,7 +943,7 @@ body.theme-amoled .bar-wrap{background:rgba(5,8,13,.9)}
 
       <div class="drawer-foot">
         <span>DOTstax Winter UI</span>
-        <span>Virtual Numbers • Frosted Ice</span>
+        <span>Virtual Numbers • AI Assistant</span>
       </div>
     </nav>
   </aside>
@@ -1367,8 +1385,9 @@ body.theme-amoled .bar-wrap{background:rgba(5,8,13,.9)}
 </div>
 
 <script>
-const DB_KEY = 'dotstax_local_db_v1';
-const TOKEN_KEY = 'dotstax_session_token_v1';
+const DB_KEY = 'dotstax_local_db_v2';
+const TOKEN_KEY = 'dotstax_session_token_v2';
+const AI_BOT_ID = 5;
 
 /* Идущий снег на фоне */
 (function initSnowfall() {
@@ -1420,6 +1439,103 @@ const TOKEN_KEY = 'dotstax_session_token_v1';
   }
   frame();
 })();
+
+function generateAiBotReply(question, userName) {
+  const raw = String(question || '').trim();
+  const q = raw.toLowerCase();
+
+  if (!q) {
+    return 'Я на связи! Задайте любой вопрос по работе DOTstax, виртуальным номерам или общим темам.';
+  }
+
+  if (/^(привет|здравствуй|хай|ку|здарова|добрый день|добрый вечер|доброе утро)[!.,?\s]*$/i.test(q)) {
+    return `Привет, ${userName}! Я ИИ-помощник команды DOTstax. Спрашивай что угодно — помогу разобраться с функциями мессенджера или отвечу на вопрос.`;
+  }
+
+  if (q.includes('кто ты') || q.includes('что ты') || q.includes('что умеешь') || q.includes('помощь') || q.includes('справка')) {
+    return (
+      'Я встроенный ИИ-бот команды DOTstax.\n' +
+      'Могу подсказать по функциям мессенджера:\n' +
+      '• как работают виртуальные номера (+999) и вход по коду;\n' +
+      '• как искать людей, создавать группы и каналы;\n' +
+      '• как настроить зимнюю тему, снегопад, звонки, GIF и видеокружки;\n' +
+      '• а также ответить на общие вопросы.'
+    );
+  }
+
+  if (q.includes('номер') || q.includes('+999') || q.includes('регистрац') || q.includes('код') || q.includes('войти')) {
+    return (
+      'При регистрации в DOTstax каждому аккаунту автоматически выдаётся внутренний виртуальный номер формата +999 XXX XX XX.\n' +
+      'По нему и по @username вас могут находить другие участники, добавлять в контакты и приглашать в группы.'
+    );
+  }
+
+  if (q.includes('снег') || q.includes('тема') || q.includes('цвет') || q.includes('кнопк') || q.includes('дизайн') || q.includes('оформлен')) {
+    return (
+      'В настройках (раздел «Внешний вид») можно:\n' +
+      '• включать и отключать снегопад на фоне;\n' +
+      '• переключать тёмную зимнюю, светлую морозную или AMOLED-тему;\n' +
+      '• менять акцентный цвет, скругление сообщений и фон чата.'
+    );
+  }
+
+  if (q.includes('звон') || q.includes('видео') || q.includes('микрофон') || q.includes('рингтон')) {
+    return (
+      'В верхней панели любого чата есть кнопки аудиозвонка и видеозвонка.\n' +
+      'В настройках («Устройства / Звук») можно выбрать микрофон, динамик, проверить уровень сигнала и прослушать рингтоны.'
+    );
+  }
+
+  if (q.includes('групп') || q.includes('канал') || q.includes('участник')) {
+    return (
+      'Создать новую группу или канал можно через левое меню (кнопка с тремя полосками -> «Создать группу» / «Создать канал»).\n' +
+      'Добавить участников в уже созданный чат можно по их номеру +999 или @username через панель «Информация» справа.'
+    );
+  }
+
+  if (q.includes('gif') || q.includes('гиф') || q.includes('кружок') || q.includes('фото') || q.includes('камер')) {
+    return (
+      'В строке ввода снизу доступны:\n' +
+      '• скрепка — отправка фото с устройства;\n' +
+      '• кнопка GIF — поиск и отправка гифок из Giphy;\n' +
+      '• камера и кружок — быстрое фото или запись видеосообщения до 15 секунд.'
+    );
+  }
+
+  if (q.includes('время') || q.includes('сколько времени') || q.includes('который час')) {
+    return `Сейчас ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}.`;
+  }
+
+  if (q.includes('дата') || q.includes('какое число') || q.includes('какой день')) {
+    return `Сегодня ${new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}.`;
+  }
+
+  const mathMatch = q.replace(/\s+/g, '').match(/^(-?\d+(?:\.\d+)?)([+\-*/])(-?\d+(?:\.\d+)?)\??$/);
+  if (mathMatch) {
+    const a = Number(mathMatch[1]);
+    const op = mathMatch[2];
+    const b = Number(mathMatch[3]);
+    let res = null;
+    if (op === '+') res = a + b;
+    else if (op === '-') res = a - b;
+    else if (op === '*') res = a * b;
+    else if (op === '/') res = b === 0 ? 'на ноль делить нельзя' : Number((a / b).toFixed(6));
+    return `Результат вычисления: ${res}.`;
+  }
+
+  if (q.includes('?')) {
+    const topic = raw.replace(/\?+$/, '').trim();
+    return (
+      `Отличный вопрос по теме «${topic}»!\n` +
+      'Если речь о работе DOTstax — уточните, что именно нужно настроить (чаты, виртуальные номера, звонки или оформление). ' +
+      'А если это общий вопрос — сформулируйте его чуть подробнее, и я разберу его по пунктам.'
+    );
+  }
+
+  return (
+    `Принял, ${userName}! Если у тебя есть вопрос по DOTstax или нужна помощь с настройкой — просто напиши его со знаком «?», и я сразу отвечу.`
+  );
+}
 
 function getToken() {
   return localStorage.getItem(TOKEN_KEY) || '';
@@ -1478,23 +1594,23 @@ function loadDB() {
         lastSeenAt: new Date(Date.now() - 12 * 60000).toISOString(),
       },
       {
-        id: 4,
-        displayName: 'Поддержка DOTstax',
-        username: '@support',
-        virtualNumber: '+999 000 00 00',
-        password: '1234',
-        bio: 'Официальный аккаунт помощи',
+        id: AI_BOT_ID,
+        displayName: 'DOTstax AI',
+        username: '@dotstax_ai',
+        virtualNumber: '+999 000 00 01',
+        password: '',
+        bio: 'ИИ-ассистент команды DOTstax — отвечает на вопросы участников',
         avatarColor: '#8b5cf6',
+        isBot: true,
         isOnline: true,
         hideOnline: false,
         lastSeenAt: now,
       },
     ],
     contacts: {
-      1: [2, 3, 4],
+      1: [2, 3],
       2: [1, 3],
       3: [1, 2],
-      4: [1],
     },
     chats: [
       {
@@ -1513,18 +1629,11 @@ function loadDB() {
         unreadBy: { 1: 1 },
       },
       {
-        id: 3,
-        type: 'direct',
-        title: '',
-        memberIds: [1, 4],
-        unreadBy: {},
-      },
-      {
         id: 4,
         type: 'group',
         title: 'Команда DOTstax',
         ownerId: 1,
-        memberIds: [1, 2, 3],
+        memberIds: [1, 2, 3, AI_BOT_ID],
         unreadBy: {},
       },
     ],
@@ -1549,19 +1658,19 @@ function loadDB() {
       },
       {
         id: 3,
-        chatId: 3,
-        senderId: 4,
+        chatId: 4,
+        senderId: 2,
         msgType: 'text',
-        content: 'Ваш виртуальный номер +999 активен. Поиск работает по номеру и @username.',
+        content: 'Всем привет в общем чате!',
         createdAt: now,
         isRead: true,
       },
       {
         id: 4,
         chatId: 4,
-        senderId: 2,
+        senderId: AI_BOT_ID,
         msgType: 'text',
-        content: 'Всем привет в общем чате!',
+        content: 'Привет! Я DOTstax AI — ИИ-бот команды. Задавайте здесь любые вопросы по мессенджеру или общим темам, я отвечу.',
         createdAt: now,
         isRead: true,
       },
@@ -1607,6 +1716,7 @@ function formatUserPublic(u) {
     virtualNumber: u.virtualNumber,
     bio: u.bio || '',
     avatarColor: u.avatarColor || '#4ca3dd',
+    isBot: Boolean(u.isBot),
     isOnline: u.hideOnline ? false : Boolean(u.isOnline),
     hideOnline: Boolean(u.hideOnline),
     lastSeenAt: u.lastSeenAt,
@@ -1660,6 +1770,7 @@ function formatMessageForUser(db, m, meId) {
     senderId: m.senderId,
     senderName: sender?.displayName || 'Пользователь',
     senderVirtualNumber: sender?.virtualNumber || '',
+    senderIsBot: Boolean(sender?.isBot),
     msgType: m.msgType,
     content: m.deletedForAll ? 'Сообщение удалено' : m.content,
     mediaSrc: m.deletedForAll ? '' : m.mediaSrc || '',
@@ -1700,7 +1811,7 @@ function formatChatForUser(db, c, meId) {
       if (!u) return null;
       return {
         ...formatUserPublic(u),
-        role: c.ownerId === u.id ? 'owner' : 'member',
+        role: u.isBot ? 'bot' : c.ownerId === u.id ? 'owner' : 'member',
       };
     })
     .filter(Boolean);
@@ -1744,7 +1855,7 @@ const api = {
       lastSeenAt: new Date().toISOString(),
     };
     db.users.push(newUser);
-    db.contacts[newUser.id] = [4];
+    db.contacts[newUser.id] = [];
     ensureSavedChat(db, newUser.id);
     const code = String(Math.floor(100000 + Math.random() * 900000));
     db.codes[virtualNumber] = { code, userId: newUser.id };
@@ -1755,7 +1866,7 @@ const api = {
   async login({ identifier, password }) {
     const db = loadDB();
     const u = findUserByIdentifier(db, identifier);
-    if (!u || u.password !== password) {
+    if (!u || u.isBot || u.password !== password) {
       throw new Error('Неверный виртуальный номер, @username или пароль');
     }
     u.isOnline = true;
@@ -1768,7 +1879,7 @@ const api = {
   async requestCode({ identifier }) {
     const db = loadDB();
     const u = findUserByIdentifier(db, identifier);
-    if (!u) throw new Error('Аккаунт с таким номером или @username не найден');
+    if (!u || u.isBot) throw new Error('Аккаунт с таким номером или @username не найден');
     const code = String(Math.floor(100000 + Math.random() * 900000));
     db.codes[u.virtualNumber] = { code, userId: u.id };
     saveDB(db);
@@ -1778,7 +1889,7 @@ const api = {
   async verifyCode({ identifier, code }) {
     const db = loadDB();
     const u = findUserByIdentifier(db, identifier);
-    if (!u) throw new Error('Пользователь не найден');
+    if (!u || u.isBot) throw new Error('Пользователь не найден');
     const rec = db.codes[u.virtualNumber];
     if (!rec || rec.code !== String(code).trim()) {
       throw new Error('Неверный код подтверждения');
@@ -2140,10 +2251,17 @@ class LocalRealtimeBus {
     const db = loadDB();
     const me = getCurrentUser(db);
     if (!me) return;
-    const peerIds = chat.memberIds.filter((id) => id !== me.id);
-    if (!peerIds.length) return;
-    const responderId = peerIds[Math.floor(Math.random() * peerIds.length)];
-    const responder = db.users.find((u) => u.id === responderId);
+
+    const hasAiBot = chat.memberIds.includes(AI_BOT_ID);
+    const peerIds = chat.memberIds.filter((id) => id !== me.id && id !== AI_BOT_ID);
+
+    let responder = null;
+    if (hasAiBot) {
+      responder = db.users.find((u) => u.id === AI_BOT_ID) || null;
+    } else if (peerIds.length) {
+      const responderId = peerIds[Math.floor(Math.random() * peerIds.length)];
+      responder = db.users.find((u) => u.id === responderId) || null;
+    }
     if (!responder) return;
 
     setTimeout(() => {
@@ -2154,7 +2272,7 @@ class LocalRealtimeBus {
         displayName: responder.displayName,
         isTyping: true,
       });
-    }, 500);
+    }, 450);
 
     setTimeout(() => {
       this.handlers.onEvent?.({
@@ -2175,18 +2293,31 @@ class LocalRealtimeBus {
         readMessageIds: [outMessage.id],
       });
 
-      const replies = [
-        'Принято! Сообщение доставлено.',
-        'Отлично, на связи в DOTstax!',
-        'Зимняя тема и ледяные кнопки выглядят супер ❄️',
-        'Понял тебя, сейчас посмотрю.',
-      ];
-      let replyText = replies[Math.floor(Math.random() * replies.length)];
-      if (outMessage.msgType === 'img') replyText = 'Классное фото!';
-      else if (outMessage.msgType === 'gif') replyText = 'Отличная гифка 😄';
-      else if (outMessage.msgType === 'circle') replyText = 'Посмотрел кружок!';
-      else if (outMessage.content.toLowerCase().includes('привет')) {
-        replyText = `Привет, ${me.displayName}! Снег красиво идёт ❄️`;
+      let replyText = '';
+      if (responder.isBot) {
+        if (outMessage.msgType === 'img') {
+          replyText = 'Изображение получено! Если нужно что-то подсказать по настройкам или функциям — напишите ваш вопрос.';
+        } else if (outMessage.msgType === 'gif') {
+          replyText = 'Отличная гифка! Чем я могу помочь по проекту DOTstax?';
+        } else if (outMessage.msgType === 'circle') {
+          replyText = 'Видеосообщение просмотрено! Если есть вопрос — задавайте текстом.';
+        } else {
+          replyText = generateAiBotReply(outMessage.content, me.displayName);
+        }
+      } else {
+        const replies = [
+          'Принято! Сообщение доставлено.',
+          'Отлично, на связи в DOTstax!',
+          'Зимняя тема и ледяные кнопки выглядят супер ❄️',
+          'Хорошо, посмотрю чуть позже.',
+        ];
+        replyText = replies[Math.floor(Math.random() * replies.length)];
+        if (outMessage.msgType === 'img') replyText = 'Классное фото!';
+        else if (outMessage.msgType === 'gif') replyText = 'Отличная гифка 😄';
+        else if (outMessage.msgType === 'circle') replyText = 'Посмотрел кружок!';
+        else if (outMessage.content.toLowerCase().includes('привет')) {
+          replyText = `Привет, ${me.displayName}! Снег красиво идёт ❄️`;
+        }
       }
 
       dbNow.seq.msg += 1;
@@ -2196,6 +2327,7 @@ class LocalRealtimeBus {
         senderId: responder.id,
         msgType: 'text',
         content: replyText,
+        replyToId: responder.isBot ? outMessage.id : null,
         createdAt: new Date().toISOString(),
         isRead: state.activeChatId === chat.id,
       };
@@ -2207,7 +2339,7 @@ class LocalRealtimeBus {
         chatId: chat.id,
         message: formatMessageForUser(dbNow, replyMsg, me.id),
       });
-    }, 1800);
+    }, 1300);
   }
 }
 
@@ -2926,10 +3058,10 @@ function renderSearchResults() {
   for (const u of items) {
     const d = document.createElement('div');
     d.className = 'chat-row';
-    const statusLabel = u.isOnline ? 'в сети' : u.virtualNumber;
+    const statusLabel = u.isBot ? 'AI Бот • ' + u.virtualNumber : u.isOnline ? 'в сети' : u.virtualNumber;
     d.innerHTML = `
       <div class="av-wrap sm">
-        <div class="av" style="background:${escapeAttr(u.avatarColor || '#3b88c3')}">${escapeHtml((u.displayName || u.username).slice(0, 2).toUpperCase())}</div>
+        <div class="av" style="background:${escapeAttr(u.avatarColor || '#3b88c3')}">${u.isBot ? 'AI' : escapeHtml((u.displayName || u.username).slice(0, 2).toUpperCase())}</div>
         ${u.isOnline ? '<span class="on-dot"></span>' : ''}
       </div>
       <div class="row-body">
@@ -2938,7 +3070,7 @@ function renderSearchResults() {
         </div>
         <div class="row-bot">
           <span class="row-sub">${escapeHtml(statusLabel)}</span>
-          ${!u.isContact ? `<button type="button" class="pill add-ct-inline" style="cursor:pointer">+ Контакт</button>` : ''}
+          ${!u.isContact && !u.isBot ? `<button type="button" class="pill add-ct-inline" style="cursor:pointer">+ Контакт</button>` : ''}
         </div>
       </div>
     `;
@@ -2973,7 +3105,12 @@ function renderChatHeader() {
   const chat = getActiveChat();
   if (!chat) return;
   $('ct').textContent = chat.title;
-  $('chatHeadAv').textContent = chat.type === 'saved' ? '★' : (chat.title || '?').slice(0, 2).toUpperCase();
+  $('chatHeadAv').textContent =
+    chat.type === 'saved'
+      ? '★'
+      : chat.peer?.isBot
+        ? 'AI'
+        : (chat.title || '?').slice(0, 2).toUpperCase();
   $('chatHeadAv').style.background = chat.type === 'saved' ? '#3b88c3' : chat.peer?.avatarColor || '#4ca3dd';
 
   const typing = getTypingLabel(chat.id);
@@ -2986,9 +3123,13 @@ function renderChatHeader() {
   } else if (chat.type === 'saved') {
     subEl.textContent = `сохранённые сообщения • ${state.user?.virtualNumber || ''}`;
   } else if (chat.type === 'group' || chat.type === 'channel') {
-    subEl.textContent = `${chat.membersCount} участн.`;
+    const hasBot = (chat.members || []).some((m) => m.isBot);
+    subEl.textContent = hasBot ? `${chat.membersCount} участн. • DOTstax AI активен` : `${chat.membersCount} участн.`;
   } else if (chat.peer) {
-    if (chat.peer.isOnline) {
+    if (chat.peer.isBot) {
+      subEl.textContent = `ИИ-ассистент • ${chat.peer.virtualNumber}`;
+      subEl.classList.add('is-online');
+    } else if (chat.peer.isOnline) {
       subEl.textContent = `в сети • ${chat.peer.virtualNumber}`;
       subEl.classList.add('is-online');
     } else {
@@ -3030,7 +3171,11 @@ function renderMessages() {
     wrap.dataset.msgId = String(m.id);
 
     const bubble = document.createElement('div');
-    bubble.className = 'msg ' + (m.isOutgoing ? 'out' : 'in') + (m.deletedForAll ? ' deleted-msg' : '');
+    bubble.className =
+      'msg ' +
+      (m.isOutgoing ? 'out' : 'in') +
+      (m.senderIsBot ? ' ai-msg' : '') +
+      (m.deletedForAll ? ' deleted-msg' : '');
 
     if (!m.deletedForAll) {
       const actions = document.createElement('div');
@@ -3072,7 +3217,9 @@ function renderMessages() {
     if (chat.type === 'group' && !m.isOutgoing && !m.deletedForAll) {
       const sn = document.createElement('div');
       sn.className = 'msg-sender-name';
-      sn.textContent = `${m.senderName} (${m.senderVirtualNumber})`;
+      sn.innerHTML = m.senderIsBot
+        ? `<span>${escapeHtml(m.senderName)}</span><span class="ai-mini-tag">AI БОТ</span>`
+        : `<span>${escapeHtml(m.senderName)} (${escapeHtml(m.senderVirtualNumber)})</span>`;
       bubble.appendChild(sn);
     }
 
@@ -3353,7 +3500,7 @@ async function renderContactsModal(filter = '') {
           <div style="font-size:11.5px;color:var(--tg-muted)">${escapeHtml(u.virtualNumber)}</div>
         </div>
         <div style="display:flex;gap:6px">
-          ${!u.isContact ? `<button type="button" class="btn btn-ghost add-ct-modal-btn" data-num="${escapeAttr(u.virtualNumber)}" style="padding:5px 9px;font-size:12px">+ Контакт</button>` : ''}
+          ${!u.isContact && !u.isBot ? `<button type="button" class="btn btn-ghost add-ct-modal-btn" data-num="${escapeAttr(u.virtualNumber)}" style="padding:5px 9px;font-size:12px">+ Контакт</button>` : ''}
           <button type="button" class="btn open-dm-modal-btn" data-uid="${u.id}" style="padding:5px 10px;font-size:12px">Написать</button>
         </div>
       </div>`
@@ -3490,7 +3637,11 @@ function updateInfoPane() {
   const isGroup = chat.type === 'group' || chat.type === 'channel';
   const peer = chat.peer;
 
-  $('infoAv').textContent = isSaved ? '★' : (chat.title || '?').slice(0, 1).toUpperCase();
+  $('infoAv').textContent = isSaved
+    ? '★'
+    : peer?.isBot
+      ? 'AI'
+      : (chat.title || '?').slice(0, 1).toUpperCase();
   $('infoAv').style.background = isSaved ? '#3b88c3' : peer?.avatarColor || '#c86d7c';
   $('infoName').textContent = chat.title;
 
@@ -3505,25 +3656,30 @@ function updateInfoPane() {
     $('infoBlockToggleBtn').style.display = 'none';
   } else if (isGroup) {
     $('infoStatus').textContent = `${chat.membersCount} участн.`;
-    $('infoBioText').textContent = chat.type === 'channel' ? 'Канал DOTstax' : 'Групповой чат DOTstax';
+    $('infoBioText').textContent = chat.type === 'channel' ? 'Канал DOTstax' : 'Групповой чат DOTstax • ИИ-бот отвечает на вопросы';
     $('infoUserMetaSection').style.display = 'none';
     $('infoGroupSection').style.display = 'block';
     $('infoBlockToggleBtn').style.display = 'none';
     $('infoMembersList').innerHTML = (chat.members || [])
-      .map(
-        (m) =>
-          `<div class="ucard"><div><b>${escapeHtml(m.displayName)}</b> <span style="color:var(--tg-accent-hi)">${escapeHtml(m.username)}</span><div style="font-size:11px;color:var(--tg-muted)">${escapeHtml(m.virtualNumber)} • ${m.isOnline ? 'в сети' : 'не в сети'}</div></div><span class="pill">${m.role === 'owner' ? 'Создатель' : 'Участник'}</span></div>`
-      )
+      .map((m) => {
+        const badgeClass = m.isBot ? 'pill pill-ai' : 'pill';
+        const roleLabel = m.isBot ? 'AI Бот' : m.role === 'owner' ? 'Создатель' : 'Участник';
+        return `<div class="ucard"><div><b>${escapeHtml(m.displayName)}</b> <span style="color:var(--tg-accent-hi)">${escapeHtml(m.username)}</span><div style="font-size:11px;color:var(--tg-muted)">${escapeHtml(m.virtualNumber)} • ${m.isOnline ? 'в сети' : 'не в сети'}</div></div><span class="${badgeClass}">${roleLabel}</span></div>`;
+      })
       .join('');
   } else if (peer) {
-    $('infoStatus').textContent = peer.isOnline ? 'в сети' : formatLastSeen(peer.lastSeenAt);
+    $('infoStatus').textContent = peer.isBot
+      ? 'ИИ-ассистент DOTstax'
+      : peer.isOnline
+        ? 'в сети'
+        : formatLastSeen(peer.lastSeenAt);
     $('infoBioText').textContent = peer.bio || 'Пользователь DOTstax';
     $('infoFullNameVal').textContent = peer.displayName;
     $('infoPhoneVal').textContent = peer.virtualNumber;
     $('infoHandleVal').textContent = peer.username;
     $('infoUserMetaSection').style.display = 'block';
     $('infoGroupSection').style.display = 'none';
-    $('infoBlockToggleBtn').style.display = 'flex';
+    $('infoBlockToggleBtn').style.display = peer.isBot ? 'none' : 'flex';
     $('infoBlockText').textContent = isUserBlocked(peer.username) ? 'Разблокировать' : 'Заблокировать';
   }
   $('infoBioLen').textContent = String($('infoBioText').textContent.length);
