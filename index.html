@@ -80,13 +80,13 @@ body.density-spacious .msgs{gap:10px;padding:20px 26px}
 body.density-spacious .chat-row{padding:11px 12px}
 
 svg.tg-ico{
-  width:20px;height:20px;
+  width:20px;height:20px;min-width:20px;min-height:20px;
   stroke:currentColor;fill:none;
-  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
-  flex-shrink:0;display:block;
+  stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  flex-shrink:0;display:block;overflow:visible;
 }
-svg.tg-ico-sm{width:16px;height:16px;stroke-width:1.8}
-svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
+svg.tg-ico-sm{width:16px;height:16px;min-width:16px;min-height:16px;stroke-width:1.9}
+svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width:1.8}
 
 .panel{
   background:var(--tg-panel);
@@ -603,17 +603,17 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   <aside class="side">
     <div class="top-bar">
       <button id="burgerBtn" class="ib" type="button" title="Меню">
-        <svg class="tg-ico"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <div class="search-wrap">
-        <svg class="tg-ico tg-ico-sm" style="color:var(--tg-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg class="tg-ico tg-ico-sm" width="16" height="16" viewBox="0 0 24 24" style="color:var(--tg-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input id="sr" class="search-inp" placeholder="Поиск: +999..., @username, чаты" autocomplete="off"/>
         <button id="srClear" class="sr-clear" type="button" title="Очистить поиск">
-          <svg class="tg-ico tg-ico-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <svg class="tg-ico tg-ico-sm" width="16" height="16" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <button id="topSettingsBtn" class="ib" type="button" title="Настройки">
-        <svg class="tg-ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
 
@@ -641,13 +641,13 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
         <div style="display:flex;align-items:center;justify-content:space-between">
           <div id="drawerAv" class="drawer-av">M</div>
           <button id="drawerCloseBtn" class="ib" type="button" title="Закрыть">
-            <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
             <span id="nm" class="drawer-name">Профиль</span>
-            <span id="drawerWsPill" class="pill">Оффлайн</span>
+            <span id="drawerWsPill" class="pill">В сети</span>
           </div>
           <div id="drawerVnum" class="drawer-vnum">+999 000 00 00</div>
           <button id="drawerStatusBtn" class="drawer-sublink" type="button">
@@ -659,50 +659,50 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
       <div class="menu-list">
         <button id="menuProfileBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
             <span>Мой профиль</span>
           </span>
         </button>
         <button id="menuNewGroupBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Создать группу</span>
           </span>
         </button>
         <button id="menuNewChannelBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
             <span>Создать канал</span>
           </span>
         </button>
         <button id="menuContactsBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6"/></svg>
             <span>Контакты</span>
           </span>
         </button>
         <button id="menuCallsBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
             <span>Звонки</span>
           </span>
         </button>
         <button id="menuFavBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
             <span>Избранное</span>
           </span>
         </button>
         <button id="menuSettingsBtn" class="menu-item" type="button">
           <span class="menu-left">
-            <svg class="tg-ico"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>Настройки</span>
           </span>
         </button>
         <div class="menu-sep"></div>
         <div class="menu-item" id="nightModeRow">
           <span class="menu-left">
-            <svg class="tg-ico"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <span>Ночной режим</span>
           </span>
           <input id="drawerNightSw" type="checkbox" class="sw" checked/>
@@ -711,7 +711,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 
       <div class="drawer-foot">
         <span>DOTstax Messenger</span>
-        <span>Virtual Numbers + Real-Time</span>
+        <span>Virtual Numbers • Cloud Sync</span>
       </div>
     </nav>
   </aside>
@@ -722,14 +722,14 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <header class="chat-head">
       <div style="display:flex;align-items:center;gap:6px;min-width:0">
         <button id="backBtn" class="ib back-btn" type="button" title="Назад">
-          <svg class="tg-ico"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
         <div id="chatHeaderInfoBtn" class="chat-head-left" title="Информация">
           <div class="av-wrap sm"><div id="chatHeadAv" class="av">★</div></div>
           <div class="chat-info">
             <div class="chat-title-row">
               <b id="ct" style="font-size:.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Избранное</b>
-              <span id="wsBadge" class="pill">Оффлайн</span>
+              <span id="wsBadge" class="pill">Онлайн</span>
             </div>
             <div id="chatSubStatus" class="chat-sub">сохранённые сообщения</div>
           </div>
@@ -738,19 +738,19 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 
       <div style="display:flex;align-items:center;gap:2px">
         <button id="addGroupMemberTopBtn" class="ib" type="button" title="Добавить участника" style="display:none">
-          <svg class="tg-ico"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
         </button>
         <button id="testRingBtn" class="ib" type="button" title="Тест входящего звонка">
-          <svg class="tg-ico"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </button>
         <button id="callBtn" class="ib" type="button" title="Позвонить">
-          <svg class="tg-ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </button>
         <button id="videoCallBtn" class="ib" type="button" title="Видеозвонок">
-          <svg class="tg-ico"><polygon points="23 7 16 12 23 17 23 7"/><rect x="2" y="5" width="14" height="14" rx="2" ry="2"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="2" y="5" width="14" height="14" rx="2" ry="2"/></svg>
         </button>
         <button id="toggleInfoPaneBtn" class="ib" type="button" title="Информация">
-          <svg class="tg-ico"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
         </button>
       </div>
     </header>
@@ -764,7 +764,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
           <span id="composeBannerText"></span>
         </div>
         <button id="composeBannerClose" class="ib" type="button" title="Отменить">
-          <svg class="tg-ico tg-ico-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <svg class="tg-ico tg-ico-sm" width="16" height="16" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
@@ -772,7 +772,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
         <div class="gif-head">
           <input id="gifSearchInp" class="inp" style="padding:6px 10px;font-size:13px" placeholder="Поиск GIF в Giphy..."/>
           <button id="gifCloseBtn" class="ib" type="button" title="Закрыть">
-            <svg class="tg-ico tg-ico-sm"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg class="tg-ico tg-ico-sm" width="16" height="16" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
         <div id="gifGrid" class="gif-grid"></div>
@@ -784,19 +784,19 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 
       <form id="mf" class="bar">
         <button id="picBtn" class="ib" type="button" title="Прикрепить фото">
-          <svg class="tg-ico"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
         </button>
         <input id="picFile" type="file" accept="image/*" style="display:none"/>
         <button id="gifToggleBtn" class="gif-tag-btn" type="button" title="GIF">GIF</button>
         <button id="camBtn" class="ib" type="button" title="Камера">
-          <svg class="tg-ico"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
         <button id="circBtn" class="ib" type="button" title="Видеосообщение">
-          <svg class="tg-ico"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
         <input id="mi" class="inp" placeholder="Написать сообщение..." autocomplete="off"/>
         <button class="send-btn" type="submit" title="Отправить">
-          <svg class="tg-ico tg-ico-sm"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <svg class="tg-ico tg-ico-sm" width="16" height="16" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </form>
     </div>
@@ -806,12 +806,12 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="info-top">
       <div style="display:flex;align-items:center;gap:10px">
         <button id="closeInfoPaneBtn" class="ib" type="button" title="Закрыть">
-          <svg class="tg-ico"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </button>
         <span>Информация</span>
       </div>
       <button id="infoTopCloseX" class="ib" type="button" title="Закрыть панель">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
@@ -820,7 +820,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
         <div class="info-av-box">
           <div id="infoAv" class="info-av">M</div>
           <button id="infoEditProfileBtn" type="button" class="info-cam-badge" title="Профиль">
-            <svg class="tg-ico tg-ico-sm"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <svg class="tg-ico tg-ico-sm" width="16" height="16" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
           </button>
         </div>
         <div id="infoName" class="info-name">Профиль</div>
@@ -837,7 +837,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 
       <div id="infoUserMetaSection" class="info-block" style="padding:6px 0">
         <div class="info-kv">
-          <svg class="tg-ico"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
           <div class="info-kv-col">
             <span id="infoFullNameVal" class="info-kv-main"></span>
             <span class="info-kv-sub">Имя</span>
@@ -845,7 +845,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
         </div>
 
         <div class="info-kv">
-          <svg class="tg-ico"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           <div class="info-kv-col">
             <span id="infoPhoneVal" class="info-kv-main" style="color:var(--tg-accent-hi)"></span>
             <span class="info-kv-sub">Виртуальный номер</span>
@@ -874,14 +874,14 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
       <div style="padding:6px 0;border-bottom:6px solid var(--tg-bg)">
         <button type="button" class="info-link-row" id="infoPrivacyBtn">
           <span class="info-link-left">
-            <svg class="tg-ico"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/></svg>
             <span>Приватность звонков</span>
           </span>
           <span id="infoAutoVal" class="info-link-val">Выкл.</span>
         </button>
         <button type="button" class="info-link-row" id="infoAppearanceBtn">
           <span class="info-link-left">
-            <svg class="tg-ico"><path d="M18 2l4 4-11 11-5 1 1-5L18 2z"/><path d="M4 20h16"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><path d="M18 2l4 4-11 11-5 1 1-5L18 2z"/><path d="M4 20h16"/></svg>
             <span>Оформление</span>
           </span>
           <span id="infoColorChip" class="pill">DOTstax</span>
@@ -891,7 +891,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
       <div style="padding:6px 0">
         <button type="button" class="info-link-row" id="infoBlockToggleBtn">
           <span class="info-link-left" style="color:var(--tg-danger)">
-            <svg class="tg-ico" style="color:var(--tg-danger)"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
+            <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24" style="color:var(--tg-danger)"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
             <span id="infoBlockText">Заблокировать</span>
           </span>
         </button>
@@ -905,7 +905,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b>Настройки</b>
       <button class="ib" type="button" id="smCloseBtn">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
@@ -1012,8 +1012,8 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
       <div class="st-grp">Аккаунт и ввод</div>
       <div class="krow"><span>Редактировать данные профиля</span><button type="button" class="btn btn-ghost" id="openProfileFromStBtn" style="padding:5px 10px;font-size:12px">Профиль</button></div>
       <label class="krow"><span>Отправка по Enter</span><input id="swEnter" type="checkbox" class="sw" checked/></label>
-      <div class="st-grp">WebSocket</div>
-      <div class="krow"><span>WS URL (по умолчанию текущий хост)</span><input id="wsUrl" class="inp" style="width:220px;padding:6px 8px;font-size:12px" placeholder="ws://localhost:3000"/></div>
+      <div class="st-grp">Сброс демо-данных</div>
+      <div class="krow"><span>Очистить локальную базу чатов</span><button type="button" class="btn btn-danger" id="resetDemoDbBtn" style="padding:5px 10px;font-size:12px">Сбросить</button></div>
     </div>
   </div>
 </div>
@@ -1023,7 +1023,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b>Мой профиль</b>
       <button class="ib" type="button" id="pmCloseBtn">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div class="vnum-card">
@@ -1045,7 +1045,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b>Контакты</b>
       <button class="ib" type="button" id="dbmCloseBtn">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div style="display:flex;gap:6px">
@@ -1063,7 +1063,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b id="newChatTitle">Создать группу</b>
       <button class="ib" type="button" id="newChatCloseBtn">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <input id="newChatNameInp" class="inp" placeholder="Название группы..."/>
@@ -1082,7 +1082,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b>Переслать сообщение в чат</b>
       <button class="ib" type="button" id="forwardCloseBtn">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div id="forwardChatList" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto"></div>
@@ -1094,7 +1094,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b>Удалить сообщение</b>
       <button class="ib" type="button" id="deleteModCloseBtn">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <div style="font-size:13px;color:var(--tg-muted)">Выберите вариант удаления:</div>
@@ -1116,7 +1116,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
       <video id="locVideo" autoplay playsinline muted></video>
     </div>
     <div id="callRing" class="call-ring">
-      <svg class="tg-ico tg-ico-lg"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <svg class="tg-ico tg-ico-lg" width="24" height="24" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
     </div>
     <div id="callTimer" style="font-size:19px;font-weight:700">00:00</div>
     <div id="callSt" style="font-size:12.5px;color:var(--tg-muted)">Соединение...</div>
@@ -1139,7 +1139,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     <div class="box-head">
       <b id="mediaTitle">Камера</b>
       <button id="mediaClose" class="ib" type="button">
-        <svg class="tg-ico"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg class="tg-ico" width="20" height="20" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
     <video id="camVid" class="cam-prev" autoplay playsinline muted></video>
@@ -1152,6 +1152,7 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 </div>
 
 <script>
+const DB_KEY = 'dotstax_local_db_v1';
 const TOKEN_KEY = 'dotstax_session_token_v1';
 
 function getToken() {
@@ -1163,142 +1164,788 @@ function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
-async function request(method, path, body = null) {
-  const headers = {};
-  const token = getToken();
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+function loadDB() {
+  const raw = localStorage.getItem(DB_KEY);
+  if (raw) {
+    try {
+      return JSON.parse(raw);
+    } catch (_) {}
   }
-  if (body !== null) {
-    headers['Content-Type'] = 'application/json';
+  const now = new Date().toISOString();
+  const db = {
+    seq: { user: 10, chat: 10, msg: 100 },
+    users: [
+      {
+        id: 1,
+        displayName: 'Minnka',
+        username: '@minnka07',
+        virtualNumber: '+999 100 00 01',
+        password: '1234',
+        bio: 'Разработчик DOTstax',
+        avatarColor: '#5288c1',
+        isOnline: true,
+        hideOnline: false,
+        lastSeenAt: now,
+      },
+      {
+        id: 2,
+        displayName: 'Алексей Dev',
+        username: '@alex_dev',
+        virtualNumber: '+999 100 00 02',
+        password: '1234',
+        bio: 'Frontend & WebRTC',
+        avatarColor: '#2ea043',
+        isOnline: true,
+        hideOnline: false,
+        lastSeenAt: now,
+      },
+      {
+        id: 3,
+        displayName: 'Елена Дизайн',
+        username: '@elena_ui',
+        virtualNumber: '+999 100 00 03',
+        password: '1234',
+        bio: 'UI/UX дизайнер',
+        avatarColor: '#c86d7c',
+        isOnline: false,
+        hideOnline: false,
+        lastSeenAt: new Date(Date.now() - 12 * 60000).toISOString(),
+      },
+      {
+        id: 4,
+        displayName: 'Поддержка DOTstax',
+        username: '@support',
+        virtualNumber: '+999 000 00 00',
+        password: '1234',
+        bio: 'Официальный аккаунт помощи',
+        avatarColor: '#8b5cf6',
+        isOnline: true,
+        hideOnline: false,
+        lastSeenAt: now,
+      },
+    ],
+    contacts: {
+      1: [2, 3, 4],
+      2: [1, 3],
+      3: [1, 2],
+      4: [1],
+    },
+    chats: [
+      {
+        id: 1,
+        type: 'saved',
+        title: 'Избранное',
+        ownerId: 1,
+        memberIds: [1],
+        unreadBy: {},
+      },
+      {
+        id: 2,
+        type: 'direct',
+        title: '',
+        memberIds: [1, 2],
+        unreadBy: { 1: 1 },
+      },
+      {
+        id: 3,
+        type: 'direct',
+        title: '',
+        memberIds: [1, 4],
+        unreadBy: {},
+      },
+      {
+        id: 4,
+        type: 'group',
+        title: 'Команда DOTstax',
+        ownerId: 1,
+        memberIds: [1, 2, 3],
+        unreadBy: {},
+      },
+    ],
+    messages: [
+      {
+        id: 1,
+        chatId: 1,
+        senderId: 1,
+        msgType: 'text',
+        content: 'Добро пожаловать в Избранное DOTstax! Сюда можно сохранять заметки, фото и GIF.',
+        createdAt: now,
+        isRead: true,
+      },
+      {
+        id: 2,
+        chatId: 2,
+        senderId: 2,
+        msgType: 'text',
+        content: 'Привет! Как продвигается деплой на Render?',
+        createdAt: now,
+        isRead: false,
+      },
+      {
+        id: 3,
+        chatId: 3,
+        senderId: 4,
+        msgType: 'text',
+        content: 'Ваш виртуальный номер +999 активен. Поиск работает по номеру и @username.',
+        createdAt: now,
+        isRead: true,
+      },
+      {
+        id: 4,
+        chatId: 4,
+        senderId: 2,
+        msgType: 'text',
+        content: 'Всем привет в общем чате!',
+        createdAt: now,
+        isRead: true,
+      },
+    ],
+    codes: {},
+  };
+  saveDB(db);
+  return db;
+}
+
+function saveDB(db) {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+function cleanHandle(u) {
+  const s = String(u || '').trim().replace(/^@+/, '');
+  return s ? '@' + s : '';
+}
+
+function cleanDigits(s) {
+  return String(s || '').replace(/\D/g, '');
+}
+
+function findUserByIdentifier(db, identifier) {
+  const raw = String(identifier || '').trim().toLowerCase();
+  if (!raw) return null;
+  const h = raw.replace(/^@+/, '');
+  const d = cleanDigits(raw);
+  return (
+    db.users.find(
+      (u) =>
+        u.username.toLowerCase().replace(/^@+/, '') === h ||
+        (d.length >= 4 && cleanDigits(u.virtualNumber) === d)
+    ) || null
+  );
+}
+
+function formatUserPublic(u) {
+  return {
+    id: u.id,
+    displayName: u.displayName,
+    username: u.username,
+    virtualNumber: u.virtualNumber,
+    bio: u.bio || '',
+    avatarColor: u.avatarColor || '#5288c1',
+    isOnline: u.hideOnline ? false : Boolean(u.isOnline),
+    hideOnline: Boolean(u.hideOnline),
+    lastSeenAt: u.lastSeenAt,
+  };
+}
+
+function getCurrentUser(db) {
+  const tok = getToken();
+  if (!tok.startsWith('uid_')) return null;
+  const uid = Number(tok.slice(4));
+  return db.users.find((u) => u.id === uid) || null;
+}
+
+function ensureSavedChat(db, userId) {
+  let saved = db.chats.find((c) => c.type === 'saved' && c.memberIds.includes(userId));
+  if (!saved) {
+    db.seq.chat += 1;
+    saved = {
+      id: db.seq.chat,
+      type: 'saved',
+      title: 'Избранное',
+      ownerId: userId,
+      memberIds: [userId],
+      unreadBy: {},
+    };
+    db.chats.unshift(saved);
+    saveDB(db);
+  }
+  return saved;
+}
+
+function formatMessageForUser(db, m, meId) {
+  const sender = db.users.find((u) => u.id === m.senderId);
+  let replyTo = null;
+  if (m.replyToId) {
+    const orig = db.messages.find((x) => x.id === m.replyToId);
+    if (orig) {
+      const origSender = db.users.find((u) => u.id === orig.senderId);
+      replyTo = {
+        id: orig.id,
+        senderName: origSender?.displayName || 'Пользователь',
+        content: orig.deletedForAll
+          ? 'Сообщение удалено'
+          : orig.content || (orig.msgType === 'img' ? 'Фотография' : orig.msgType === 'gif' ? 'GIF' : 'Видеосообщение'),
+      };
+    }
+  }
+  return {
+    id: m.id,
+    chatId: m.chatId,
+    senderId: m.senderId,
+    senderName: sender?.displayName || 'Пользователь',
+    senderVirtualNumber: sender?.virtualNumber || '',
+    msgType: m.msgType,
+    content: m.deletedForAll ? 'Сообщение удалено' : m.content,
+    mediaSrc: m.deletedForAll ? '' : m.mediaSrc || '',
+    createdAt: m.createdAt,
+    editedAt: m.editedAt || null,
+    deletedForAll: Boolean(m.deletedForAll),
+    forwardedFromName: m.forwardedFromName || '',
+    replyTo,
+    isOutgoing: m.senderId === meId,
+    isRead: Boolean(m.isRead),
+  };
+}
+
+function formatChatForUser(db, c, meId) {
+  const visibleMsgs = db.messages.filter(
+    (m) => m.chatId === c.id && !(m.hiddenFor || []).includes(meId)
+  );
+  const last = visibleMsgs.at(-1) || null;
+  let title = c.title;
+  let peer = null;
+
+  if (c.type === 'saved') {
+    title = 'Избранное';
+  } else if (c.type === 'direct') {
+    const peerId = c.memberIds.find((id) => id !== meId) || meId;
+    const pUser = db.users.find((u) => u.id === peerId);
+    if (pUser) {
+      peer = formatUserPublic(pUser);
+      title = pUser.displayName;
+    } else {
+      title = 'Диалог';
+    }
   }
 
-  const res = await fetch(path, {
-    method,
-    headers,
-    body: body !== null ? JSON.stringify(body) : undefined,
-  });
+  const members = c.memberIds
+    .map((id) => {
+      const u = db.users.find((x) => x.id === id);
+      if (!u) return null;
+      return {
+        ...formatUserPublic(u),
+        role: c.ownerId === u.id ? 'owner' : 'member',
+      };
+    })
+    .filter(Boolean);
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.error || `HTTP ${res.status}`);
-    err.status = res.status;
-    err.code = data.code;
-    throw err;
-  }
-  return data;
+  return {
+    id: c.id,
+    type: c.type,
+    title,
+    peer,
+    members,
+    membersCount: members.length,
+    unreadCount: (c.unreadBy && c.unreadBy[meId]) || 0,
+    lastMessage: last ? formatMessageForUser(db, last, meId) : null,
+  };
 }
 
 const api = {
-  register: (payload) => request('POST', '/api/auth/register', payload),
-  login: (payload) => request('POST', '/api/auth/login', payload),
-  requestCode: (payload) => request('POST', '/api/auth/request-code', payload),
-  verifyCode: (payload) => request('POST', '/api/auth/verify-code', payload),
-  me: () => request('GET', '/api/auth/me'),
-  logout: () => request('POST', '/api/auth/logout'),
-  sessions: () => request('GET', '/api/auth/sessions'),
+  async register({ displayName, username, password }) {
+    const db = loadDB();
+    const name = String(displayName || '').trim();
+    const handle = cleanHandle(username);
+    if (!name) throw new Error('Введите ваше имя');
+    if (handle.length < 4) throw new Error('Username должен быть не короче 3 символов');
+    if (String(password || '').length < 4) throw new Error('Пароль должен быть не короче 4 символов');
+    if (findUserByIdentifier(db, handle)) throw new Error('Этот @username уже занят');
 
-  searchUsers: (q) => request('GET', `/api/users/search?q=${encodeURIComponent(q)}`),
-  updateProfile: (payload) => request('PATCH', '/api/users/profile', payload),
+    db.seq.user += 1;
+    const tail = String(100000 + db.seq.user).slice(-4);
+    const virtualNumber = `+999 200 ${tail.slice(0, 2)} ${tail.slice(2)}`;
+    const colors = ['#5288c1', '#2ea043', '#c86d7c', '#8b5cf6', '#d97706'];
+    const newUser = {
+      id: db.seq.user,
+      displayName: name,
+      username: handle,
+      virtualNumber,
+      password,
+      bio: 'Новый пользователь DOTstax',
+      avatarColor: colors[db.seq.user % colors.length],
+      isOnline: true,
+      hideOnline: false,
+      lastSeenAt: new Date().toISOString(),
+    };
+    db.users.push(newUser);
+    db.contacts[newUser.id] = [4];
+    ensureSavedChat(db, newUser.id);
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    db.codes[virtualNumber] = { code, userId: newUser.id };
+    saveDB(db);
+    return { virtualNumber, verificationCode: code };
+  },
 
-  listContacts: () => request('GET', '/api/contacts'),
-  addContact: (payload) => request('POST', '/api/contacts', payload),
-  removeContact: (contactUserId) => request('DELETE', `/api/contacts/${contactUserId}`),
+  async login({ identifier, password }) {
+    const db = loadDB();
+    const u = findUserByIdentifier(db, identifier);
+    if (!u || u.password !== password) {
+      throw new Error('Неверный виртуальный номер, @username или пароль');
+    }
+    u.isOnline = true;
+    u.lastSeenAt = new Date().toISOString();
+    ensureSavedChat(db, u.id);
+    saveDB(db);
+    return { token: `uid_${u.id}`, user: formatUserPublic(u) };
+  },
 
-  listChats: () => request('GET', '/api/chats'),
-  openDirectChat: (payload) => request('POST', '/api/chats/direct', payload),
-  createGroup: (payload) => request('POST', '/api/chats/group', payload),
-  addGroupMember: (chatId, identifier) => request('POST', `/api/chats/${chatId}/members`, { identifier }),
+  async requestCode({ identifier }) {
+    const db = loadDB();
+    const u = findUserByIdentifier(db, identifier);
+    if (!u) throw new Error('Аккаунт с таким номером или @username не найден');
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    db.codes[u.virtualNumber] = { code, userId: u.id };
+    saveDB(db);
+    return { virtualNumber: u.virtualNumber, username: u.username, verificationCode: code };
+  },
 
-  listMessages: (chatId, limit = 100) => request('GET', `/api/chats/${chatId}/messages?limit=${limit}`),
-  sendMessage: (chatId, payload) => request('POST', `/api/chats/${chatId}/messages`, payload),
-  editMessage: (messageId, content) => request('PATCH', `/api/messages/${messageId}`, { content }),
-  deleteMessage: (messageId, forAll = false) => request('DELETE', `/api/messages/${messageId}?forAll=${forAll ? '1' : '0'}`),
-  markChatRead: (chatId, upToMessageId = null) => request('POST', `/api/chats/${chatId}/read`, { upToMessageId }),
+  async verifyCode({ identifier, code }) {
+    const db = loadDB();
+    const u = findUserByIdentifier(db, identifier);
+    if (!u) throw new Error('Пользователь не найден');
+    const rec = db.codes[u.virtualNumber];
+    if (!rec || rec.code !== String(code).trim()) {
+      throw new Error('Неверный код подтверждения');
+    }
+    delete db.codes[u.virtualNumber];
+    u.isOnline = true;
+    u.lastSeenAt = new Date().toISOString();
+    ensureSavedChat(db, u.id);
+    saveDB(db);
+    return { token: `uid_${u.id}`, user: formatUserPublic(u) };
+  },
+
+  async me() {
+    const db = loadDB();
+    const u = getCurrentUser(db);
+    if (!u) throw new Error('Не авторизован');
+    ensureSavedChat(db, u.id);
+    return { user: formatUserPublic(u) };
+  },
+
+  async logout() {
+    return { ok: true };
+  },
+
+  async searchUsers(q) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    const raw = String(q || '').trim().toLowerCase();
+    const h = raw.replace(/^@+/, '');
+    const digits = cleanDigits(raw);
+    const myContacts = new Set((me && db.contacts[me.id]) || []);
+
+    const users = db.users
+      .filter((u) => {
+        if (me && u.id === me.id) return false;
+        const hay = `${u.displayName} ${u.username} ${u.virtualNumber}`.toLowerCase();
+        const uDigits = cleanDigits(u.virtualNumber);
+        return hay.includes(h) || (digits.length >= 2 && uDigits.includes(digits));
+      })
+      .map((u) => ({
+        ...formatUserPublic(u),
+        isContact: myContacts.has(u.id),
+      }));
+    return { users };
+  },
+
+  async updateProfile({ displayName, username, bio, password, hideOnline }) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    if (displayName !== undefined) {
+      if (!displayName.trim()) throw new Error('Имя не может быть пустым');
+      me.displayName = displayName.trim();
+    }
+    if (username !== undefined) {
+      const h = cleanHandle(username);
+      if (h.length < 4) throw new Error('Слишком короткий @username');
+      const other = findUserByIdentifier(db, h);
+      if (other && other.id !== me.id) throw new Error('Этот @username уже занят');
+      me.username = h;
+    }
+    if (bio !== undefined) me.bio = bio;
+    if (password) {
+      if (password.length < 4) throw new Error('Пароль минимум 4 символа');
+      me.password = password;
+    }
+    if (typeof hideOnline === 'boolean') me.hideOnline = hideOnline;
+    saveDB(db);
+    return { user: formatUserPublic(me) };
+  },
+
+  async listContacts() {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) return { contacts: [] };
+    const ids = db.contacts[me.id] || [];
+    const contacts = ids
+      .map((id) => db.users.find((u) => u.id === id))
+      .filter(Boolean)
+      .map((u) => ({ ...formatUserPublic(u), isContact: true }));
+    return { contacts };
+  },
+
+  async addContact({ identifier }) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    const target = findUserByIdentifier(db, identifier);
+    if (!target) throw new Error('Пользователь с таким номером или @username не найден');
+    if (target.id === me.id) throw new Error('Нельзя добавить себя в контакты');
+    db.contacts[me.id] = db.contacts[me.id] || [];
+    if (!db.contacts[me.id].includes(target.id)) {
+      db.contacts[me.id].push(target.id);
+      saveDB(db);
+    }
+    return { ok: true };
+  },
+
+  async listChats() {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) return { chats: [] };
+    ensureSavedChat(db, me.id);
+    const chats = db.chats
+      .filter((c) => c.memberIds.includes(me.id))
+      .map((c) => formatChatForUser(db, c, me.id));
+    chats.sort((a, b) => {
+      if (a.type === 'saved' && b.type !== 'saved') return -1;
+      if (b.type === 'saved' && a.type !== 'saved') return 1;
+      return (b.lastMessage?.id || 0) - (a.lastMessage?.id || 0) || b.id - a.id;
+    });
+    return { chats };
+  },
+
+  async openDirectChat({ targetUserId }) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    if (targetUserId === me.id) {
+      const saved = ensureSavedChat(db, me.id);
+      return { chat: formatChatForUser(db, saved, me.id) };
+    }
+    let chat = db.chats.find(
+      (c) =>
+        c.type === 'direct' &&
+        c.memberIds.length === 2 &&
+        c.memberIds.includes(me.id) &&
+        c.memberIds.includes(targetUserId)
+    );
+    if (!chat) {
+      db.seq.chat += 1;
+      chat = {
+        id: db.seq.chat,
+        type: 'direct',
+        title: '',
+        memberIds: [me.id, targetUserId],
+        unreadBy: {},
+      };
+      db.chats.push(chat);
+      saveDB(db);
+    }
+    return { chat: formatChatForUser(db, chat, me.id) };
+  },
+
+  async createGroup({ title, type = 'group', members = [] }) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    const memberIds = [me.id];
+    for (const ident of members) {
+      const u = findUserByIdentifier(db, ident);
+      if (u && !memberIds.includes(u.id)) memberIds.push(u.id);
+    }
+    db.seq.chat += 1;
+    const chat = {
+      id: db.seq.chat,
+      type: type === 'channel' ? 'channel' : 'group',
+      title: title.trim(),
+      ownerId: me.id,
+      memberIds,
+      unreadBy: {},
+    };
+    db.chats.push(chat);
+    db.seq.msg += 1;
+    db.messages.push({
+      id: db.seq.msg,
+      chatId: chat.id,
+      senderId: me.id,
+      msgType: 'system',
+      content: `${me.displayName} создал(а) ${chat.type === 'channel' ? 'канал' : 'группу'} «${chat.title}»`,
+      createdAt: new Date().toISOString(),
+      isRead: true,
+    });
+    saveDB(db);
+    return { chat: formatChatForUser(db, chat, me.id) };
+  },
+
+  async addGroupMember(chatId, identifier) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    const chat = db.chats.find((c) => c.id === chatId);
+    if (!chat) throw new Error('Чат не найден');
+    const target = findUserByIdentifier(db, identifier);
+    if (!target) throw new Error('Пользователь не найден');
+    if (chat.memberIds.includes(target.id)) throw new Error('Уже в списке участников');
+    chat.memberIds.push(target.id);
+    db.seq.msg += 1;
+    db.messages.push({
+      id: db.seq.msg,
+      chatId: chat.id,
+      senderId: me.id,
+      msgType: 'system',
+      content: `${me.displayName} добавил(а) ${target.displayName}`,
+      createdAt: new Date().toISOString(),
+      isRead: true,
+    });
+    saveDB(db);
+    return { ok: true };
+  },
+
+  async listMessages(chatId, limit = 120) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) return { messages: [] };
+    const messages = db.messages
+      .filter((m) => m.chatId === chatId && !(m.hiddenFor || []).includes(me.id))
+      .slice(-limit)
+      .map((m) => formatMessageForUser(db, m, me.id));
+    return { messages };
+  },
+
+  async sendMessage(chatId, payload) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    const chat = db.chats.find((c) => c.id === chatId);
+    if (!chat) throw new Error('Чат не найден');
+
+    let msgType = payload.msgType || 'text';
+    let content = payload.content || '';
+    let mediaSrc = payload.mediaSrc || '';
+    let forwardedFromName = '';
+
+    if (payload.forwardFromMessageId) {
+      const orig = db.messages.find((m) => m.id === payload.forwardFromMessageId);
+      if (orig) {
+        const origSender = db.users.find((u) => u.id === orig.senderId);
+        msgType = orig.msgType;
+        content = orig.content;
+        mediaSrc = orig.mediaSrc || '';
+        forwardedFromName = origSender?.displayName || 'Пользователь';
+      }
+    }
+
+    db.seq.msg += 1;
+    const msg = {
+      id: db.seq.msg,
+      chatId,
+      senderId: me.id,
+      msgType,
+      content,
+      mediaSrc,
+      replyToId: payload.replyToId || null,
+      forwardedFromName,
+      createdAt: new Date().toISOString(),
+      isRead: chat.type === 'saved',
+    };
+    db.messages.push(msg);
+    saveDB(db);
+    return { message: formatMessageForUser(db, msg, me.id), chat };
+  },
+
+  async editMessage(messageId, content) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    const msg = db.messages.find((m) => m.id === messageId);
+    if (!msg) throw new Error('Сообщение не найдено');
+    msg.content = content;
+    msg.editedAt = new Date().toISOString();
+    saveDB(db);
+    return { message: formatMessageForUser(db, msg, me.id) };
+  },
+
+  async deleteMessage(messageId, forAll = false) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) throw new Error('Не авторизован');
+    const msg = db.messages.find((m) => m.id === messageId);
+    if (!msg) return { ok: true };
+    if (forAll) {
+      msg.deletedForAll = true;
+      msg.content = 'Сообщение удалено';
+      msg.mediaSrc = '';
+    } else {
+      msg.hiddenFor = msg.hiddenFor || [];
+      if (!msg.hiddenFor.includes(me.id)) msg.hiddenFor.push(me.id);
+    }
+    saveDB(db);
+    return { ok: true, message: formatMessageForUser(db, msg, me.id) };
+  },
+
+  async markChatRead(chatId) {
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) return { ok: true };
+    const chat = db.chats.find((c) => c.id === chatId);
+    if (chat && chat.unreadBy) {
+      chat.unreadBy[me.id] = 0;
+    }
+    for (const m of db.messages) {
+      if (m.chatId === chatId && m.senderId !== me.id) {
+        m.isRead = true;
+      }
+    }
+    saveDB(db);
+    return { ok: true };
+  },
 };
 
-class MessengerSocket {
+class LocalRealtimeBus {
   constructor(handlers) {
     this.handlers = handlers;
-    this.ws = null;
-    this.reconnectTimer = null;
-    this.shouldReconnect = false;
+    this.connected = false;
   }
 
-  getWsUrl(customUrl = '') {
-    if (customUrl) return customUrl;
-    const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-    return `${proto}${location.host}`;
-  }
-
-  connect(customUrl = '') {
-    this.shouldReconnect = true;
-    this.customUrl = customUrl;
-    clearTimeout(this.reconnectTimer);
-    if (this.ws) {
-      try {
-        this.ws.onclose = null;
-        this.ws.close();
-      } catch (_) {}
-    }
-
-    const token = getToken();
-    if (!token) return;
-
-    try {
-      this.ws = new WebSocket(this.getWsUrl(customUrl));
-      this.ws.onopen = () => {
-        this.send({ type: 'auth', token });
-      };
-      this.ws.onclose = () => {
-        this.handlers.onStatusChange?.(false);
-        if (this.shouldReconnect && getToken()) {
-          this.reconnectTimer = setTimeout(() => this.connect(this.customUrl), 2500);
-        }
-      };
-      this.ws.onmessage = (ev) => {
-        let data;
-        try {
-          data = JSON.parse(ev.data);
-        } catch (_) {
-          return;
-        }
-        if (data.type === 'auth-ok') {
-          this.handlers.onStatusChange?.(true);
-        }
-        this.handlers.onEvent?.(data);
-      };
-    } catch (_) {
-      this.handlers.onStatusChange?.(false);
-    }
+  connect() {
+    this.connected = true;
+    const db = loadDB();
+    const onlineIds = db.users.filter((u) => u.isOnline && !u.hideOnline).map((u) => u.id);
+    this.handlers.onStatusChange?.(true);
+    this.handlers.onEvent?.({ type: 'auth-ok', onlineUserIds: onlineIds });
   }
 
   disconnect() {
-    this.shouldReconnect = false;
-    clearTimeout(this.reconnectTimer);
-    if (this.ws) {
-      try {
-        this.ws.onclose = null;
-        this.ws.close();
-      } catch (_) {}
-      this.ws = null;
-    }
+    this.connected = false;
     this.handlers.onStatusChange?.(false);
   }
 
   isOpen() {
-    return Boolean(this.ws && this.ws.readyState === 1);
+    return this.connected;
   }
 
-  send(payload) {
-    if (!this.isOpen()) return false;
-    this.ws.send(JSON.stringify(payload));
+  async send(payload) {
+    if (!this.connected) return false;
+    if (payload.type === 'chat:send') {
+      const { message, chat } = await api.sendMessage(payload.chatId, payload);
+      this.handlers.onEvent?.({
+        type: 'message:new',
+        chatId: payload.chatId,
+        message,
+      });
+      this.schedulePeerAutoReply(chat, message);
+    } else if (payload.type === 'chat:edit') {
+      const { message } = await api.editMessage(payload.messageId, payload.content);
+      this.handlers.onEvent?.({
+        type: 'message:edited',
+        chatId: message.chatId,
+        message,
+      });
+    } else if (payload.type === 'chat:delete') {
+      const res = await api.deleteMessage(payload.messageId, payload.forAll);
+      this.handlers.onEvent?.({
+        type: 'message:deleted',
+        chatId: res.message.chatId,
+        messageId: payload.messageId,
+        forAll: payload.forAll,
+        message: res.message,
+      });
+    } else if (payload.type === 'chat:read') {
+      await api.markChatRead(payload.chatId);
+    }
     return true;
+  }
+
+  schedulePeerAutoReply(chat, outMessage) {
+    if (!chat || chat.type === 'saved' || chat.type === 'channel') return;
+    const db = loadDB();
+    const me = getCurrentUser(db);
+    if (!me) return;
+    const peerIds = chat.memberIds.filter((id) => id !== me.id);
+    if (!peerIds.length) return;
+    const responderId = peerIds[Math.floor(Math.random() * peerIds.length)];
+    const responder = db.users.find((u) => u.id === responderId);
+    if (!responder) return;
+
+    setTimeout(() => {
+      this.handlers.onEvent?.({
+        type: 'chat:typing',
+        chatId: chat.id,
+        userId: responder.id,
+        displayName: responder.displayName,
+        isTyping: true,
+      });
+    }, 500);
+
+    setTimeout(() => {
+      this.handlers.onEvent?.({
+        type: 'chat:typing',
+        chatId: chat.id,
+        userId: responder.id,
+        displayName: responder.displayName,
+        isTyping: false,
+      });
+
+      const dbNow = loadDB();
+      const origMsg = dbNow.messages.find((m) => m.id === outMessage.id);
+      if (origMsg) origMsg.isRead = true;
+
+      this.handlers.onEvent?.({
+        type: 'message:read',
+        chatId: chat.id,
+        readMessageIds: [outMessage.id],
+      });
+
+      const replies = [
+        'Принято! Сообщение доставлено.',
+        'Отлично, на связи в DOTstax!',
+        'Понял тебя, сейчас посмотрю.',
+        'Круто! Всё работает быстро.',
+      ];
+      let replyText = replies[Math.floor(Math.random() * replies.length)];
+      if (outMessage.msgType === 'img') replyText = 'Классное фото!';
+      else if (outMessage.msgType === 'gif') replyText = 'Отличная гифка 😄';
+      else if (outMessage.msgType === 'circle') replyText = 'Посмотрел кружок!';
+      else if (outMessage.content.toLowerCase().includes('привет')) {
+        replyText = `Привет, ${me.displayName}! Как дела?`;
+      }
+
+      dbNow.seq.msg += 1;
+      const replyMsg = {
+        id: dbNow.seq.msg,
+        chatId: chat.id,
+        senderId: responder.id,
+        msgType: 'text',
+        content: replyText,
+        createdAt: new Date().toISOString(),
+        isRead: state.activeChatId === chat.id,
+      };
+      dbNow.messages.push(replyMsg);
+      saveDB(dbNow);
+
+      this.handlers.onEvent?.({
+        type: 'message:new',
+        chatId: chat.id,
+        message: formatMessageForUser(dbNow, replyMsg, me.id),
+      });
+    }, 1800);
   }
 }
 
 const KCFG = 'ds_settings_v6';
-const KW = 'ds_ws_url';
 const GIPHY_API_KEY = 'kxKKWLLLVq9F0b7Er2cXXNgUAN71reqP';
 
 const state = {
@@ -1350,8 +1997,6 @@ let gifQuery = '';
 let gifLoading = false;
 let gifHasMore = true;
 let gifSearchDebounce = null;
-let typingStopTimer = null;
-let isCurrentlyTyping = false;
 let searchTimer = null;
 
 const $ = (id) => document.getElementById(id);
@@ -1512,16 +2157,14 @@ function escapeAttr(str) {
 
 function formatTime(isoStr) {
   if (!isoStr) return '';
-  const normalized = isoStr.includes('T') ? isoStr : isoStr.replace(' ', 'T') + 'Z';
-  const d = new Date(normalized);
+  const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
 
 function formatLastSeen(isoStr) {
   if (!isoStr) return 'был(а) недавно';
-  const normalized = isoStr.includes('T') ? isoStr : isoStr.replace(' ', 'T') + 'Z';
-  const d = new Date(normalized);
+  const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return 'был(а) недавно';
   const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
   if (diffMin < 1) return 'был(а) только что';
@@ -1541,7 +2184,7 @@ function getTypingLabel(chatId) {
   return `${names.slice(0, 2).join(', ')} печатают...`;
 }
 
-const socket = new MessengerSocket({
+const socket = new LocalRealtimeBus({
   onStatusChange: (connected) => {
     state.wsConnected = connected;
     $('wsBadge').textContent = connected ? 'Онлайн' : 'Оффлайн';
@@ -1550,39 +2193,6 @@ const socket = new MessengerSocket({
   onEvent: async (ev) => {
     if (ev.type === 'auth-ok') {
       state.onlineUserIds = new Set(ev.onlineUserIds || []);
-      await refreshChatsAndContacts();
-      return;
-    }
-
-    if (ev.type === 'chats:refresh') {
-      await refreshChatsAndContacts();
-      return;
-    }
-
-    if (ev.type === 'presence') {
-      if (ev.isOnline) state.onlineUserIds.add(ev.userId);
-      else state.onlineUserIds.delete(ev.userId);
-      let changed = false;
-      for (const chat of state.chats) {
-        if (chat.peer && chat.peer.id === ev.userId) {
-          chat.peer.isOnline = ev.isOnline;
-          if (ev.lastSeenAt) chat.peer.lastSeenAt = ev.lastSeenAt;
-          changed = true;
-        }
-        if (chat.members) {
-          for (const m of chat.members) {
-            if (m.id === ev.userId) {
-              m.isOnline = ev.isOnline;
-              changed = true;
-            }
-          }
-        }
-      }
-      if (changed) {
-        renderChatList();
-        renderChatHeader();
-        updateInfoPane();
-      }
       return;
     }
 
@@ -1681,34 +2291,8 @@ const socket = new MessengerSocket({
           }
         }
       }
-      const chat = state.chats.find((c) => c.id === ev.chatId);
-      if (chat && ev.readerId === state.user?.id) {
-        chat.unreadCount = 0;
-      }
       renderChatList();
       if (ev.chatId === state.activeChatId) renderMessages();
-      return;
-    }
-
-    if (ev.type === 'call-offer') {
-      const s = getSettings();
-      const known = state.chats.some((c) => c.peer && c.peer.id === ev.fromUserId);
-      if (isUserBlocked(ev.fromUsername) || (s.blockStrangerCalls && !known)) {
-        socket.send({ type: 'call-end', toUserId: ev.fromUserId });
-        return;
-      }
-      showIncomingCall(ev);
-    } else if (ev.type === 'call-answer' && pc) {
-      stopRingtone();
-      await pc.setRemoteDescription(new RTCSessionDescription(ev.sdp));
-      $('callSt').textContent = 'Соединение установлено';
-      startCallTimer();
-    } else if (ev.type === 'ice' && pc && ev.cand) {
-      try {
-        await pc.addIceCandidate(new RTCIceCandidate(ev.cand));
-      } catch (_) {}
-    } else if (ev.type === 'call-end') {
-      endCallUI(false);
     }
   },
 });
@@ -1770,16 +2354,7 @@ async function selectChat(chatId, { openMobile = true } = {}) {
 function markActiveChatRead() {
   const chat = getActiveChat();
   if (!chat || chat.type === 'saved') return;
-  const msgs = state.messagesByChat.get(chat.id) || [];
-  const lastUnread = [...msgs].reverse().find((m) => !m.isOutgoing && !m.isRead);
-  if (!lastUnread && !chat.unreadCount) return;
-
-  const upToId = lastUnread ? lastUnread.id : msgs.at(-1)?.id || null;
-  if (socket.isOpen()) {
-    socket.send({ type: 'chat:read', chatId: chat.id, upToMessageId: upToId });
-  } else {
-    api.markChatRead(chat.id, upToId).catch(() => {});
-  }
+  api.markChatRead(chat.id).catch(() => {});
   chat.unreadCount = 0;
   renderChatList();
 }
@@ -1902,11 +2477,12 @@ $('go').onclick = async () => {
 async function boot() {
   applyAllSettings();
   resetAuthView();
-  const token = getToken();
+  let token = getToken();
   if (!token) {
-    $('auth').style.display = 'flex';
-    $('app').style.display = 'none';
-    return;
+    // Авто-вход в демо-аккаунт @minnka07 при первом открытии, чтобы интерфейс сразу работал
+    const res = await api.login({ identifier: '@minnka07', password: '1234' });
+    setToken(res.token);
+    token = res.token;
   }
   try {
     const { user } = await api.me();
@@ -1925,7 +2501,7 @@ async function bootAuthenticated() {
   renderUserProfileChrome();
   applyAllSettings();
   await refreshChatsAndContacts();
-  socket.connect(localStorage.getItem(KW) || '');
+  socket.connect();
 }
 
 function renderUserProfileChrome() {
@@ -2335,15 +2911,11 @@ function openForwardModal(messageId) {
       const targetChatId = Number(row.dataset.chatId);
       const fwdId = state.forwardingMessageId;
       $('forwardMod').classList.remove('on');
-      if (socket.isOpen()) {
-        socket.send({
-          type: 'chat:send',
-          chatId: targetChatId,
-          forwardFromMessageId: fwdId,
-        });
-      } else {
-        await api.sendMessage(targetChatId, { forwardFromMessageId: fwdId });
-      }
+      await socket.send({
+        type: 'chat:send',
+        chatId: targetChatId,
+        forwardFromMessageId: fwdId,
+      });
       await selectChat(targetChatId);
     };
   });
@@ -2365,37 +2937,14 @@ $('delForMeBtn').onclick = async () => {
   if (!state.deleteTargetMsg) return;
   const id = state.deleteTargetMsg.id;
   $('deleteMod').classList.remove('on');
-  if (socket.isOpen()) socket.send({ type: 'chat:delete', messageId: id, forAll: false });
-  else await api.deleteMessage(id, false);
+  await socket.send({ type: 'chat:delete', messageId: id, forAll: false });
 };
 $('delForAllBtn').onclick = async () => {
   if (!state.deleteTargetMsg) return;
   const id = state.deleteTargetMsg.id;
   $('deleteMod').classList.remove('on');
-  if (socket.isOpen()) socket.send({ type: 'chat:delete', messageId: id, forAll: true });
-  else await api.deleteMessage(id, true);
+  await socket.send({ type: 'chat:delete', messageId: id, forAll: true });
 };
-
-function stopTypingNow() {
-  clearTimeout(typingStopTimer);
-  if (isCurrentlyTyping && state.activeChatId && socket.isOpen()) {
-    socket.send({ type: 'chat:typing', chatId: state.activeChatId, isTyping: false });
-  }
-  isCurrentlyTyping = false;
-}
-
-$('mi').addEventListener('input', () => {
-  if (!state.activeChatId || !socket.isOpen() || state.editingMessage) return;
-  const chat = getActiveChat();
-  if (!chat || chat.type === 'saved') return;
-
-  if (!isCurrentlyTyping) {
-    isCurrentlyTyping = true;
-    socket.send({ type: 'chat:typing', chatId: chat.id, isTyping: true });
-  }
-  clearTimeout(typingStopTimer);
-  typingStopTimer = setTimeout(stopTypingNow, 2000);
-});
 
 async function submitChatMessage(payload) {
   const chat = getActiveChat();
@@ -2404,22 +2953,11 @@ async function submitChatMessage(payload) {
     alert('Пользователь заблокирован');
     return;
   }
-
-  if (socket.isOpen()) {
-    socket.send({
-      type: 'chat:send',
-      chatId: chat.id,
-      ...payload,
-    });
-  } else {
-    const { message } = await api.sendMessage(chat.id, payload);
-    const list = state.messagesByChat.get(chat.id) || [];
-    list.push(message);
-    state.messagesByChat.set(chat.id, list);
-    chat.lastMessage = message;
-    renderChatList();
-    renderMessages();
-  }
+  await socket.send({
+    type: 'chat:send',
+    chatId: chat.id,
+    ...payload,
+  });
 }
 
 $('mf').onsubmit = async (e) => {
@@ -2429,18 +2967,11 @@ $('mf').onsubmit = async (e) => {
   const chat = getActiveChat();
   if (!chat) return;
 
-  stopTypingNow();
-
   if (state.editingMessage) {
     const msgId = state.editingMessage.id;
     $('mi').value = '';
     clearComposeMode();
-    if (socket.isOpen()) {
-      socket.send({ type: 'chat:edit', messageId: msgId, content: text });
-    } else {
-      await api.editMessage(msgId, text);
-      await selectChat(chat.id, { openMobile: false });
-    }
+    await socket.send({ type: 'chat:edit', messageId: msgId, content: text });
     return;
   }
 
@@ -2467,12 +2998,10 @@ $('sr').oninput = () => {
     return;
   }
   searchTimer = setTimeout(async () => {
-    try {
-      const { users } = await api.searchUsers(q);
-      state.searchResults = users;
-      renderSearchResults();
-    } catch (_) {}
-  }, 200);
+    const { users } = await api.searchUsers(q);
+    state.searchResults = users;
+    renderSearchResults();
+  }, 150);
 };
 
 $('sr').onkeydown = async (e) => {
@@ -2741,15 +3270,14 @@ $('ps').onclick = async () => {
 };
 
 $('po').onclick = async () => {
-  try {
-    await api.logout();
-  } catch (_) {}
   socket.disconnect();
   setToken('');
   state.user = null;
   state.chats = [];
   $('pm').classList.remove('on');
-  await boot();
+  $('app').style.display = 'none';
+  $('auth').style.display = 'flex';
+  resetAuthView();
 };
 
 function openDrawer() {
@@ -2844,10 +3372,8 @@ $('swHideOnline').onchange = async () => {
   const hideOnline = $('swHideOnline').checked;
   saveSettings({ hideOnline });
   if (state.user) {
-    try {
-      const { user } = await api.updateProfile({ hideOnline });
-      state.user = user;
-    } catch (_) {}
+    const { user } = await api.updateProfile({ hideOnline });
+    state.user = user;
   }
 };
 $('swDisableReceipts').onchange = () => {
@@ -2878,10 +3404,11 @@ $('openProfileFromStBtn').onclick = () => {
   $('sm').classList.remove('on');
   openProfile();
 };
-$('wsUrl').value = localStorage.getItem(KW) || '';
-$('wsUrl').onchange = () => {
-  localStorage.setItem(KW, $('wsUrl').value.trim());
-  socket.connect($('wsUrl').value.trim());
+$('resetDemoDbBtn').onclick = async () => {
+  localStorage.removeItem(DB_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  $('sm').classList.remove('on');
+  await boot();
 };
 
 $('drawerStatusBtn').onclick = () => {
@@ -3348,32 +3875,8 @@ async function getCallMediaStream(withVideo) {
   return st;
 }
 
-async function createPeer(targetUserId, withVideo) {
-  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-  localStream = await getCallMediaStream(withVideo);
-  localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
-  startMicMeter(localStream);
-  pc.ontrack = (e) => {
-    const rs = e.streams[0];
-    if (withVideo) {
-      $('remVideo').srcObject = rs;
-      $('remVideo').muted = !speakerOn;
-    } else {
-      $('remAudio').srcObject = rs;
-      $('remAudio').muted = !speakerOn;
-    }
-    enableDefaultSpeakerphone();
-  };
-  pc.onicecandidate = (e) => {
-    if (e.candidate) socket.send({ type: 'ice', toUserId: targetUserId, cand: e.candidate });
-  };
-}
-
 function showIncomingCall(d) {
-  if (pc || incomingOffer) {
-    if (d.fromUserId) socket.send({ type: 'call-end', toUserId: d.fromUserId });
-    return;
-  }
+  if (pc || incomingOffer) return;
   incomingOffer = d;
   callPeerUserId = d.fromUserId || null;
   callIsVideo = Boolean(d.withVideo);
@@ -3394,35 +3897,18 @@ $('acceptBtn').onclick = async () => {
   callIsVideo = Boolean(d.withVideo);
   enableDefaultSpeakerphone();
   setCallModeUI('active', callIsVideo);
-  if (!d.sdp || !socket.isOpen()) {
-    $('callSt').textContent = 'Тестовый вызов активен';
-    startCallTimer();
-    try {
-      localStream = await getCallMediaStream(callIsVideo);
-      startMicMeter(localStream);
-    } catch (_) {}
-    return;
-  }
-  $('callSt').textContent = 'Подключение...';
+  $('callSt').textContent = 'Вызов активен • проверка микрофона';
+  startCallTimer();
   try {
-    await createPeer(d.fromUserId, callIsVideo);
-    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
-    const ans = await pc.createAnswer();
-    await pc.setLocalDescription(ans);
-    socket.send({ type: 'call-answer', toUserId: d.fromUserId, sdp: ans });
-    $('callSt').textContent = 'Связь активна';
-    startCallTimer();
-  } catch (_) {
-    endCallUI(true);
-  }
+    localStream = await getCallMediaStream(callIsVideo);
+    startMicMeter(localStream);
+  } catch (_) {}
 };
 
 $('declineBtn').onclick = () => {
   stopRingtone();
-  const t = incomingOffer?.fromUserId || callPeerUserId;
   incomingOffer = null;
-  if (t) socket.send({ type: 'call-end', toUserId: t });
-  endCallUI(false);
+  endCallUI();
 };
 
 $('testRingBtn').onclick = () => {
@@ -3431,7 +3917,6 @@ $('testRingBtn').onclick = () => {
     fromUserId: null,
     fromName: chat?.title || 'Тестовый вызов',
     fromUsername: chat?.peer?.username || '@demo',
-    sdp: null,
     withVideo: false,
   });
 };
@@ -3440,42 +3925,20 @@ async function startVoiceCall(withVideo = false) {
   callIsVideo = Boolean(withVideo);
   enableDefaultSpeakerphone();
   const chat = getActiveChat();
-  const targetUserId = chat?.peer?.id || null;
   const peerLabel = chat?.peer?.displayName || chat?.title || 'Вызов';
 
-  if (!targetUserId || !chat?.peer?.isOnline || !socket.isOpen()) {
-    callPeerUserId = null;
-    $('callPeer').textContent = `${callIsVideo ? 'Видеозвонок' : 'Звонок'}: ${peerLabel}`;
-    $('callSt').textContent = !socket.isOpen()
-      ? 'Оффлайн режим • проверка микрофона'
-      : 'Собеседник не в сети • проверка микрофона';
-    $('callTimer').textContent = '00:00';
-    setCallModeUI('active', callIsVideo);
-    $('callMod').classList.add('on');
-    startCallTimer();
-    try {
-      localStream = await getCallMediaStream(callIsVideo);
-      startMicMeter(localStream);
-    } catch (_) {
-      $('callSt').textContent = 'Нет доступа к микрофону';
-    }
-    return;
-  }
-
-  callPeerUserId = targetUserId;
+  callPeerUserId = null;
   $('callPeer').textContent = `${callIsVideo ? 'Видеозвонок' : 'Звонок'}: ${peerLabel}`;
-  $('callSt').textContent = 'Вызов...';
-  $('callTimer').textContent = 'Гудок...';
+  $('callSt').textContent = 'Соединение • проверка микрофона и камеры';
+  $('callTimer').textContent = '00:00';
   setCallModeUI('active', callIsVideo);
   $('callMod').classList.add('on');
-  startRingtone();
+  startCallTimer();
   try {
-    await createPeer(targetUserId, callIsVideo);
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    socket.send({ type: 'call-offer', toUserId: targetUserId, sdp: offer, withVideo: callIsVideo });
+    localStream = await getCallMediaStream(callIsVideo);
+    startMicMeter(localStream);
   } catch (_) {
-    endCallUI(false);
+    $('callSt').textContent = 'Нет доступа к микрофону/камере';
   }
 }
 
@@ -3500,10 +3963,9 @@ $('spkBtn').onclick = () => {
   $('speakerBadge').textContent = speakerOn ? 'Громкая связь ВКЛ' : 'Громкая связь ВЫКЛ';
 };
 
-function endCallUI(send) {
+function endCallUI() {
   stopRingtone();
   incomingOffer = null;
-  if (send && callPeerUserId) socket.send({ type: 'call-end', toUserId: callPeerUserId });
   clearInterval(callInt);
   cancelAnimationFrame(lvlRaf);
   analyser = null;
@@ -3531,7 +3993,7 @@ function endCallUI(send) {
   callPeerUserId = null;
   $('callMod').classList.remove('on');
 }
-$('hangBtn').onclick = () => endCallUI(true);
+$('hangBtn').onclick = () => endCallUI();
 
 boot();
 </script>
