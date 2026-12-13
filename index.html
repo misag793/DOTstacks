@@ -926,12 +926,12 @@ svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width
 }
 .video-stage{position:relative;width:100%;height:260px;border-radius:10px;background:#090d12;overflow:hidden;border:1px solid var(--border-color);display:none}
 .video-stage.on{display:block}
+.video-stage.compact{height:145px;max-width:340px;margin:0 auto}
+.video-stage:fullscreen{width:100vw;height:100vh;max-width:100vw;border-radius:0;border:none}
+.video-stage:-webkit-full-screen{width:100vw;height:100vh;max-width:100vw;border-radius:0;border:none}
 #remVideo{width:100%;height:100%;object-fit:contain;background:#05080d}
 #locVideo{position:absolute;bottom:8px;right:8px;width:128px;height:86px;border-radius:8px;object-fit:cover;border:1px solid rgba(255,255,255,.25);background:#000}
-
-.dc-dock-wrap{
-  position:relative;
-  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+.video-stage:fullscreen #locVideo{width:200px;height:135px;bottom:20px;right:20px}
   margin-top:8px;
 }
 .dc-pill-group{
@@ -3239,9 +3239,39 @@ $('go').onclick = async () => {
 
 $('shareScreenBtn').onclick = () => toggleScreenShare(state.screenPresetKey);
 
-$('dcScreenArrowBtn').onclick = () => {
+$('dcScreenArrowBtn').onclick = async () => {
+  $('dcScreenMenu').classList.remove('open');
   $('dcMoreMenu').classList.remove('open');
-  $('dcScreenMenu').classList.toggle('open');
+  const stage = $('videoStage');
+  if (!stage) return;
+
+  const isFs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage;
+  if (isFs) {
+    try {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    } catch (_) {}
+    stage.classList.remove('compact');
+    return;
+  }
+
+  const hasScreenOrVideo = Boolean(state.screenStream || callIsVideo || $('remVideo').srcObject || $('locVideo').srcObject);
+  if (hasScreenOrVideo && !stage.classList.contains('on')) {
+    stage.classList.add('on');
+    $('callRing').style.display = 'none';
+  }
+
+  if (stage.classList.contains('on')) {
+    if (!stage.classList.contains('compact')) {
+      stage.classList.add('compact');
+    } else {
+      stage.classList.remove('compact');
+      try {
+        if (stage.requestFullscreen) await stage.requestFullscreen();
+        else if (stage.webkitRequestFullscreen) await stage.webkitRequestFullscreen();
+      } catch (_) {}
+    }
+  }
 };
 
 $('dcMoreBtn').onclick = () => {
