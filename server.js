@@ -1,99 +1,743 @@
-const http = require("http"), fs = require("fs"), path = require("path"), WebSocket = require("ws");
-const PORT = process.env.PORT || 3000;
-const clients = new Map();
-const directory = new Map();
+const express = require('express');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { WebSocketServer } = require('ws');
 
-function normHandle(u, fallback = "user") {
-  const clean = String(u || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
-  const base = clean || String(fallback || "user").toLowerCase().replace(/[^a-z0-9_]/g, "") || "user";
-  return "@" + base.slice(0, 20);
+const PORT = process.env.PORT || 3000;
+const DB_FILE = path.join(__dirname, 'db.json');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+if (!fs.existsSync(PUBLIC_DIR)) {
+  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 }
 
-const server = http.createServer((req, res) => {
-  const f = path.join(__dirname, "index.html");
-  if (fs.existsSync(f)) {
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-    fs.createReadStream(f).pipe(res);
-  } else {
-    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("DOTstax WS Server OK");
+function createEmptyDB() {
+  return {
+    users: [],
+    contacts: {},
+    chats: [],
+    messages: [],
+    codes: {},
+    sessions: {},
+  };
+}
+
+function loadDB() {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const raw = fs.readFileSync(DB_FILE, 'utf8');
+      const parsed = JSON.parse(raw);
+      return { ...createEmptyDB(), ...parsed };
+    }
+  } catch (err) {
+    console.error('Ошибка чтения db.json:', err.message);
   }
+  const empty = createEmptyDB();
+  saveDB(empty);
+  return empty;
+}
+
+let db = loadDB();
+let saveTimer = null;
+
+function saveDB(targetDb = db, immediate = false) {
+  const write = () => {
+    try {
+      fs.writeFileSync(DB_FILE, JSON.stringify(targetDb, null, 2), 'utf8');
+    } catch (err) {
+      console.error('Ошибка записи db.json:', err.message);
+    }
+  };
+  if (immediate) {
+    clearTimeout(saveTimer);
+    write();
+  } else {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(write, 150);
+  }
+}
+
+function genId(prefix) {
+  return `${prefix}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+}
+
+function cleanHandle(u) {
+  const s = String(u || '').trim().replace(/^@+/, '');
+  return s ? '@' + s : '';
+}
+
+function cleanDigits(s) {
+  return String(s || '').replace(/\D/g, '');
+}
+
+function matchesUserSearch(u, rawQuery) {
+  const raw = String(rawQuery || '').trim().toLowerCase();
+  if (!raw) return false;
+  const textQuery = raw.replace(/^@+/, '').trim();
+  const digitsQuery = cleanDigits(raw);
+
+  const uName = (u.displayName || '').toLowerCase();
+  const uHandle = (u.username || '').toLowerCase().replace(/^@+/, '');
+  const uFullHandle = '@' + uHandle;
+  const uPhone = (u.virtualNumber || '').toLowerCase();
+  const uDigits = cleanDigits(u.virtualNumber);
+
+  if (digitsQuery.length > 0 && uDigits.includes(digitsQuery)) return true;
+  if (textQuery.length > 0) {
+    if (
+      uName.includes(textQuery) ||
+      uHandle.includes(textQuery) ||
+      uFullHandle.includes(raw) ||
+      uPhone.includes(textQuery)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function findUserByIdentifier(identifier) {
+  const raw = String(identifier || '').trim().toLowerCase();
+  if (!raw) return null;
+  const h = raw.replace(/^@+/, '');
+  const d = cleanDigits(raw);
+
+  const exact = db.users.find(
+    (u) =>
+      (h && u.username.toLowerCase().replace(/^@+/, '') === h) ||
+      (d.length >= 4 && cleanDigits(u.virtualNumber) === d)
+  );
+  if (exact) return exact;
+
+  const partial = db.users.filter((u) => matchesUserSearch(u, raw));
+  return partial.length === 1 ? partial[0] : null;
+}
+
+const activeSocketsByUser = new Map(); // userId -> Set<WebSocket>
+
+function isUserOnline(u) {
+  if (!u || u.hideOnline) return false;
+  const sockets = activeSocketsByUser.get(u.id);
+  return Boolean(sockets && sockets.size > 0);
+}
+
+function getOnlineUserIds() {
+  const ids = [];
+  for (const u of db.users) {
+    if (isUserOnline(u)) ids.push(u.id);
+  }
+  return ids;
+}
+
+function formatUserPublic(u) {
+  return {
+    id: u.id,
+    displayName: u.displayName,
+    username: u.username,
+    virtualNumber: u.virtualNumber,
+    bio: u.bio || '',
+    avatarColor: u.avatarColor || '#4ca3dd',
+    isOnline: isUserOnline(u),
+    hideOnline: Boolean(u.hideOnline),
+    lastSeenAt: u.lastSeenAt,
+  };
+}
+
+function ensureSavedChat(userId) {
+  let saved = db.chats.find((c) => c.type === 'saved' && c.memberIds.includes(userId));
+  if (!saved) {
+    saved = {
+      id: `saved_${userId}`,
+      type: 'saved',
+      title: 'Избранное',
+      ownerId: userId,
+      memberIds: [userId],
+      unreadBy: {},
+    };
+    db.chats.unshift(saved);
+    saveDB();
+  }
+  return saved;
+}
+
+function formatMessageForUser(m, meId) {
+  const sender = db.users.find((u) => u.id === m.senderId);
+  let replyTo = null;
+  if (m.replyToId) {
+    const orig = db.messages.find((x) => x.id === m.replyToId);
+    if (orig) {
+      const origSender = db.users.find((u) => u.id === orig.senderId);
+      replyTo = {
+        id: orig.id,
+        senderName: origSender?.displayName || 'Пользователь',
+        content: orig.deletedForAll
+          ? 'Сообщение удалено'
+          : orig.content || (orig.msgType === 'img' ? 'Фотография' : orig.msgType === 'gif' ? 'GIF' : 'Видеосообщение'),
+      };
+    }
+  }
+  return {
+    id: m.id,
+    chatId: m.chatId,
+    senderId: m.senderId,
+    senderName: sender?.displayName || 'Пользователь',
+    senderVirtualNumber: sender?.virtualNumber || '',
+    msgType: m.msgType,
+    content: m.deletedForAll ? 'Сообщение удалено' : m.content,
+    mediaSrc: m.deletedForAll ? '' : m.mediaSrc || '',
+    createdAt: m.createdAt,
+    editedAt: m.editedAt || null,
+    deletedForAll: Boolean(m.deletedForAll),
+    forwardedFromName: m.forwardedFromName || '',
+    replyTo,
+    isOutgoing: m.senderId === meId,
+    isRead: Boolean(m.isRead),
+  };
+}
+
+function formatChatForUser(c, meId) {
+  const visibleMsgs = db.messages.filter(
+    (m) => m.chatId === c.id && !(m.hiddenFor || []).includes(meId)
+  );
+  const last = visibleMsgs.at(-1) || null;
+  let title = c.title;
+  let peer = null;
+
+  if (c.type === 'saved') {
+    title = 'Избранное';
+  } else if (c.type === 'direct') {
+    const peerId = c.memberIds.find((id) => id !== meId) || meId;
+    const pUser = db.users.find((u) => u.id === peerId);
+    if (pUser) {
+      peer = formatUserPublic(pUser);
+      title = pUser.displayName;
+    } else {
+      title = 'Диалог';
+    }
+  }
+
+  const members = c.memberIds
+    .map((id) => {
+      const u = db.users.find((x) => x.id === id);
+      if (!u) return null;
+      return {
+        ...formatUserPublic(u),
+        role: c.ownerId === u.id ? 'owner' : 'member',
+      };
+    })
+    .filter(Boolean);
+
+  return {
+    id: c.id,
+    type: c.type,
+    title,
+    peer,
+    members,
+    membersCount: members.length,
+    unreadCount: (c.unreadBy && c.unreadBy[meId]) || 0,
+    lastMessage: last ? formatMessageForUser(last, meId) : null,
+  };
+}
+
+function sendToUser(userId, payload) {
+  const set = activeSocketsByUser.get(userId);
+  if (!set) return;
+  const raw = JSON.stringify(payload);
+  for (const ws of set) {
+    if (ws.readyState === 1) ws.send(raw);
+  }
+}
+
+function broadcastPresence() {
+  const onlineUserIds = getOnlineUserIds();
+  const payload = JSON.stringify({ type: 'presence:update', onlineUserIds });
+  for (const set of activeSocketsByUser.values()) {
+    for (const ws of set) {
+      if (ws.readyState === 1) ws.send(payload);
+    }
+  }
+}
+
+const app = express();
+app.use(express.json({ limit: '18mb' }));
+app.use(express.static(PUBLIC_DIR));
+
+function authMiddleware(req, res, next) {
+  const auth = req.headers.authorization || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const userId = db.sessions[token];
+  if (!userId) return res.status(401).json({ error: 'Не авторизован' });
+  const user = db.users.find((u) => u.id === userId);
+  if (!user) return res.status(401).json({ error: 'Пользователь не найден' });
+  req.user = user;
+  req.token = token;
+  next();
+}
+
+app.post('/api/register', (req, res) => {
+  const name = String(req.body.displayName || '').trim();
+  const handle = cleanHandle(req.body.username);
+  const password = String(req.body.password || '');
+
+  if (!name) return res.status(400).json({ error: 'Введите ваше имя' });
+  if (handle.length < 4) return res.status(400).json({ error: 'Username должен быть не короче 3 символов' });
+  if (password.length < 4) return res.status(400).json({ error: 'Пароль должен быть не короче 4 символов' });
+  if (findUserByIdentifier(handle)) return res.status(400).json({ error: 'Этот @username уже занят' });
+
+  let virtualNumber = '';
+  do {
+    const p1 = String(Math.floor(100 + Math.random() * 899));
+    const p2 = String(Math.floor(10 + Math.random() * 89));
+    const p3 = String(Math.floor(10 + Math.random() * 89));
+    virtualNumber = `+999 ${p1} ${p2} ${p3}`;
+  } while (findUserByIdentifier(virtualNumber));
+
+  const colors = ['#4ca3dd', '#2ea043', '#c86d7c', '#8b5cf6', '#d97706', '#0d9488'];
+  const newUser = {
+    id: genId('u'),
+    displayName: name,
+    username: handle,
+    virtualNumber,
+    password,
+    bio: '',
+    avatarColor: colors[db.users.length % colors.length],
+    hideOnline: false,
+    lastSeenAt: new Date().toISOString(),
+  };
+
+  db.users.push(newUser);
+  db.contacts[newUser.id] = [];
+  ensureSavedChat(newUser.id);
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  db.codes[virtualNumber] = { code, userId: newUser.id };
+  saveDB(db, true);
+
+  res.json({ virtualNumber, verificationCode: code });
 });
 
-const wss = new WebSocket.Server({ server });
+app.post('/api/login', (req, res) => {
+  const { identifier, password } = req.body;
+  const u = findUserByIdentifier(identifier);
+  if (!u || u.password !== password) {
+    return res.status(400).json({ error: 'Неверный виртуальный номер, @username или пароль' });
+  }
+  u.lastSeenAt = new Date().toISOString();
+  ensureSavedChat(u.id);
+  const token = `tok_${crypto.randomBytes(16).toString('hex')}`;
+  db.sessions[token] = u.id;
+  saveDB(db, true);
+  res.json({ token, user: formatUserPublic(u) });
+});
 
-function broadcastUsers() {
-  const onlineList = [...clients.values()].map(c => ({ id: c.id, name: c.name, user: c.user, login: c.login }));
-  const allUsers = [...directory.values()].map(u => {
-    const on = onlineList.find(o => o.user === u.user);
-    return { id: on ? on.id : null, name: u.name, user: u.user, login: u.login, online: Boolean(on) };
+app.post('/api/request-code', (req, res) => {
+  const u = findUserByIdentifier(req.body.identifier);
+  if (!u) return res.status(404).json({ error: 'Аккаунт с таким номером или @username не найден' });
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  db.codes[u.virtualNumber] = { code, userId: u.id };
+  saveDB(db, true);
+  res.json({ virtualNumber: u.virtualNumber, username: u.username, verificationCode: code });
+});
+
+app.post('/api/verify-code', (req, res) => {
+  const u = findUserByIdentifier(req.body.identifier);
+  if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
+  const rec = db.codes[u.virtualNumber];
+  if (!rec || rec.code !== String(req.body.code || '').trim()) {
+    return res.status(400).json({ error: 'Неверный код подтверждения' });
+  }
+  delete db.codes[u.virtualNumber];
+  u.lastSeenAt = new Date().toISOString();
+  ensureSavedChat(u.id);
+  const token = `tok_${crypto.randomBytes(16).toString('hex')}`;
+  db.sessions[token] = u.id;
+  saveDB(db, true);
+  res.json({ token, user: formatUserPublic(u) });
+});
+
+app.get('/api/me', authMiddleware, (req, res) => {
+  req.user.lastSeenAt = new Date().toISOString();
+  ensureSavedChat(req.user.id);
+  saveDB();
+  res.json({ user: formatUserPublic(req.user) });
+});
+
+app.post('/api/logout', authMiddleware, (req, res) => {
+  req.user.lastSeenAt = new Date().toISOString();
+  delete db.sessions[req.token];
+  saveDB(db, true);
+  res.json({ ok: true });
+});
+
+app.patch('/api/profile', authMiddleware, (req, res) => {
+  const { displayName, username, bio, password, hideOnline } = req.body;
+  if (displayName !== undefined) {
+    if (!String(displayName).trim()) return res.status(400).json({ error: 'Имя не может быть пустым' });
+    req.user.displayName = String(displayName).trim();
+  }
+  if (username !== undefined) {
+    const h = cleanHandle(username);
+    if (h.length < 4) return res.status(400).json({ error: 'Слишком короткий @username' });
+    const other = findUserByIdentifier(h);
+    if (other && other.id !== req.user.id) return res.status(400).json({ error: 'Этот @username уже занят' });
+    req.user.username = h;
+  }
+  if (bio !== undefined) req.user.bio = String(bio);
+  if (password) {
+    if (String(password).length < 4) return res.status(400).json({ error: 'Пароль минимум 4 символа' });
+    req.user.password = String(password);
+  }
+  if (typeof hideOnline === 'boolean') req.user.hideOnline = hideOnline;
+  saveDB(db, true);
+  broadcastPresence();
+  res.json({ user: formatUserPublic(req.user) });
+});
+
+app.get('/api/users/search', authMiddleware, (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) return res.json({ users: [] });
+  const myContacts = new Set(db.contacts[req.user.id] || []);
+  const users = db.users
+    .filter((u) => u.id !== req.user.id && matchesUserSearch(u, q))
+    .map((u) => ({
+      ...formatUserPublic(u),
+      isContact: myContacts.has(u.id),
+    }));
+  res.json({ users });
+});
+
+app.get('/api/contacts', authMiddleware, (req, res) => {
+  const ids = db.contacts[req.user.id] || [];
+  const contacts = ids
+    .map((id) => db.users.find((u) => u.id === id))
+    .filter(Boolean)
+    .map((u) => ({ ...formatUserPublic(u), isContact: true }));
+  res.json({ contacts });
+});
+
+app.post('/api/contacts', authMiddleware, (req, res) => {
+  const target = findUserByIdentifier(req.body.identifier);
+  if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
+  if (target.id === req.user.id) return res.status(400).json({ error: 'Нельзя добавить себя' });
+  db.contacts[req.user.id] = db.contacts[req.user.id] || [];
+  if (!db.contacts[req.user.id].includes(target.id)) {
+    db.contacts[req.user.id].push(target.id);
+    saveDB(db, true);
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/chats', authMiddleware, (req, res) => {
+  ensureSavedChat(req.user.id);
+  const chats = db.chats
+    .filter((c) => c.memberIds.includes(req.user.id))
+    .map((c) => formatChatForUser(c, req.user.id));
+  chats.sort((a, b) => {
+    if (a.type === 'saved' && b.type !== 'saved') return -1;
+    if (b.type === 'saved' && a.type !== 'saved') return 1;
+    const aTime = a.lastMessage ? new Date(a.lastMessage.createdAt).getTime() : 0;
+    const bTime = b.lastMessage ? new Date(b.lastMessage.createdAt).getTime() : 0;
+    return bTime - aTime;
   });
-  for (const c of clients.values()) {
-    if (c.ws.readyState === 1) {
-      c.ws.send(JSON.stringify({ type: "users", users: onlineList, directory: allUsers }));
+  res.json({ chats });
+});
+
+app.post('/api/chats/direct', authMiddleware, (req, res) => {
+  const { targetUserId } = req.body;
+  if (targetUserId === req.user.id) {
+    const saved = ensureSavedChat(req.user.id);
+    return res.json({ chat: formatChatForUser(saved, req.user.id) });
+  }
+  const target = db.users.find((u) => u.id === targetUserId);
+  if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
+
+  const sortedPair = [req.user.id, targetUserId].sort();
+  const directId = `dm_${sortedPair[0]}_${sortedPair[1]}`;
+  let chat = db.chats.find(
+    (c) =>
+      c.id === directId ||
+      (c.type === 'direct' &&
+        c.memberIds.length === 2 &&
+        c.memberIds.includes(req.user.id) &&
+        c.memberIds.includes(targetUserId))
+  );
+  if (!chat) {
+    chat = {
+      id: directId,
+      type: 'direct',
+      title: '',
+      memberIds: [req.user.id, targetUserId],
+      unreadBy: {},
+    };
+    db.chats.push(chat);
+    saveDB(db, true);
+    sendToUser(targetUserId, { type: 'chat:updated' });
+  }
+  res.json({ chat: formatChatForUser(chat, req.user.id) });
+});
+
+app.post('/api/chats/group', authMiddleware, (req, res) => {
+  const { title, type = 'group', members = [] } = req.body;
+  if (!String(title || '').trim()) return res.status(400).json({ error: 'Введите название' });
+  const memberIds = [req.user.id];
+  for (const ident of members) {
+    const u = findUserByIdentifier(ident);
+    if (u && !memberIds.includes(u.id)) memberIds.push(u.id);
+  }
+  const chat = {
+    id: genId('grp'),
+    type: type === 'channel' ? 'channel' : 'group',
+    title: String(title).trim(),
+    ownerId: req.user.id,
+    memberIds,
+    unreadBy: {},
+  };
+  db.chats.push(chat);
+  db.messages.push({
+    id: genId('msg'),
+    chatId: chat.id,
+    senderId: req.user.id,
+    msgType: 'system',
+    content: `${req.user.displayName} создал(а) ${chat.type === 'channel' ? 'канал' : 'группу'} «${chat.title}»`,
+    createdAt: new Date().toISOString(),
+    isRead: true,
+  });
+  saveDB(db, true);
+  for (const mid of memberIds) {
+    if (mid !== req.user.id) sendToUser(mid, { type: 'chat:updated' });
+  }
+  res.json({ chat: formatChatForUser(chat, req.user.id) });
+});
+
+app.post('/api/chats/:chatId/members', authMiddleware, (req, res) => {
+  const chat = db.chats.find((c) => c.id === req.params.chatId);
+  if (!chat) return res.status(404).json({ error: 'Чат не найден' });
+  const target = findUserByIdentifier(req.body.identifier);
+  if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
+  if (chat.memberIds.includes(target.id)) return res.status(400).json({ error: 'Уже в списке участников' });
+
+  chat.memberIds.push(target.id);
+  const sysMsg = {
+    id: genId('msg'),
+    chatId: chat.id,
+    senderId: req.user.id,
+    msgType: 'system',
+    content: `${req.user.displayName} добавил(а) ${target.displayName}`,
+    createdAt: new Date().toISOString(),
+    isRead: true,
+  };
+  db.messages.push(sysMsg);
+  saveDB(db, true);
+  for (const mid of chat.memberIds) {
+    sendToUser(mid, { type: 'chat:updated' });
+    sendToUser(mid, {
+      type: 'message:new',
+      chatId: chat.id,
+      message: formatMessageForUser(sysMsg, mid),
+    });
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/chats/:chatId/messages', authMiddleware, (req, res) => {
+  const chat = db.chats.find((c) => c.id === req.params.chatId && c.memberIds.includes(req.user.id));
+  if (!chat) return res.status(404).json({ error: 'Чат не найден' });
+  const limit = Number(req.query.limit) || 120;
+  const messages = db.messages
+    .filter((m) => m.chatId === chat.id && !(m.hiddenFor || []).includes(req.user.id))
+    .slice(-limit)
+    .map((m) => formatMessageForUser(m, req.user.id));
+  res.json({ messages });
+});
+
+app.post('/api/chats/:chatId/read', authMiddleware, (req, res) => {
+  const chat = db.chats.find((c) => c.id === req.params.chatId && c.memberIds.includes(req.user.id));
+  if (!chat) return res.json({ ok: true });
+  let changed = false;
+  if (chat.unreadBy && chat.unreadBy[req.user.id]) {
+    chat.unreadBy[req.user.id] = 0;
+    changed = true;
+  }
+  for (const m of db.messages) {
+    if (m.chatId === chat.id && m.senderId !== req.user.id && !m.isRead) {
+      m.isRead = true;
+      changed = true;
     }
   }
-}
+  if (changed) {
+    saveDB();
+    for (const mid of chat.memberIds) {
+      if (mid !== req.user.id) {
+        sendToUser(mid, { type: 'chat:read', chatId: chat.id, readerId: req.user.id });
+      }
+    }
+  }
+  res.json({ ok: true });
+});
 
-wss.on("connection", ws => {
-  const id = "u_" + Math.random().toString(36).slice(2, 8);
-  clients.set(id, { id, ws, name: "Guest", user: "@guest", login: "guest" });
-  ws.send(JSON.stringify({ type: "hello", id }));
-  broadcastUsers();
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server });
 
-  ws.on("message", raw => {
-    let m;
-    try { m = JSON.parse(raw); } catch (_) { return; }
-    const cur = clients.get(id);
-    if (!cur) return;
+wss.on('connection', (ws, req) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const token = url.searchParams.get('token') || '';
+  const userId = db.sessions[token];
+  const user = db.users.find((u) => u.id === userId);
 
-    if (m.type === "auth") {
-      cur.name = String(m.name || "User").trim().slice(0, 40) || "User";
-      cur.login = String(m.login || cur.login || id).trim().toLowerCase().slice(0, 30);
-      cur.user = normHandle(m.user, cur.login);
-      directory.set(cur.user, { name: cur.name, user: cur.user, login: cur.login });
-      broadcastUsers();
+  if (!user) {
+    ws.close(4001, 'Unauthorized');
+    return;
+  }
+
+  ws.userId = user.id;
+  if (!activeSocketsByUser.has(user.id)) activeSocketsByUser.set(user.id, new Set());
+  activeSocketsByUser.get(user.id).add(ws);
+
+  user.lastSeenAt = new Date().toISOString();
+  ws.send(JSON.stringify({ type: 'auth-ok', onlineUserIds: getOnlineUserIds() }));
+  broadcastPresence();
+
+  ws.on('message', (raw) => {
+    let data;
+    try {
+      data = JSON.parse(raw.toString());
+    } catch (_) {
       return;
     }
 
-    if (m.type === "search-user") {
-      const q = String(m.query || "").trim().toLowerCase().replace(/^@+/, "");
-      const matches = [...directory.values()].filter(u =>
-        u.user.replace(/^@+/, "").includes(q) ||
-        String(u.name || "").toLowerCase().includes(q) ||
-        String(u.login || "").toLowerCase().includes(q)
-      ).map(u => {
-        const on = [...clients.values()].find(c => c.user === u.user);
-        return { id: on ? on.id : null, name: u.name, user: u.user, login: u.login, online: Boolean(on) };
-      });
-      if (ws.readyState === 1) ws.send(JSON.stringify({ type: "search-result", query: m.query, matches }));
-      return;
-    }
+    if (data.type === 'chat:send') {
+      const chat = db.chats.find((c) => c.id === data.chatId && c.memberIds.includes(user.id));
+      if (!chat) return;
 
-    if (m.to && clients.has(m.to)) {
-      const t = clients.get(m.to);
-      if (t.ws.readyState === 1) {
-        t.ws.send(JSON.stringify({ ...m, from: id, fromName: cur.name, fromUser: cur.user }));
-      }
-    } else if (m.toUser) {
-      const targetHandle = normHandle(m.toUser);
-      const t = [...clients.values()].find(c => c.user === targetHandle);
-      if (t && t.ws.readyState === 1) {
-        t.ws.send(JSON.stringify({ ...m, from: id, fromName: cur.name, fromUser: cur.user }));
-      }
-    } else if (m.type === "chat") {
-      for (const [k, c] of clients) {
-        if (k !== id && c.ws.readyState === 1) {
-          c.ws.send(JSON.stringify({ ...m, from: id, fromName: cur.name, fromUser: cur.user }));
+      let msgType = data.msgType || 'text';
+      let content = data.content || '';
+      let mediaSrc = data.mediaSrc || '';
+      let forwardedFromName = '';
+
+      if (data.forwardFromMessageId) {
+        const orig = db.messages.find((m) => m.id === data.forwardFromMessageId);
+        if (orig) {
+          const origSender = db.users.find((u) => u.id === orig.senderId);
+          msgType = orig.msgType;
+          content = orig.content;
+          mediaSrc = orig.mediaSrc || '';
+          forwardedFromName = origSender?.displayName || 'Пользователь';
         }
       }
+
+      const msg = {
+        id: genId('msg'),
+        chatId: chat.id,
+        senderId: user.id,
+        msgType,
+        content,
+        mediaSrc,
+        replyToId: data.replyToId || null,
+        forwardedFromName,
+        createdAt: new Date().toISOString(),
+        isRead: chat.type === 'saved',
+      };
+      db.messages.push(msg);
+
+      chat.unreadBy = chat.unreadBy || {};
+      for (const mid of chat.memberIds) {
+        if (mid !== user.id) {
+          chat.unreadBy[mid] = (chat.unreadBy[mid] || 0) + 1;
+        }
+      }
+      saveDB();
+
+      for (const mid of chat.memberIds) {
+        sendToUser(mid, {
+          type: 'message:new',
+          chatId: chat.id,
+          message: formatMessageForUser(msg, mid),
+        });
+      }
+    }
+
+    if (data.type === 'chat:edit') {
+      const msg = db.messages.find((m) => m.id === data.messageId && m.senderId === user.id);
+      if (!msg) return;
+      const chat = db.chats.find((c) => c.id === msg.chatId);
+      if (!chat) return;
+      msg.content = String(data.content || '');
+      msg.editedAt = new Date().toISOString();
+      saveDB();
+      for (const mid of chat.memberIds) {
+        sendToUser(mid, {
+          type: 'message:edited',
+          chatId: chat.id,
+          message: formatMessageForUser(msg, mid),
+        });
+      }
+    }
+
+    if (data.type === 'chat:delete') {
+      const msg = db.messages.find((m) => m.id === data.messageId);
+      if (!msg) return;
+      const chat = db.chats.find((c) => c.id === msg.chatId && c.memberIds.includes(user.id));
+      if (!chat) return;
+
+      if (data.forAll) {
+        msg.deletedForAll = true;
+        msg.content = 'Сообщение удалено';
+        msg.mediaSrc = '';
+        saveDB();
+        for (const mid of chat.memberIds) {
+          sendToUser(mid, {
+            type: 'message:deleted',
+            chatId: chat.id,
+            messageId: msg.id,
+            forAll: true,
+            message: formatMessageForUser(msg, mid),
+          });
+        }
+      } else {
+        msg.hiddenFor = msg.hiddenFor || [];
+        if (!msg.hiddenFor.includes(user.id)) msg.hiddenFor.push(user.id);
+        saveDB();
+        sendToUser(user.id, {
+          type: 'message:deleted',
+          chatId: chat.id,
+          messageId: msg.id,
+          forAll: false,
+        });
+      }
+    }
+
+    // WebRTC сигналинг (работает для онлайн-абонентов и при подключении оффлайн-абонента)
+    if (
+      data.type === 'call:offer' ||
+      data.type === 'call:answer' ||
+      data.type === 'call:ice' ||
+      data.type === 'call:hangup'
+    ) {
+      const targetId = data.targetUserId;
+      if (!targetId || targetId === user.id) return;
+      sendToUser(targetId, {
+        ...data,
+        fromUserId: user.id,
+        fromName: user.displayName,
+        fromUsername: user.username,
+      });
     }
   });
 
-  ws.on("close", () => {
-    clients.delete(id);
-    broadcastUsers();
+  ws.on('close', () => {
+    const set = activeSocketsByUser.get(user.id);
+    if (set) {
+      set.delete(ws);
+      if (set.size === 0) activeSocketsByUser.delete(user.id);
+    }
+    user.lastSeenAt = new Date().toISOString();
+    saveDB();
+    broadcastPresence();
   });
 });
 
-server.listen(PORT, "0.0.0.0", () => console.log("DOTstax server on port " + PORT));
+server.listen(PORT, () => {
+  console.log(`DOTstax сервер запущен: http://localhost:${PORT}`);
+});
