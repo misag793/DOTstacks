@@ -31,20 +31,50 @@ if (DATABASE_URL) {
 }
 
 let db = createEmptyDB();
-let saveTimer = null;
 
 async function reloadFromStorage() {
   if (pool) {
-    const res = await pool.query('SELECT payload FROM app_state WHERE id = 1');
-    if (res.rows.length > 0 && res.rows[0].payload) {
-      db = { ...createEmptyDB(), ...res.rows[0].payload };
+    try {
+      const res = await pool.query('SELECT payload FROM app_state WHERE id = 1');
+      if (res.rows.length > 0 && res.rows[0].payload) {
+        db = { ...createEmptyDB(), ...res.rows[0].payload };
+      }
+    } catch (err) {
+      console.error('Ошибка чтения из PostgreSQL:', err.message);
     }
     return;
   }
-  if (fs.existsSync(DB_FILE)) {
-    const raw = fs.readFileSync(DB_FILE, 'utf8');
-    db = { ...createEmptyDB(), ...JSON.parse(raw) };
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const raw = fs.readFileSync(DB_FILE, 'utf8');
+      db = { ...createEmptyDB(), ...JSON.parse(raw) };
+    }
+  } catch (err) {
+    console.error('Ошибка чтения db.json:', err.message);
   }
+}
+
+async function saveDBNow() {
+  const json = JSON.stringify(db);
+  if (pool) {
+    try {
+      await pool.query(
+        `INSERT INTO app_state (id, payload, updated_at)
+         VALUES (1, $1::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+        [json]
+      );
+    } catch (err) {
+      console.error('Ошибка сохранения в PostgreSQL:', err.message);
+      throw err;
+    }
+    return;
+  }
+  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+}
+
+function saveDB() {
+  saveDBNow().catch(() => {});
 }
 
 async function initDB() {
@@ -61,54 +91,13 @@ async function initDB() {
       db = { ...createEmptyDB(), ...res.rows[0].payload };
       console.log(`База загружена из PostgreSQL (пользователей: ${db.users.length})`);
     } else {
-      await pool.query('INSERT INTO app_state (id, payload) VALUES (1, $1)', [JSON.stringify(db)]);
+      await saveDBNow();
       console.log('Создана новая постоянная база в PostgreSQL');
     }
     return;
   }
-
-  try {
-    if (fs.existsSync(DB_FILE)) {
-      const raw = fs.readFileSync(DB_FILE, 'utf8');
-      db = { ...createEmptyDB(), ...JSON.parse(raw) };
-      return;
-    }
-  } catch (err) {
-    console.error('Ошибка чтения db.json:', err.message);
-  }
-  saveDB(db, true);
-}
-
-function saveDB(targetDb = db, immediate = false) {
-  const write = async () => {
-    const json = JSON.stringify(targetDb);
-    if (pool) {
-      try {
-        await pool.query(
-          `INSERT INTO app_state (id, payload, updated_at)
-           VALUES (1, $1::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-          [json]
-        );
-      } catch (err) {
-        console.error('Ошибка сохранения в PostgreSQL:', err.message);
-      }
-      return;
-    }
-    try {
-      fs.writeFileSync(DB_FILE, JSON.stringify(targetDb, null, 2), 'utf8');
-    } catch (err) {
-      console.error('Ошибка записи db.json:', err.message);
-    }
-  };
-
-  if (immediate) {
-    clearTimeout(saveTimer);
-    write();
-  } else {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(write, 200);
-  }
+  await reloadFromStorage();
+  await saveDBNow();
 }
 
 function genId(prefix) {
@@ -137,12 +126,10 @@ function matchesUserSearch(u, rawQuery) {
   const uPhone = (u.virtualNumber || '').toLowerCase();
   const uDigits = cleanDigits(u.virtualNumber);
 
-  // Поиск по цифрам номера (работает и с пробелами "+999 442 91 35", и слитно "+9994429135")
   if (digitsQuery.length >= 3 && uDigits.includes(digitsQuery)) {
     return true;
   }
 
-  // Поиск по @username или имени
   if (textQuery.length > 0 && !/^\+?\d[\d\s-]*$/.test(raw)) {
     if (
       uHandle.includes(textQuery) ||
@@ -153,7 +140,6 @@ function matchesUserSearch(u, rawQuery) {
       return true;
     }
   }
-
   return false;
 }
 
@@ -216,7 +202,6 @@ function ensureSavedChat(userId) {
       unreadBy: {},
     };
     db.chats.unshift(saved);
-    saveDB();
   }
   return saved;
 }
@@ -323,6 +308,12 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '18mb' }));
 
+// Отключаем кэширование HTML, чтобы браузер всегда брал свежую версию сайта
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  next();
+});
+
 const HTML_FILE = fs.existsSync(path.join(PUBLIC_DIR, 'index.html'))
   ? path.join(PUBLIC_DIR, 'index.html')
   : path.join(__dirname, 'index.html');
@@ -339,7 +330,8 @@ app.get('/', (req, res) => {
   res.status(404).send('Файл index.html не найден.');
 });
 
-app.get('/healthz', (req, res) => {
+app.get('/healthz', async (req, res) => {
+  await reloadFromStorage();
   res.status(200).json({
     ok: true,
     storage: pool ? 'postgresql' : 'local-json',
@@ -347,10 +339,14 @@ app.get('/healthz', (req, res) => {
   });
 });
 
-function authMiddleware(req, res, next) {
+async function authMiddleware(req, res, next) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  const userId = db.sessions[token];
+  let userId = db.sessions[token];
+  if (!userId && pool) {
+    await reloadFromStorage();
+    userId = db.sessions[token];
+  }
   if (!userId) return res.status(401).json({ error: 'Не авторизован' });
   const user = db.users.find((u) => u.id === userId);
   if (!user) return res.status(401).json({ error: 'Пользователь не найден' });
@@ -359,49 +355,57 @@ function authMiddleware(req, res, next) {
   next();
 }
 
-app.post('/api/register', (req, res) => {
-  const name = String(req.body.displayName || '').trim();
-  const handle = cleanHandle(req.body.username);
-  const password = String(req.body.password || '');
+app.post('/api/register', async (req, res) => {
+  try {
+    await reloadFromStorage();
+    const name = String(req.body.displayName || '').trim();
+    const handle = cleanHandle(req.body.username);
+    const password = String(req.body.password || '');
 
-  if (!name) return res.status(400).json({ error: 'Введите ваше имя' });
-  if (handle.length < 4) return res.status(400).json({ error: 'Username должен быть не короче 3 символов' });
-  if (password.length < 4) return res.status(400).json({ error: 'Пароль должен быть не короче 4 символов' });
-  if (findUserByIdentifier(handle)) return res.status(400).json({ error: 'Этот @username уже занят' });
+    if (!name) return res.status(400).json({ error: 'Введите ваше имя' });
+    if (handle.length < 4) return res.status(400).json({ error: 'Username должен быть не короче 3 символов' });
+    if (password.length < 4) return res.status(400).json({ error: 'Пароль должен быть не короче 4 символов' });
+    if (findUserByIdentifier(handle)) return res.status(400).json({ error: 'Этот @username уже занят' });
 
-  let virtualNumber = '';
-  do {
-    const p1 = String(Math.floor(100 + Math.random() * 899));
-    const p2 = String(Math.floor(10 + Math.random() * 89));
-    const p3 = String(Math.floor(10 + Math.random() * 89));
-    virtualNumber = `+999 ${p1} ${p2} ${p3}`;
-  } while (findUserByIdentifier(virtualNumber));
+    let virtualNumber = '';
+    do {
+      const p1 = String(Math.floor(100 + Math.random() * 899));
+      const p2 = String(Math.floor(10 + Math.random() * 89));
+      const p3 = String(Math.floor(10 + Math.random() * 89));
+      virtualNumber = `+999 ${p1} ${p2} ${p3}`;
+    } while (findUserByIdentifier(virtualNumber));
 
-  const colors = ['#4ca3dd', '#2ea043', '#c86d7c', '#8b5cf6', '#d97706', '#0d9488'];
-  const newUser = {
-    id: genId('u'),
-    displayName: name,
-    username: handle,
-    virtualNumber,
-    password,
-    bio: '',
-    avatarColor: colors[db.users.length % colors.length],
-    hideOnline: false,
-    lastSeenAt: new Date().toISOString(),
-  };
+    const colors = ['#4ca3dd', '#2ea043', '#c86d7c', '#8b5cf6', '#d97706', '#0d9488'];
+    const newUser = {
+      id: genId('u'),
+      displayName: name,
+      username: handle,
+      virtualNumber,
+      password,
+      bio: '',
+      avatarColor: colors[db.users.length % colors.length],
+      hideOnline: false,
+      lastSeenAt: new Date().toISOString(),
+    };
 
-  db.users.push(newUser);
-  db.contacts[newUser.id] = [];
-  ensureSavedChat(newUser.id);
+    db.users.push(newUser);
+    db.contacts[newUser.id] = [];
+    ensureSavedChat(newUser.id);
 
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  db.codes[virtualNumber] = { code, userId: newUser.id };
-  saveDB(db, true);
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    db.codes[virtualNumber] = { code, userId: newUser.id };
 
-  res.json({ virtualNumber, verificationCode: code });
+    await saveDBNow();
+    console.log(`Зарегистрирован новый пользователь: ${handle} (${virtualNumber}), всего в базе: ${db.users.length}`);
+
+    res.json({ virtualNumber, verificationCode: code });
+  } catch (err) {
+    res.status(500).json({ error: 'Ошибка регистрации: ' + err.message });
+  }
 });
 
-app.post('/api/login', (req, res) => {
+app.post('/api/login', async (req, res) => {
+  await reloadFromStorage();
   const { identifier, password } = req.body;
   const u = findUserByIdentifier(identifier);
   if (!u || u.password !== password) {
@@ -411,20 +415,22 @@ app.post('/api/login', (req, res) => {
   ensureSavedChat(u.id);
   const token = `tok_${crypto.randomBytes(16).toString('hex')}`;
   db.sessions[token] = u.id;
-  saveDB(db, true);
+  await saveDBNow();
   res.json({ token, user: formatUserPublic(u) });
 });
 
-app.post('/api/request-code', (req, res) => {
+app.post('/api/request-code', async (req, res) => {
+  await reloadFromStorage();
   const u = findUserByIdentifier(req.body.identifier);
   if (!u) return res.status(404).json({ error: 'Аккаунт с таким номером или @username не найден' });
   const code = String(Math.floor(100000 + Math.random() * 900000));
   db.codes[u.virtualNumber] = { code, userId: u.id };
-  saveDB(db, true);
+  await saveDBNow();
   res.json({ virtualNumber: u.virtualNumber, username: u.username, verificationCode: code });
 });
 
-app.post('/api/verify-code', (req, res) => {
+app.post('/api/verify-code', async (req, res) => {
+  await reloadFromStorage();
   const u = findUserByIdentifier(req.body.identifier);
   if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
   const rec = db.codes[u.virtualNumber];
@@ -436,25 +442,25 @@ app.post('/api/verify-code', (req, res) => {
   ensureSavedChat(u.id);
   const token = `tok_${crypto.randomBytes(16).toString('hex')}`;
   db.sessions[token] = u.id;
-  saveDB(db, true);
+  await saveDBNow();
   res.json({ token, user: formatUserPublic(u) });
 });
 
-app.get('/api/me', authMiddleware, (req, res) => {
+app.get('/api/me', authMiddleware, async (req, res) => {
   req.user.lastSeenAt = new Date().toISOString();
   ensureSavedChat(req.user.id);
   saveDB();
   res.json({ user: formatUserPublic(req.user) });
 });
 
-app.post('/api/logout', authMiddleware, (req, res) => {
+app.post('/api/logout', authMiddleware, async (req, res) => {
   req.user.lastSeenAt = new Date().toISOString();
   delete db.sessions[req.token];
-  saveDB(db, true);
+  await saveDBNow();
   res.json({ ok: true });
 });
 
-app.patch('/api/profile', authMiddleware, (req, res) => {
+app.patch('/api/profile', authMiddleware, async (req, res) => {
   const { displayName, username, bio, password, hideOnline } = req.body;
   if (displayName !== undefined) {
     if (!String(displayName).trim()) return res.status(400).json({ error: 'Имя не может быть пустым' });
@@ -473,32 +479,28 @@ app.patch('/api/profile', authMiddleware, (req, res) => {
     req.user.password = String(password);
   }
   if (typeof hideOnline === 'boolean') req.user.hideOnline = hideOnline;
-  saveDB(db, true);
+  await saveDBNow();
   broadcastPresence();
   res.json({ user: formatUserPublic(req.user) });
 });
 
-// Поиск ТОЛЬКО существующих пользователей по введённому номеру или @username
 app.get('/api/users/search', authMiddleware, async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) return res.json({ users: [] });
 
+  await reloadFromStorage();
   const myContacts = new Set(db.contacts[req.user.id] || []);
-  let matched = db.users.filter((u) => u.id !== req.user.id && matchesUserSearch(u, q));
-
-  if (matched.length === 0 && pool) {
-    await reloadFromStorage().catch(() => {});
-    matched = db.users.filter((u) => u.id !== req.user.id && matchesUserSearch(u, q));
-  }
-
-  const users = matched.map((u) => ({
-    ...formatUserPublic(u),
-    isContact: myContacts.has(u.id),
-  }));
+  const users = db.users
+    .filter((u) => u.id !== req.user.id && matchesUserSearch(u, q))
+    .map((u) => ({
+      ...formatUserPublic(u),
+      isContact: myContacts.has(u.id),
+    }));
   res.json({ users });
 });
 
-app.get('/api/contacts', authMiddleware, (req, res) => {
+app.get('/api/contacts', authMiddleware, async (req, res) => {
+  await reloadFromStorage();
   const ids = db.contacts[req.user.id] || [];
   const contacts = ids
     .map((id) => db.users.find((u) => u.id === id))
@@ -508,22 +510,20 @@ app.get('/api/contacts', authMiddleware, (req, res) => {
 });
 
 app.post('/api/contacts', authMiddleware, async (req, res) => {
-  let target = findUserByIdentifier(req.body.identifier);
-  if (!target && pool) {
-    await reloadFromStorage().catch(() => {});
-    target = findUserByIdentifier(req.body.identifier);
-  }
+  await reloadFromStorage();
+  const target = findUserByIdentifier(req.body.identifier);
   if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
   if (target.id === req.user.id) return res.status(400).json({ error: 'Нельзя добавить себя' });
   db.contacts[req.user.id] = db.contacts[req.user.id] || [];
   if (!db.contacts[req.user.id].includes(target.id)) {
     db.contacts[req.user.id].push(target.id);
-    saveDB(db, true);
+    await saveDBNow();
   }
   res.json({ ok: true });
 });
 
-app.get('/api/chats', authMiddleware, (req, res) => {
+app.get('/api/chats', authMiddleware, async (req, res) => {
+  await reloadFromStorage();
   ensureSavedChat(req.user.id);
   const chats = db.chats
     .filter((c) => c.memberIds.includes(req.user.id))
@@ -538,7 +538,8 @@ app.get('/api/chats', authMiddleware, (req, res) => {
   res.json({ chats });
 });
 
-app.post('/api/chats/direct', authMiddleware, (req, res) => {
+app.post('/api/chats/direct', authMiddleware, async (req, res) => {
+  await reloadFromStorage();
   const { targetUserId } = req.body;
   if (targetUserId === req.user.id) {
     const saved = ensureSavedChat(req.user.id);
@@ -566,13 +567,14 @@ app.post('/api/chats/direct', authMiddleware, (req, res) => {
       unreadBy: {},
     };
     db.chats.push(chat);
-    saveDB(db, true);
+    await saveDBNow();
     sendToUser(targetUserId, { type: 'chat:updated' });
   }
   res.json({ chat: formatChatForUser(chat, req.user.id) });
 });
 
-app.post('/api/chats/group', authMiddleware, (req, res) => {
+app.post('/api/chats/group', authMiddleware, async (req, res) => {
+  await reloadFromStorage();
   const { title, type = 'group', members = [] } = req.body;
   if (!String(title || '').trim()) return res.status(400).json({ error: 'Введите название' });
   const memberIds = [req.user.id];
@@ -598,14 +600,15 @@ app.post('/api/chats/group', authMiddleware, (req, res) => {
     createdAt: new Date().toISOString(),
     isRead: true,
   });
-  saveDB(db, true);
+  await saveDBNow();
   for (const mid of memberIds) {
     if (mid !== req.user.id) sendToUser(mid, { type: 'chat:updated' });
   }
   res.json({ chat: formatChatForUser(chat, req.user.id) });
 });
 
-app.post('/api/chats/:chatId/members', authMiddleware, (req, res) => {
+app.post('/api/chats/:chatId/members', authMiddleware, async (req, res) => {
+  await reloadFromStorage();
   const chat = db.chats.find((c) => c.id === req.params.chatId);
   if (!chat) return res.status(404).json({ error: 'Чат не найден' });
   const target = findUserByIdentifier(req.body.identifier);
@@ -623,7 +626,7 @@ app.post('/api/chats/:chatId/members', authMiddleware, (req, res) => {
     isRead: true,
   };
   db.messages.push(sysMsg);
-  saveDB(db, true);
+  await saveDBNow();
   for (const mid of chat.memberIds) {
     sendToUser(mid, { type: 'chat:updated' });
     sendToUser(mid, {
@@ -635,7 +638,8 @@ app.post('/api/chats/:chatId/members', authMiddleware, (req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/api/chats/:chatId/messages', authMiddleware, (req, res) => {
+app.get('/api/chats/:chatId/messages', authMiddleware, async (req, res) => {
+  await reloadFromStorage();
   const chat = db.chats.find((c) => c.id === req.params.chatId && c.memberIds.includes(req.user.id));
   if (!chat) return res.status(404).json({ error: 'Чат не найден' });
   const limit = Number(req.query.limit) || 120;
@@ -646,7 +650,7 @@ app.get('/api/chats/:chatId/messages', authMiddleware, (req, res) => {
   res.json({ messages });
 });
 
-app.post('/api/chats/:chatId/read', authMiddleware, (req, res) => {
+app.post('/api/chats/:chatId/read', authMiddleware, async (req, res) => {
   const chat = db.chats.find((c) => c.id === req.params.chatId && c.memberIds.includes(req.user.id));
   if (!chat) return res.json({ ok: true });
   let changed = false;
@@ -693,7 +697,7 @@ wss.on('connection', (ws, req) => {
   ws.send(JSON.stringify({ type: 'auth-ok', onlineUserIds: getOnlineUserIds() }));
   broadcastPresence();
 
-  ws.on('message', (raw) => {
+  ws.on('message', async (raw) => {
     let data;
     try {
       data = JSON.parse(raw.toString());
