@@ -11,10 +11,6 @@ const DB_FILE = path.join(__dirname, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DATABASE_URL = process.env.DATABASE_URL || '';
 
-if (!fs.existsSync(PUBLIC_DIR)) {
-  fs.mkdirSync(PUBLIC_DIR, { recursive: true });
-}
-
 function createEmptyDB() {
   return {
     users: [],
@@ -306,13 +302,32 @@ function broadcastPresence() {
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '18mb' }));
-app.use(express.static(PUBLIC_DIR));
+
+// Автопоиск index.html в public/ или в корне репозитория
+const HTML_FILE = fs.existsSync(path.join(PUBLIC_DIR, 'index.html'))
+  ? path.join(PUBLIC_DIR, 'index.html')
+  : path.join(__dirname, 'index.html');
+
+if (fs.existsSync(PUBLIC_DIR)) {
+  app.use(express.static(PUBLIC_DIR));
+}
+app.use(express.static(__dirname));
+
+app.get('/', (req, res) => {
+  if (fs.existsSync(HTML_FILE)) {
+    return res.sendFile(HTML_FILE);
+  }
+  res
+    .status(404)
+    .send('Файл index.html не найден. Загрузите index.html в корень репозитория GitHub или в папку public/index.html');
+});
 
 app.get('/healthz', (req, res) => {
   res.status(200).json({
     ok: true,
     storage: pool ? 'postgresql' : 'local-json',
     usersCount: db.users.length,
+    htmlFound: fs.existsSync(HTML_FILE),
   });
 });
 
