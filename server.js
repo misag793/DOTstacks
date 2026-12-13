@@ -309,6 +309,37 @@ function broadcastPresence() {
   }
 }
 
+function buildIceServers() {
+  const servers = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+  ];
+
+  const envUrls = String(process.env.TURN_URLS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (envUrls.length > 0) {
+    const entry = { urls: envUrls };
+    if (process.env.TURN_USERNAME) entry.username = process.env.TURN_USERNAME;
+    if (process.env.TURN_CREDENTIAL) entry.credential = process.env.TURN_CREDENTIAL;
+    servers.push(entry);
+    return servers;
+  }
+
+  servers.push({
+    urls: [
+      'turn:openrelay.metered.ca:80',
+      'turn:openrelay.metered.ca:443',
+      'turn:openrelay.metered.ca:443?transport=tcp',
+    ],
+    username: 'openrelayproject',
+    credential: 'openrelayproject',
+  });
+
+  return servers;
+}
+
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '18mb' }));
@@ -345,21 +376,7 @@ app.get('/healthz', async (req, res) => {
 });
 
 app.get('/api/ice-servers', (req, res) => {
-  res.json({
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      {
-        urls: [
-          'turn:openrelay.metered.ca:80',
-          'turn:openrelay.metered.ca:443',
-          'turn:openrelay.metered.ca:443?transport=tcp',
-        ],
-        username: 'openrelayproject',
-        credential: 'openrelayproject',
-      },
-    ],
-  });
+  res.json({ iceServers: buildIceServers() });
 });
 
 async function authMiddleware(req, res, next) {
@@ -701,7 +718,6 @@ app.post('/api/chats/:chatId/read', authMiddleware, async (req, res) => {
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-// Heartbeat каждые 25 сек, чтобы Render / балансировщик не закрывал WS при простое
 const heartbeatInterval = setInterval(() => {
   wss.clients.forEach((client) => {
     if (client.isAlive === false) {
@@ -714,7 +730,7 @@ const heartbeatInterval = setInterval(() => {
   });
 }, 25000);
 
-wss.on('close', () => {
+server.on('close', () => {
   clearInterval(heartbeatInterval);
 });
 
