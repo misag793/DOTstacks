@@ -1,14 +1,3 @@
-Analyzed index.html:L1-620
-Analyzed messenger.css:L1-557
-Analyzed api.js:L1-64
-Analyzed socket.js:L1-81
-Analyzed app.js:L1-800
-Analyzed app.js:L801-1600
-Analyzed app.js:L1601-2255
-
-Ниже — единый HTML-файл со встроенными стилями и клиентской логикой (соответствует модулям [index.html](file:///C:/Users/Gigabyte/.gemini/antigravity/scratch/dotstax-messenger/public/index.html), [messenger.css](file:///C:/Users/Gigabyte/.gemini/antigravity/scratch/dotstax-messenger/public/css/messenger.css), [api.js](file:///C:/Users/Gigabyte/.gemini/antigravity/scratch/dotstax-messenger/public/js/api.js), [socket.js](file:///C:/Users/Gigabyte/.gemini/antigravity/scratch/dotstax-messenger/public/js/socket.js) и [app.js](file:///C:/Users/Gigabyte/.gemini/antigravity/scratch/dotstax-messenger/public/js/app.js)). Для работы авторизации, виртуальных номеров, БД и WebSocket-чатов запускайте сервер (`npm.cmd start` в `C:\Users\Gigabyte\.gemini\antigravity\scratch\dotstax-messenger`) и открывайте `http://localhost:3000`.
-
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -139,7 +128,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   font-weight:600;white-space:nowrap;
 }
 
-/* Авторизация */
 .auth{
   width:390px;max-width:94vw;border-radius:12px;padding:26px;
   display:flex;flex-direction:column;gap:12px;z-index:5;
@@ -162,13 +150,11 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   background:var(--tg-input);font-family:monospace;font-size:15px;font-weight:700;letter-spacing:3px;
 }
 
-/* Главное окно */
 .app{
   width:100vw;height:100vh;display:none;overflow:hidden;
   position:relative;transform:scale(var(--sc));transform-origin:center;
 }
 
-/* Левая колонка */
 .side{
   width:350px;max-width:42vw;height:100%;
   background:var(--tg-side);border-right:1px solid var(--tg-border);
@@ -259,7 +245,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 }
 .chat-row.on .badge-cnt{background:#fff;color:var(--tg-active)}
 
-/* Выдвижное меню */
 .drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.48);z-index:15;display:none}
 .drawer-bg.open{display:block}
 .drawer{
@@ -300,7 +285,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--tg-line);
 }
 
-/* Правая область чата */
 .main{
   flex:1;height:100%;background:var(--tg-bg);
   display:flex;flex-direction:column;min-width:0;position:relative;
@@ -402,7 +386,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   100%{box-shadow:none}
 }
 
-/* Полоса ответа / редактирования над полем ввода */
 .compose-banner{
   display:none;align-items:center;justify-content:space-between;gap:10px;
   padding:7px 14px;background:var(--tg-elev);border-bottom:1px solid var(--tg-line);
@@ -413,7 +396,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 .compose-banner-left b{display:block;color:var(--tg-accent-hi);font-size:12px}
 .compose-banner-left span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tg-muted)}
 
-/* Панель ввода и Giphy */
 .bar-wrap{position:relative;z-index:3;background:var(--tg-side);border-top:1px solid var(--tg-border)}
 .bar{min-height:52px;padding:6px 12px;display:flex;gap:6px;align-items:center}
 .bar .inp{background:transparent;border:none;padding:8px 10px}
@@ -446,7 +428,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 .gif-item img{width:100%;height:100%;object-fit:cover;display:block}
 .gif-foot{padding:5px 10px;font-size:11px;color:var(--tg-muted);border-top:1px solid var(--tg-line);display:flex;justify-content:space-between}
 
-/* Панель «Информация» */
 .info-pane{
   width:320px;height:100%;background:var(--tg-side);
   border-left:1px solid var(--tg-border);
@@ -503,7 +484,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 }
 .chip button{border:none;background:none;color:inherit;cursor:pointer;font-weight:700}
 
-/* Модальные окна */
 .mod{
   position:fixed;inset:0;background:rgba(0,0,0,.58);
   display:none;align-items:center;justify-content:center;
@@ -577,7 +557,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
 </head>
 <body>
 
-<!-- АВТОРИЗАЦИЯ / ВИРТУАЛЬНЫЕ НОМЕРА -->
 <div id="auth" class="panel auth">
   <div class="auth-title">DOTstax</div>
   <div class="auth-sub">Мессенджер с внутренними виртуальными номерами</div>
@@ -620,7 +599,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- ОСНОВНОЙ ДВУХПАНЕЛЬНЫЙ ИНТЕРФЕЙС -->
 <div id="app" class="app">
   <aside class="side">
     <div class="top-bar">
@@ -657,7 +635,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     </div>
     <div id="ul" class="list" style="flex:0.8 1 auto;max-height:26%"></div>
 
-    <!-- Боковое меню -->
     <div id="drawerBackdrop" class="drawer-bg"></div>
     <nav id="tgDrawer" class="drawer">
       <div class="drawer-head">
@@ -739,7 +716,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     </nav>
   </aside>
 
-  <!-- ПРАВАЯ ОБЛАСТЬ ЧАТА -->
   <section class="main">
     <div id="chatBgLayer" class="bg-tg-default"></div>
 
@@ -826,7 +802,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
     </div>
   </section>
 
-  <!-- ПАНЕЛЬ ИНФОРМАЦИИ (ПРОФИЛЬ / КОНТАКТ / ГРУППА) -->
   <aside id="infoPane" class="info-pane">
     <div class="info-top">
       <div style="display:flex;align-items:center;gap:10px">
@@ -925,7 +900,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </aside>
 </div>
 
-<!-- НАСТРОЙКИ -->
 <div id="sm" class="mod">
   <div class="panel box">
     <div class="box-head">
@@ -1044,7 +1018,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- ПРОФИЛЬ -->
 <div id="pm" class="mod">
   <div class="panel box" style="width:400px">
     <div class="box-head">
@@ -1067,7 +1040,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- КОНТАКТЫ -->
 <div id="dbm" class="mod">
   <div class="panel box" style="width:460px">
     <div class="box-head">
@@ -1086,7 +1058,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- СОЗДАТЬ ГРУППУ / КАНАЛ -->
 <div id="newChatMod" class="mod">
   <div class="panel box" style="width:420px">
     <div class="box-head">
@@ -1106,7 +1077,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- ПЕРЕСЫЛКА СООБЩЕНИЯ -->
 <div id="forwardMod" class="mod">
   <div class="panel box" style="width:390px">
     <div class="box-head">
@@ -1119,7 +1089,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- УДАЛЕНИЕ СООБЩЕНИЯ -->
 <div id="deleteMod" class="mod">
   <div class="panel box" style="width:340px">
     <div class="box-head">
@@ -1136,7 +1105,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- ЗВОНОК -->
 <div id="callMod" class="mod">
   <div class="panel box call-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -1166,7 +1134,6 @@ svg.tg-ico-lg{width:24px;height:24px;stroke-width:1.7}
   </div>
 </div>
 
-<!-- КАМЕРА И ВИДЕОСООБЩЕНИЯ -->
 <div id="mediaMod" class="mod">
   <div class="panel box" style="width:350px;text-align:center">
     <div class="box-head">
@@ -3570,4 +3537,3 @@ boot();
 </script>
 </body>
 </html>
-```
