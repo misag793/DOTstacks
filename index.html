@@ -474,7 +474,6 @@ body.no-snow #snowCanvas{display:none}
   <div id="reg" style="display:none;flex-direction:column;gap:9px">
     <input id="rn" class="inp" placeholder="Имя"/>
     <input id="ru" class="inp" placeholder="@username (латиница, _)" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_@]/g,'')"/>
-    <input id="rph" class="inp" placeholder="Номер +666... (необязательно)" oninput="this.value=formatDotPhoneInput(this.value)"/>
     <input id="re" class="inp" type="email" placeholder="Почта (name@mail.com)"/>
   </div>
   <input id="al" class="inp" placeholder="Логин"/>
@@ -497,7 +496,7 @@ body.no-snow #snowCanvas{display:none}
       </button>
       <div id="srWrap" class="search-wrap">
         <span style="color:var(--tg-muted);font-size:13px">🔍</span>
-        <input id="sr" class="search-inp" placeholder="Поиск по @ или +666" autocomplete="off"/>
+        <input id="sr" class="search-inp" placeholder="Поиск" autocomplete="off"/>
         <button id="srBtn" class="sr-btn" type="button">Найти</button>
       </div>
       <button id="favQuickBtn" class="ib" type="button" title="Избранное">🔖</button>
@@ -514,7 +513,7 @@ body.no-snow #snowCanvas{display:none}
     <div id="ol" class="list" style="flex:0 1 auto;max-height:22%"></div>
 
     <div class="sec">
-      <span>Пользователи (@ / +666)</span>
+      <span>Пользователи (@username)</span>
     </div>
     <div id="ul" class="list" style="flex:0.8 1 auto;max-height:28%"></div>
 
@@ -535,7 +534,6 @@ body.no-snow #snowCanvas{display:none}
             <span id="profileBadgeChip" class="pill" style="background:rgba(0,0,0,.3);color:#fff">VIP</span>
           </div>
           <div id="us" style="font-size:12.5px;opacity:.85">@user</div>
-          <div id="uph" style="font-size:12px;opacity:.78;margin-top:1px">+6660000001</div>
         </div>
         <div class="drawer-meta">
           <span id="drawerStatusBtn" class="status-link">Установить эмодзи-статус</span>
@@ -574,7 +572,7 @@ body.no-snow #snowCanvas{display:none}
 
       <div class="drawer-foot">
         <span>DOTstax Desktop</span>
-        <span>v4.4 • +666</span>
+        <span>v4.3</span>
       </div>
     </nav>
   </aside>
@@ -623,7 +621,7 @@ body.no-snow #snowCanvas{display:none}
       <button class="ib" type="button" id="smCloseBtn">✕</button>
     </div>
 
-    <div class="sitem" id="smProfileRow"><span>👤 Изменить профиль и номер +666</span><span>›</span></div>
+    <div class="sitem" id="smProfileRow"><span>👤 Изменить профиль</span><span>›</span></div>
 
     <div class="sitem" id="smNotifRow">
       <span>🔔 Уведомления и рингтон</span>
@@ -806,10 +804,8 @@ body.no-snow #snowCanvas{display:none}
     </div>
     <label style="font-size:12px;color:var(--tg-muted)">Имя</label>
     <input id="pn" class="inp" placeholder="Имя"/>
-    <label style="font-size:12px;color:var(--tg-muted)">Юзернейм (@username — 1 человек = 1 юзернейм)</label>
+    <label style="font-size:12px;color:var(--tg-muted)">Юзернейм (@username)</label>
     <input id="pu" class="inp" placeholder="@username" oninput="this.value=this.value.replace(/[^a-zA-Z0-9_@]/g,'')"/>
-    <label style="font-size:12px;color:var(--tg-muted)">Внутренний номер (+666 — 1 человек = 1 номер)</label>
-    <input id="pph" class="inp" placeholder="+6661234567" oninput="this.value=formatDotPhoneInput(this.value)"/>
     <label style="font-size:12px;color:var(--tg-muted)">Почта</label>
     <input id="pe" class="inp" type="email" placeholder="name@mail.com"/>
     <label style="font-size:12px;color:var(--tg-muted)">Новый пароль</label>
@@ -827,7 +823,7 @@ body.no-snow #snowCanvas{display:none}
       <b>Контакты и база пользователей</b>
       <button class="ib" type="button" id="dbmCloseBtn">✕</button>
     </div>
-    <input id="dbSr" class="inp" placeholder="Поиск по @username, +666 или имени..."/>
+    <input id="dbSr" class="inp" placeholder="Поиск по @username или имени..."/>
     <div id="dbList" style="display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow-y:auto"></div>
     <div style="display:flex;gap:8px">
       <button id="expBtn" class="btn" type="button" style="flex:1">Экспорт JSON</button>
@@ -890,7 +886,7 @@ body.no-snow #snowCanvas{display:none}
 const DB_KEY="dotstax_users_db_v4",KC="ds_cur_v4",KM="ds_mail_cfg",KW="ds_ws_url",KCU="ds_custom_v4";
 let isR=0,me=null,cid=1,peerWsId=null,myWsId=null,ws=null,onlineUsers=[],serverDirectory=[],remoteMatches=[],pc=null,localAudio=null,callPeerId=null,ac=null,analyser=null,lvlRaf=null;
 let pendingUser=null,pendingCode="",callSec=0,callInt=null,muted=0,speakerOn=1,stream=null,recorder=null,chunks=[],dbCache=null,userIndex=[],srTimer=null,listRaf=null,lastEmptyQueryKey="";
-let incomingOffer=null,ringAudioCtx=null,ringInterval=null,isIncomingState=false,wallpaperData="",pendingIce=[];
+let incomingOffer=null,ringAudioCtx=null,ringInterval=null,isIncomingState=false,wallpaperData="";
 
 const DEFAULT_GIFTS = [
   {id:"g1",icon:"💎",name:"Crystal Heart",rarity:"Rare",edition:"#0014 / #0250",from:"@alex_dev",msg:"С запуском DOTstax!",pinned:true,hidden:false},
@@ -950,57 +946,6 @@ const UI_PRESETS = {
   }
   requestAnimationFrame(step);
 })();
-
-/* ВНУТРЕННИЕ НОМЕРА +666 (1 ЧЕЛОВЕК = 1 НОМЕР ТОЛЬКО ВНУТРИ САЙТА) */
-function formatDotPhoneInput(val){
-  const digits=String(val||"").replace(/\D/g,"");
-  if(!digits)return "";
-  const tail=digits.startsWith("666")?digits.slice(3):digits;
-  return "+666"+tail.slice(0,10);
-}
-function hashSeed(str){
-  let h=2166136261;
-  const s=String(str||"user");
-  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
-  return Math.abs(h);
-}
-function makeDefaultDotPhone(seed,takenSet=null){
-  const base=String(hashSeed(seed)%9000000+1000000);
-  let cand="+666"+base;
-  if(!takenSet)return cand;
-  let step=1;
-  while(takenSet.has(cand)){
-    cand="+666"+String((Number(base)+step)%9000000+1000000);
-    step++;
-  }
-  return cand;
-}
-function parseDotPhone(raw,fallbackSeed="user",takenSet=null){
-  const digits=String(raw||"").replace(/\D/g,"");
-  if(!digits)return makeDefaultDotPhone(fallbackSeed,takenSet);
-  const tail=(digits.startsWith("666")?digits.slice(3):digits).slice(0,10);
-  if(tail.length<4)return makeDefaultDotPhone(fallbackSeed,takenSet);
-  return "+666"+tail;
-}
-function normPhone(p){
-  const digits=String(p||"").replace(/\D/g,"");
-  if(!digits)return "";
-  const tail=(digits.startsWith("666")?digits.slice(3):digits).slice(0,10);
-  return tail?"+666"+tail:"";
-}
-function isPhoneTaken(phone,excludeLogin=null){
-  const np=normPhone(phone);
-  if(!np)return false;
-  const localTaken=Object.values(loadDB()).some(x=>x.l!==excludeLogin&&normPhone(x.phone)===np);
-  if(localTaken)return true;
-  const myH=me?normQuery(parseHandle(me.u,me.l)):"";
-  const remoteTaken=[...onlineUsers,...serverDirectory,...remoteMatches].some(u=>{
-    const uh=normQuery(parseHandle(u.user,u.login||u.id));
-    if(myH&&uh===myH)return false;
-    return normPhone(u.phone)===np;
-  });
-  return remoteTaken;
-}
 
 /* БОКОВОЕ МЕНЮ (DRAWER) */
 function openDrawer(){
@@ -1392,7 +1337,7 @@ function saveMailCfg(){localStorage.setItem(KM,JSON.stringify({pub:ejsPub.value.
 ejsPub.oninput=saveMailCfg;ejsSrv.oninput=saveMailCfg;ejsTpl.oninput=saveMailCfg;
 (()=>{const c=getMailCfg();if(c.pub)ejsPub.value=c.pub;if(c.srv)ejsSrv.value=c.srv;if(c.tpl)ejsTpl.value=c.tpl})();
 
-/* БАЗА ПОЛЬЗОВАТЕЛЕЙ, @USERNAME И НОМЕРА +666 */
+/* БАЗА ПОЛЬЗОВАТЕЛЕЙ И @USERNAME */
 function normQuery(q){return (q||"").trim().toLowerCase().replace(/^@+/,"")}
 function isSelfHandle(handle){if(!me)return false;return normQuery(handle)===normQuery(parseHandle(me.u,me.l))}
 function parseHandle(u,fallback="user"){
@@ -1402,20 +1347,12 @@ function parseHandle(u,fallback="user"){
 }
 function dedupeSingleOwnerByHandle(dbObj){
   const seenOwners=new Set();
-  const seenPhones=new Set();
   const entries=Object.entries(dbObj);
   const ordered=me?entries.sort(([kA],[kB])=>(kA===me.l?-1:kB===me.l?1:0)):entries;
   ordered.forEach(([k,u])=>{
     const h=normQuery(parseHandle(u.u,u.l||k));
-    if(!seenOwners.has(h)){
-      seenOwners.add(h);
-      u.u="@"+h;
-      const ph=parseDotPhone(u.phone,u.l||k,seenPhones);
-      seenPhones.add(ph);
-      u.phone=ph;
-    }else{
-      delete dbObj[k];
-    }
+    if(!seenOwners.has(h)){seenOwners.add(h);u.u="@"+h}
+    else{delete dbObj[k]}
   });
   return dbObj;
 }
@@ -1425,7 +1362,6 @@ function isHandleTaken(handle,excludeLogin=null){
 }
 function ensureBot(u){
   u.u=parseHandle(u.u,u.l);
-  u.phone=parseDotPhone(u.phone,u.l);
   if(!u.ch)u.ch=[];
   if(!u.ch.some(x=>x.id===999))u.ch.unshift({id:999,n:"DOTstax Sessions Bot",m:[{type:"text",t:"Бот активных сеансов DOTstax. Команда: /sessions",o:0}]});
   return u;
@@ -1435,99 +1371,51 @@ function rebuildIndex(){
   const byHandle=new Map();
   vals.forEach(u=>{
     const h=parseHandle(u.u,u.l),key=normQuery(h);
-    const ph=parseDotPhone(u.phone,u.l);
-    if(!byHandle.has(key))byHandle.set(key,{ref:u,key:`${key} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()} ${ph}`,handle:h,phone:ph,name:u.n||h,login:u.l,isSelf:Boolean(me&&u.l===me.l)});
+    if(!byHandle.has(key))byHandle.set(key,{ref:u,key:`${key} ${(u.n||"").toLowerCase()} ${(u.l||"").toLowerCase()}`,handle:h,name:u.n||h,login:u.l,isSelf:Boolean(me&&u.l===me.l)});
   });
   userIndex=Array.from(byHandle.values());
 }
 function loadDB(){
   if(dbCache)return dbCache;
   let db=JSON.parse(localStorage.getItem(DB_KEY)||"null");
-  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",phone:"+6660000001",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})}}
+  if(!db){db={admin:ensureBot({l:"admin",p:"1234",n:"Admin",u:"@admin",email:"admin@dotstax.local",sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]})}}
   Object.values(db).forEach(ensureBot);
   dedupeSingleOwnerByHandle(db);
   localStorage.setItem(DB_KEY,JSON.stringify(db));
   dbCache=db;rebuildIndex();return dbCache;
 }
 const saveDB=d=>{dedupeSingleOwnerByHandle(d);dbCache=d;lastEmptyQueryKey="";localStorage.setItem(DB_KEY,JSON.stringify(d));rebuildIndex()};
-function sv(){if(!me)return;ensureBot(me);const db=loadDB();db[me.l]=me;saveDB(db)}
-function sendWsAuth(){
-  if(!me||!ws||ws.readyState!==1)return;
-  me.u=parseHandle(me.u,me.l);
-  me.phone=parseDotPhone(me.phone,me.l);
-  ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u,phone:me.phone,login:me.l}));
-}
-function requestServerSearch(rawQ){
-  const q=normQuery(rawQ);
-  if(!q||!ws||ws.readyState!==1)return;
-  ws.send(JSON.stringify({type:"search-user",query:q}));
-}
+function sv(){if(!me)return;ensureBot(me);saveDB({[me.l]:me})}
+function sendWsAuth(){if(!me||!ws||ws.readyState!==1)return;me.u=parseHandle(me.u,me.l);ws.send(JSON.stringify({type:"auth",name:me.n,user:me.u,login:me.l}))}
+function requestServerSearch(rawQ){const q=normQuery(rawQ);if(!q||!ws||ws.readyState!==1)return;ws.send(JSON.stringify({type:"search-user",query:q}))}
 
 function syncOnlineHandles(){
   if(!me)return;
   const onByHandle=new Map();
-  const phoneByHandle=new Map();
-  [...onlineUsers,...serverDirectory,...remoteMatches].forEach(u=>{
-    const h=parseHandle(u.user,u.login||u.id),key=normQuery(h);
-    if(u.phone)phoneByHandle.set(key,parseDotPhone(u.phone,key));
-  });
-  onlineUsers.forEach(u=>{
-    const h=parseHandle(u.user,u.login||u.id),key=normQuery(h);
-    u.handle=h;
-    if(!onByHandle.has(key))onByHandle.set(key,u.id);
-  });
+  onlineUsers.forEach(u=>{const h=parseHandle(u.user,u.login||u.id),key=normQuery(h);u.handle=h;if(!onByHandle.has(key))onByHandle.set(key,u.id)});
   let changed=false;
-  me.ch.forEach(c=>{
-    if(c.peerHandle){
-      const key=normQuery(c.peerHandle);
-      const freshId=onByHandle.get(key)||null;
-      const freshPhone=phoneByHandle.get(key)||c.peerPhone||"";
-      if(c.peerId!==freshId||c.peerPhone!==freshPhone){
-        c.peerId=freshId;
-        c.peerPhone=freshPhone;
-        changed=true;
-      }
-    }
-  });
+  me.ch.forEach(c=>{if(c.peerHandle){const freshId=onByHandle.get(normQuery(c.peerHandle))||null;if(c.peerId!==freshId){c.peerId=freshId;changed=true}}});
   if(changed)sv();
 }
-function getSingleOwnerForHandle(handleOrPhone,wsId=null){
-  const q=normQuery(handleOrPhone);
-  const qPh=normPhone(handleOrPhone);
-  if(!q&&!qPh)return null;
-  if(me&&(isSelfHandle(q)||(qPh&&normPhone(me.phone)===qPh)))return {handle:parseHandle(me.u,me.l),phone:parseDotPhone(me.phone,me.l),name:me.n||me.u,wsId:null,isSelf:true};
-
-  const matchEntry=(u)=>{
-    const uh=normQuery(parseHandle(u.user||u.handle,u.login||u.id));
-    const up=normPhone(u.phone);
-    return (q&&uh===q)||(qPh&&up&&up===qPh);
-  };
-
-  const onHit=onlineUsers.find(u=>(wsId&&u.id===wsId)||matchEntry(u));
-  if(onHit){
-    const h=parseHandle(onHit.user,onHit.id);
-    return {handle:h,phone:parseDotPhone(onHit.phone,h),name:onHit.name||h,wsId:onHit.id,isSelf:false};
-  }
-  const remHit=remoteMatches.find(matchEntry);
-  if(remHit){
-    const h=parseHandle(remHit.user,remHit.login||remHit.id);
-    return {handle:h,phone:parseDotPhone(remHit.phone,h),name:remHit.name||h,wsId:remHit.id||null,isSelf:false};
-  }
-  const dirHit=serverDirectory.find(matchEntry);
-  if(dirHit){
-    const h=parseHandle(dirHit.user,dirHit.login||dirHit.id);
-    return {handle:h,phone:parseDotPhone(dirHit.phone,h),name:dirHit.name||h,wsId:dirHit.id||null,isSelf:false};
-  }
-  const localHit=userIndex.find(it=>(q&&normQuery(it.handle)===q)||(qPh&&normPhone(it.phone)===qPh));
-  if(localHit)return {handle:localHit.handle,phone:localHit.phone,name:localHit.name||localHit.handle,wsId:null,isSelf:localHit.login===me?.l};
-  const chatHit=me?.ch?.find(c=>(c.peerHandle&&normQuery(c.peerHandle)===q)||(qPh&&c.peerPhone&&normPhone(c.peerPhone)===qPh));
-  if(chatHit)return {handle:chatHit.peerHandle,phone:chatHit.peerPhone||"",name:chatHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||chatHit.peerHandle,wsId:chatHit.peerId||null,isSelf:false};
+function getSingleOwnerForHandle(handle,wsId=null){
+  const q=normQuery(handle);if(!q)return null;
+  if(me&&isSelfHandle(q))return {handle:"@"+q,name:me.n||"@"+q,wsId:null,isSelf:true};
+  const onHit=onlineUsers.find(u=>(wsId&&u.id===wsId)||normQuery(parseHandle(u.user,u.id))===q);
+  if(onHit)return {handle:"@"+q,name:onHit.name||"@"+q,wsId:onHit.id,isSelf:false};
+  const remHit=remoteMatches.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
+  if(remHit)return {handle:"@"+q,name:remHit.name||"@"+q,wsId:remHit.id||null,isSelf:false};
+  const dirHit=serverDirectory.find(u=>normQuery(parseHandle(u.user,u.login||u.id))===q);
+  if(dirHit)return {handle:"@"+q,name:dirHit.name||"@"+q,wsId:dirHit.id||null,isSelf:false};
+  const localHit=userIndex.find(it=>normQuery(it.handle)===q);
+  if(localHit)return {handle:"@"+q,name:localHit.name||"@"+q,wsId:null,isSelf:localHit.login===me?.l};
+  const chatHit=me?.ch?.find(c=>c.peerHandle&&normQuery(c.peerHandle)===q);
+  if(chatHit)return {handle:"@"+q,name:chatHit.n.replace(/\s*\(@[^)]+\)\s*$/,"")||"@"+q,wsId:chatHit.peerId||null,isSelf:false};
   return null;
 }
 function canMessageOrCallChat(chatObj){
   if(!chatObj)return false;
   if(chatObj.id===999||chatObj.id===1||chatObj.customRoom)return true;
-  if(chatObj.peerHandle||chatObj.peerPhone)return Boolean(getSingleOwnerForHandle(chatObj.peerHandle||chatObj.peerPhone,chatObj.peerId));
+  if(chatObj.peerHandle)return Boolean(getSingleOwnerForHandle(chatObj.peerHandle,chatObj.peerId));
   return true;
 }
 
@@ -1559,7 +1447,7 @@ go.onclick=async()=>{
   const db=loadDB();
   if(pendingUser){
     if(otpInp.value.trim()!==pendingCode)return err.textContent="Неверный 6-значный код";
-    const u=ensureBot(db[pendingUser]);recordSession(u);db[u.l]=u;saveDB(db);
+    const u=ensureBot(db[pendingUser]);recordSession(u);saveDB({[u.l]:u});
     err.textContent="";localStorage.setItem(KC,u.l);resetAuthOtp();boot();return;
   }
   const l=al.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,""),p=ap.value;
@@ -1571,14 +1459,7 @@ go.onclick=async()=>{
     if(rawHandle&&rawHandle.length<3)return err.textContent="@username минимум 3 символа";
     const un=parseHandle(rawHandle||l,l);
     if(isHandleTaken(un,null))return err.textContent=`Юзернейм ${un} уже занят`;
-
-    const rawPhoneInput=rph.value.trim();
-    if(rawPhoneInput&&normPhone(rawPhoneInput).length<8)return err.textContent="Номер +666 должен содержать минимум 4 цифры после +666";
-    const takenPhones=new Set(Object.values(db).map(x=>normPhone(x.phone)));
-    const uphVal=rawPhoneInput?normPhone(rawPhoneInput):makeDefaultDotPhone(l,takenPhones);
-    if(isPhoneTaken(uphVal,null))return err.textContent=`Номер ${uphVal} уже занят другим пользователем`;
-
-    db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,phone:uphVal,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
+    db[l]=ensureBot({l,p,n:rn.value.trim()||un,u:un,email:em,sessions:[],created:new Date().toLocaleDateString("ru-RU"),ch:[{id:1,n:"Избранное",m:[{type:"text",t:"Добро пожаловать в DOTstax!",o:1}]}]});
     saveDB(db);
   }else if(!db[l]||db[l].p!==p)return err.textContent="Неверный логин или пароль";
   const u=ensureBot(db[l]);
@@ -1597,7 +1478,7 @@ function boot(){
   loadCust();
   const l=localStorage.getItem(KC),db=loadDB();
   if(!l||!db[l]){auth.style.display="flex";app.style.display="none";return}
-  me=ensureBot(db[l]);db[me.l]=me;saveDB(db);cid=me.ch[0]?.id||999;
+  me=ensureBot(db[l]);saveDB({[me.l]:me});cid=me.ch[0]?.id||999;
   auth.style.display="none";app.style.display="flex";
   draw();connectWs();
 }
@@ -1612,34 +1493,366 @@ function connectWs(){
     ws.onmessage=async ev=>{
       const d=JSON.parse(ev.data);
       if(d.type==="hello")myWsId=d.id;
-      else if(d.type==="auth-error"){
-        alert(d.message||"Имя или номер +666 уже заняты на сервере");
-      }else if(d.type==="users"){
-        onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);
-        serverDirectory=(d.directory||[]);
-        lastEmptyQueryKey="";
-        syncOnlineHandles();
-        scheduleLists();
-        drawMsgs();
-      }else if(d.type==="search-result"){
-        remoteMatches=(d.matches||[]);
-        lastEmptyQueryKey="";
-        scheduleLists();
-      }else if(d.type==="chat"){
+      else if(d.type==="users"){onlineUsers=(d.users||[]).filter(u=>u.id!==myWsId);serverDirectory=(d.directory||[]);lastEmptyQueryKey="";syncOnlineHandles();scheduleLists()}
+      else if(d.type==="search-result"){remoteMatches=(d.matches||[]);lastEmptyQueryKey="";scheduleLists()}
+      else if(d.type==="chat"){
         const handle=parseHandle(d.fromUser,d.from);
-        const ph=d.fromPhone?parseDotPhone(d.fromPhone,handle):"";
         let dm=me.ch.find(c=>c.peerHandle===handle);
-        if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,peerHandle:handle,peerPhone:ph,n:`${d.fromName||handle} (${handle})`,m:[]};me.ch.push(dm)}
-        dm.peerId=d.from;dm.peerHandle=handle;if(ph)dm.peerPhone=ph;
+        if(!dm){dm={id:Date.now()+Math.random(),peerId:d.from,peerHandle:handle,n:`${d.fromName||handle} (${handle})`,m:[]};me.ch.push(dm)}
+        dm.peerId=d.from;dm.peerHandle=handle;
         dm.m.push({type:d.msgType||"text",t:d.text||"",src:d.src||"",o:0,ts:new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})});
         sv();draw();
-      }else if(d.type==="call-offer"){
-        showIncomingCall(d);
-      }else if(d.type==="call-answer"&&pc){
-        stopRingtone();
-        await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
-        await flushPendingIce();
-        callSt.textContent="Связь HD активна";
-        startCallTimer();
-      }else if(d.type==="ice"&&d.cand){
-        if(pc&&pc.remoteDescription&&
+      }else if(d.type==="call-offer")showIncomingCall(d)
+      else if(d.type==="call-answer"&&pc){stopRingtone();await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));callSt.textContent="Связь HD активна";startCallTimer()}
+      else if(d.type==="ice"&&pc&&d.cand){try{await pc.addIceCandidate(new RTCIceCandidate(d.cand))}catch(_){}}
+      else if(d.type==="call-end")endCallUI(false)
+    };
+  }catch(_){
+    setWsStatusUI(false);
+  }
+}
+
+function openDmByHandle(handle,displayName,wsId=null,isSelf=false){
+  const owner=getSingleOwnerForHandle(handle,wsId);if(!owner&&!isSelf)return;
+  const h=owner?.handle||parseHandle(handle);
+  if(isSelf||owner?.isSelf){cid=1;peerWsId=null;app.classList.add("chat-open");draw();return}
+  const resolvedWsId=owner?.wsId||null;
+  const nameToUse=displayName&&!displayName.startsWith("@")?displayName:(owner?.name||h);
+  const label=nameToUse&&!nameToUse.startsWith("@")?`${nameToUse} (${h})`:h;
+  let dm=me.ch.find(c=>c.peerHandle===h);
+  if(!dm){dm={id:Date.now()+Math.random(),peerId:resolvedWsId,peerHandle:h,n:label,m:[]};me.ch.push(dm);sv()}
+  else{dm.peerHandle=h;dm.peerId=resolvedWsId;sv()}
+  cid=dm.id;peerWsId=dm.peerId||null;
+  app.classList.add("chat-open");
+  draw();
+}
+
+function scheduleLists(){if(listRaf)return;listRaf=requestAnimationFrame(()=>{listRaf=null;drawLists()})}
+function drawLists(){
+  if(!me)return;loadDB();
+  const rawVal=sr.value.trim();srBtn.classList.toggle("show",rawVal.length>0);
+  const q=normQuery(rawVal),onlineMap=new Map(),f2=document.createDocumentFragment();let onShown=0;
+  onlineUsers.forEach(u=>{
+    const h=parseHandle(u.user,u.id),key=normQuery(h);if(onlineMap.has(key))return;onlineMap.set(key,u.id);
+    if(q&&!u.name.toLowerCase().includes(q)&&!key.includes(q))return;onShown++;
+    const d=document.createElement("div");d.className="row"+(peerWsId===u.id?" on":"");
+    d.innerHTML=`<div class="av-wrap sm"><div class="av" style="background:#2e7d5b">${u.name.slice(0,2).toUpperCase()}</div></div><div class="row-body"><div class="row-top"><span class="row-title">${u.name} <span class="row-handle">${h}</span></span><span class="row-time" style="color:#4ade80">в сети</span></div><div class="row-bot"><span class="row-sub">Открыть диалог</span></div></div>`;
+    d.onclick=()=>openDmByHandle(h,u.name,u.id,false);f2.appendChild(d);
+  });
+  onCnt.textContent=onShown;ol.replaceChildren(f2);
+
+  const merged=new Map(),myH=parseHandle(me.u,me.l);
+  merged.set(normQuery(myH),{handle:myH,name:me.n||myH,wsId:null,isSelf:true});
+  for(let i=0;i<userIndex.length;i++){const it=userIndex[i],key=normQuery(it.handle);if(!merged.has(key))merged.set(key,{handle:it.handle,name:it.name,wsId:onlineMap.get(key)||null,isSelf:Boolean(it.isSelf)})}
+  [...serverDirectory,...remoteMatches].forEach(u=>{const h=parseHandle(u.user,u.login||u.id),key=normQuery(h);if(!merged.has(key))merged.set(key,{handle:h,name:u.name||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)})});
+  me.ch.forEach(c=>{if(!c.peerHandle)return;const h=parseHandle(c.peerHandle),key=normQuery(h);if(!merged.has(key))merged.set(key,{handle:h,name:c.n.replace(/\s*\(@[^)]+\)\s*$/,"")||h,wsId:onlineMap.get(key)||null,isSelf:key===normQuery(myH)})});
+
+  const foundItems=[];merged.forEach(item=>{const hay=`${normQuery(item.handle)} ${String(item.name||"").toLowerCase()}`;if(!q||hay.includes(q))foundItems.push(item)});
+  const f1=document.createDocumentFragment();
+  me.ch.forEach(c=>{
+    if(q&&!c.n.toLowerCase().includes(q)&&!normQuery(c.peerHandle||"").includes(q))return;
+    const last=c.m.at(-1);
+    const prev=!last?"Нет сообщений":last.type==="img"?"Фотография":last.type==="circle"?"Видеокружочек":last.t.split("\n")[0];
+    const timeStr=last?.ts||"";
+    const cnt=c.m.length;
+    const avInner=c.id===1?"🔖":c.id===999?"🤖":c.n.slice(0,2).toUpperCase();
+    const avBg=c.id===1?"#3390ec":c.id===999?"#5c6bc0":"#3b88c3";
+    const d=document.createElement("div");d.className="row"+(c.id===cid?" on":"");
+    d.innerHTML=`<div class="av-wrap"><div class="av" style="background:${avBg}">${avInner}</div></div><div class="row-body"><div class="row-top"><span class="row-title">${c.n}</span><span class="row-time">${timeStr}</span></div><div class="row-bot"><span class="row-sub">${prev}</span>${cnt?`<span class="badge-cnt">${cnt}</span>`:""}</div></div>`;
+    d.onclick=()=>{cid=c.id;peerWsId=c.peerId||null;app.classList.add("chat-open");draw()};f1.appendChild(d);
+  });
+  cl.replaceChildren(f1);
+
+  const f3=document.createDocumentFragment();
+  if(q&&!foundItems.length){
+    const emptyKey=`${q}|${onlineUsers.length}|${serverDirectory.length}|${remoteMatches.length}`;
+    if(lastEmptyQueryKey!==emptyKey){lastEmptyQueryKey=emptyKey;const d=document.createElement("div");d.className="row";d.style.opacity=".65";d.innerHTML=`<div class="av-wrap sm"><div class="av">?</div></div><div class="row-body"><span class="row-title">Ничего не найдено</span><span class="row-sub">Проверьте @username</span></div>`;f3.appendChild(d);ul.replaceChildren(f3)}
+  }else{
+    lastEmptyQueryKey="";
+    foundItems.forEach(item=>{
+      const d=document.createElement("div");d.className="row";
+      const st=item.isSelf?"Избранное":(item.wsId?"в сети":"написать сообщение");
+      d.innerHTML=`<div class="av-wrap sm"><div class="av">${item.name.slice(0,2).toUpperCase()}</div></div><div class="row-body"><div class="row-top"><span class="row-title">${item.name} <span class="row-handle">${item.handle}</span></span></div><div class="row-bot"><span class="row-sub">${st}</span></div></div>`;
+      d.onclick=()=>openDmByHandle(item.handle,item.name,item.wsId,item.isSelf);f3.appendChild(d);
+    });
+    ul.replaceChildren(f3);
+  }
+}
+
+function drawMsgs(){
+  const a=me.ch.find(c=>c.id===cid)||me.ch[0];if(!a)return;
+  cid=a.id;peerWsId=a.peerId||null;
+  ct.textContent=a.n;
+  chatSubStatus.textContent=a.id===1?"сохранённые сообщения":a.id===999?"бот сеансов • команда /sessions":(a.peerHandle?`аккаунт ${a.peerHandle}`:"личный чат");
+
+  if(!a.m.length){
+    ml.classList.add("is-empty");
+    ml.innerHTML=`<div class="empty-pill">Выберите, кому хотели бы написать</div>`;
+    return;
+  }
+  ml.classList.remove("is-empty");
+  const frag=document.createDocumentFragment();
+  a.m.forEach(x=>{
+    const m=document.createElement("div");m.className="msg "+(x.o?"out":"in");
+    if(x.type==="img"){
+      const im=document.createElement("img");im.src=x.src;im.className="mimg";im.onclick=()=>window.open(x.src,"_blank");m.appendChild(im);
+      if(x.t){const cap=document.createElement("div");cap.style.marginTop="5px";cap.textContent=x.t;m.appendChild(cap)}
+    }else if(x.type==="circle"){
+      const v=document.createElement("video");v.src=x.src;v.className="circle-vid";v.controls=true;v.autoplay=true;v.loop=true;v.playsInline=true;m.appendChild(v);
+    }else{
+      const txt=document.createElement("span");txt.textContent=x.t;m.appendChild(txt);
+    }
+    if(x.ts){const tm=document.createElement("span");tm.className="msg-time";tm.textContent=x.ts;m.appendChild(tm)}
+    frag.appendChild(m);
+  });
+  ml.replaceChildren(frag);ml.scrollTop=ml.scrollHeight;
+}
+
+function draw(){
+  me.u=parseHandle(me.u,me.l);
+  nm.textContent=me.n;us.textContent=me.u;av.textContent=(me.n||me.u).slice(0,2).toUpperCase();
+  favQuickBtn.classList.toggle("active",cid===1);
+  renderProfileVisuals();
+  lastEmptyQueryKey="";drawLists();drawMsgs();
+}
+
+function runSearchNow(){
+  const q=normQuery(sr.value);lastEmptyQueryKey="";drawLists();if(!q)return;requestServerSearch(q);
+  const localHit=userIndex.find(it=>normQuery(it.handle).includes(q)||it.name.toLowerCase().includes(q));
+  if(localHit){openDmByHandle(localHit.handle,localHit.name,null,localHit.login===me.l);return}
+  const onHit=onlineUsers.find(u=>{const h=parseHandle(u.user,u.id);return normQuery(h).includes(q)||u.name.toLowerCase().includes(q)});
+  if(onHit)openDmByHandle(parseHandle(onHit.user,onHit.id),onHit.name,onHit.id,false);
+}
+sr.oninput=()=>{srBtn.classList.toggle("show",sr.value.trim().length>0);scheduleLists();clearTimeout(srTimer);const q=normQuery(sr.value);if(q)srTimer=setTimeout(()=>requestServerSearch(q),260)};
+sr.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(srTimer);runSearchNow()}};
+srBtn.onclick=()=>{clearTimeout(srTimer);runSearchNow()};
+clr.onclick=()=>{const a=me.ch.find(c=>c.id===cid);if(!a)return;a.m=[];sv();drawMsgs()};
+
+function handleBotCommand(txt){
+  if(cid!==999||txt.trim().toLowerCase()!=='/sessions')return false;
+  me.sessions=me.sessions||[];
+  const list=me.sessions.length?me.sessions.map((s,i)=>`${i+1}. ${s.dev}\n   ${s.dt}`).join("\n"):`• Текущий сеанс • ${new Date().toLocaleString("ru-RU")}`;
+  pushMsg({type:"text",t:"/sessions",o:1},999);pushMsg({type:"text",t:`Активные сеансы (${me.u}):\n${list}`,o:0},999);return true;
+}
+
+mf.onsubmit=e=>{
+  e.preventDefault();const t=mi.value.trim();if(!t)return;if(handleBotCommand(t)){mi.value="";return}
+  const a=me.ch.find(c=>c.id===cid);if(!canMessageOrCallChat(a))return alert("Пользователь не найден в базе.");
+  mi.value="";const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;
+  if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"text",text:t,fromUser:me.u,fromName:me.n}));
+  pushMsg({type:"text",t,o:1});
+};
+mi.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&swEnter.checked){e.preventDefault();mf.requestSubmit()}};
+
+picBtn.onclick=()=>picFile.click();
+picFile.onchange=()=>{
+  const f=picFile.files[0];if(!f)return;const a=me.ch.find(c=>c.id===cid);if(!canMessageOrCallChat(a)){picFile.value="";return alert("Пользователь не найден в базе.")}
+  const r=new FileReader();r.onload=()=>{const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:r.result,text:f.name,fromUser:me.u,fromName:me.n}));pushMsg({type:"img",src:r.result,t:f.name,o:1})};r.readAsDataURL(f);picFile.value="";
+};
+wpFile.onchange=()=>{const f=wpFile.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{wallpaperData=r.result;saveCust();applyWallpaper()};r.readAsDataURL(f);wpFile.value=""};
+
+function openProfile(){sm.classList.remove("on");pn.value=me.n;pu.value=me.u;pe.value=me.email||"";pp.value="";pErr.textContent="";pm.classList.add("on")}
+ps.onclick=()=>{
+  const nn=pn.value.trim(),rawHandle=pu.value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_]/g,"");
+  if(rawHandle&&rawHandle.length<3){pErr.textContent="@username минимум 3 символа";return}
+  const nu=parseHandle(rawHandle||me.l,me.l);
+  if(isHandleTaken(nu,me.l)){pErr.textContent=`Юзернейм ${nu} уже занят`;return}
+  const ne=pe.value.trim(),np=pp.value;if(ne&&!ne.includes("@")){pErr.textContent="Некорректная почта";return}
+  me.n=nn||nu;me.u=nu;if(ne)me.email=ne;if(np)me.p=np;
+  sv();sendWsAuth();draw();pm.classList.remove("on");
+};
+po.onclick=()=>{localStorage.removeItem(KC);pm.classList.remove("on");boot()};
+
+function renderDbList(filter=""){
+  const db=loadDB(),q=normQuery(filter),seen=new Set();
+  const users=Object.values(db).filter(u=>{const h=normQuery(parseHandle(u.u,u.l));if(seen.has(h))return false;seen.add(h);return !q||h.includes(q)||(u.n||"").toLowerCase().includes(q)||u.l.toLowerCase().includes(q)});
+  dbList.innerHTML=users.map(u=>{const h=parseHandle(u.u,u.l);return `<div class="ucard"><div><b>${u.n||h}</b> <span style="color:var(--tg-accent-hi)">${h}</span><div style="font-size:11.5px;color:var(--tg-muted)">логин: ${u.l}</div></div>${u.l!==me.l?`<button class="btn" type="button" style="padding:5px 10px;font-size:12px" onclick="dbm.classList.remove('on');openDmByHandle('${h}','${(u.n||h).replace(/'/g,"")}',null,false)">Написать</button>`:`<span class="pill">Вы</span>`}</div>`}).join("")||`<div style="color:var(--tg-muted);font-size:13px">Никого не найдено</div>`;
+}
+dbSr.oninput=()=>renderDbList(dbSr.value);
+expBtn.onclick=()=>{const blob=new Blob([JSON.stringify(loadDB(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="dotstax-users.json";a.click()};
+impBtn.onclick=()=>impFile.click();
+impFile.onchange=()=>{const f=impFile.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const imp=JSON.parse(r.result);if(imp&&typeof imp==="object"){const merged={...loadDB(),...imp};Object.values(merged).forEach(ensureBot);saveDB(merged);renderDbList(dbSr.value);drawLists()}}catch(_){}};r.readAsText(f);impFile.value=""};
+
+/* ЗВОНКИ (РАБОЧИЕ И ДЛЯ ОНЛАЙН-СОБЕСЕДНИКА, И В ЛОКАЛЬНОМ РЕЖИМЕ ПРОВЕРКИ) */
+function startCallTimer(){
+  clearInterval(callInt);
+  callSec=0;
+  callTimer.textContent="00:00";
+  callInt=setInterval(()=>{
+    callSec++;
+    callTimer.textContent=String(Math.floor(callSec/60)).padStart(2,"0")+":"+String(callSec%60).padStart(2,"0");
+  },1000);
+}
+function setCallModeUI(mode){
+  isIncomingState=(mode==="incoming");
+  incomingActions.style.display=isIncomingState?"flex":"none";
+  activeActions.style.display=isIncomingState?"none":"flex";
+  callRing.textContent=isIncomingState?"📲":"📞";
+}
+function startMicMeter(st){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    ac=new Ctx();
+    const src=ac.createMediaStreamSource(st);
+    analyser=ac.createAnalyser();
+    analyser.fftSize=256;
+    src.connect(analyser);
+    const arr=new Uint8Array(analyser.frequencyBinCount);
+    const tick=()=>{
+      if(!analyser)return;
+      analyser.getByteFrequencyData(arr);
+      const v=Math.min(100,Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*1.6));
+      micBar.style.width=v+"%";
+      callRing.style.transform=`scale(${(1+v/280).toFixed(2)})`;
+      lvlRaf=requestAnimationFrame(tick);
+    };
+    tick();
+  }catch(_){}
+}
+async function createPeer(targetId){
+  pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  const ns=swNs.checked;
+  localAudio=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:ns,echoCancellation:ns,autoGainControl:ns,sampleRate:48000}});
+  localAudio.getTracks().forEach(t=>pc.addTrack(t,localAudio));
+  startMicMeter(localAudio);
+  pc.ontrack=e=>{remAudio.srcObject=e.streams[0];remAudio.muted=!speakerOn};
+  pc.onicecandidate=e=>{if(e.candidate&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"ice",to:targetId,cand:e.candidate}))};
+}
+function showIncomingCall(d){
+  if(pc||incomingOffer){ws?.send(JSON.stringify({type:"call-end",to:d.from}));return}
+  incomingOffer=d;
+  callPeerId=d.from;
+  callPeer.textContent=`Входящий: ${d.fromName||parseHandle(d.fromUser,d.from)}`;
+  callTimer.textContent="Входящий вызов";
+  callSt.textContent="Ожидание ответа...";
+  setCallModeUI("incoming");
+  callMod.classList.add("on");
+  startRingtone();
+}
+acceptBtn.onclick=async()=>{
+  stopRingtone();
+  if(!incomingOffer)return;
+  const d=incomingOffer;
+  incomingOffer=null;
+  setCallModeUI("active");
+  if(!d.sdp||!ws||ws.readyState!==1){
+    callSt.textContent="Тестовый звонок активен";
+    startCallTimer();
+    try{
+      const ns=swNs.checked;
+      localAudio=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:ns,echoCancellation:ns,autoGainControl:ns}});
+      startMicMeter(localAudio);
+    }catch(_){}
+    return;
+  }
+  callSt.textContent="Подключение...";
+  try{
+    await createPeer(d.from);
+    await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+    const ans=await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    ws.send(JSON.stringify({type:"call-answer",to:d.from,sdp:ans}));
+    callSt.textContent="Связь HD активна";
+    startCallTimer();
+  }catch(_){endCallUI(true)}
+};
+declineBtn.onclick=()=>{
+  stopRingtone();
+  const target=incomingOffer?.from||callPeerId;
+  incomingOffer=null;
+  if(target&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"call-end",to:target}));
+  endCallUI(false);
+};
+testRingBtn.onclick=()=>{
+  const a=me?.ch?.find(c=>c.id===cid);
+  showIncomingCall({from:peerWsId||"demo-peer",fromName:a?.n||"Тестовый вызов",fromUser:a?.peerHandle||"@demo",sdp:null});
+};
+
+async function startVoiceCall(){
+  const a=me?.ch?.find(c=>c.id===cid);
+  const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null;
+  const target=(owner&&!owner.isSelf)?(owner.wsId||peerWsId||null):null;
+  const peerLabel=(owner&&!owner.isSelf)?(owner.name||a?.n):(a?.n||"Голосовой вызов");
+
+  if(!target||!ws||ws.readyState!==1){
+    callPeerId=null;
+    callPeer.textContent="Звонок: "+peerLabel;
+    callSt.textContent=(!ws||ws.readyState!==1)?"Локальный режим (сервер оффлайн)":"Собеседник оффлайн — проверка микрофона";
+    callTimer.textContent="00:00";
+    setCallModeUI("active");
+    callMod.classList.add("on");
+    startCallTimer();
+    try{
+      const ns=swNs.checked;
+      localAudio=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:ns,echoCancellation:ns,autoGainControl:ns,sampleRate:48000}});
+      startMicMeter(localAudio);
+    }catch(_){
+      callSt.textContent="Нет доступа к микрофону в браузере";
+    }
+    return;
+  }
+
+  callPeerId=target;
+  callPeer.textContent="Звонок: "+peerLabel;
+  callSt.textContent="Вызов...";
+  callTimer.textContent="Гудок...";
+  setCallModeUI("active");
+  callMod.classList.add("on");
+  startRingtone();
+  try{
+    await createPeer(target);
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({type:"call-offer",to:target,sdp:offer,fromUser:me.u,fromName:me.n}));
+  }catch(_){
+    endCallUI(false);
+  }
+}
+callBtn.onclick=startVoiceCall;
+
+muteBtn.onclick=()=>{
+  if(!localAudio)return;
+  muted=!muted;
+  localAudio.getAudioTracks().forEach(t=>t.enabled=!muted);
+  muteBtn.textContent=muted?"🔇 Выкл":"🎙 Микрофон";
+};
+spkBtn.onclick=()=>{
+  speakerOn=!speakerOn;
+  remAudio.muted=!speakerOn;
+  spkBtn.classList.toggle("active",speakerOn);
+  spkBtn.textContent=speakerOn?"🔊 Динамик":"🔈 Наушник";
+};
+function endCallUI(send){
+  stopRingtone();
+  incomingOffer=null;
+  if(send&&callPeerId&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"call-end",to:callPeerId}));
+  clearInterval(callInt);
+  cancelAnimationFrame(lvlRaf);
+  analyser=null;
+  micBar.style.width="0%";
+  callRing.style.transform="";
+  if(localAudio){localAudio.getTracks().forEach(t=>t.stop());localAudio=null}
+  if(pc){pc.close();pc=null}
+  if(ac){ac.close().catch(()=>{});ac=null}
+  muted=0;
+  speakerOn=1;
+  remAudio.muted=false;
+  muteBtn.textContent="🎙 Микрофон";
+  spkBtn.classList.add("active");
+  spkBtn.textContent="🔊 Динамик";
+  callPeerId=null;
+  callMod.classList.remove("on");
+}
+hangBtn.onclick=()=>endCallUI(true);
+
+/* КАМЕРА И КРУЖОЧКИ */
+async function openMedia(mode){mediaTitle.textContent=mode==="photo"?"Камера":"Видеокружочек";snapBtn.style.display=mode==="photo"?"inline-block":"none";recBtn.style.display=mode==="circle"?"inline-block":"none";recBtn.textContent="Начать кружочек";mediaHint.textContent="Запуск камеры...";mediaMod.classList.add("on");try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:480,height:480},audio:mode==="circle"});camVid.srcObject=stream;mediaHint.textContent=mode==="circle"?"Нажмите «Начать кружочек» (до 15 сек)":"Наведите камеру и нажмите «Сделать фото»"}catch(_){mediaHint.textContent="Нет доступа к камере"}}
+function closeMedia(){if(recorder&&recorder.state!=="inactive")recorder.stop();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}camVid.srcObject=null;mediaMod.classList.remove("on")}
+camBtn.onclick=()=>openMedia("photo");circBtn.onclick=()=>openMedia("circle");mediaClose.onclick=closeMedia;
+snapBtn.onclick=()=>{if(!stream)return;const a=me.ch.find(x=>x.id===cid);if(!canMessageOrCallChat(a))return alert("Пользователь не найден в базе.");const c=document.createElement("canvas");c.width=480;c.height=480;c.getContext("2d").drawImage(camVid,0,0,480,480);const url=c.toDataURL("image/jpeg",.88);const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"img",src:url,text:"Фото с камеры",fromUser:me.u,fromName:me.n}));pushMsg({type:"img",src:url,t:"Фото с камеры",o:1});closeMedia()};
+recBtn.onclick=()=>{if(!stream)return;const a=me.ch.find(x=>x.id===cid);if(!canMessageOrCallChat(a))return alert("Пользователь не найден в базе.");if(!recorder||recorder.state==="inactive"){chunks=[];const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")?"video/webm;codecs=vp8,opus":"video/webm";recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});const r=new FileReader();r.onload=()=>{const owner=a?.peerHandle?getSingleOwnerForHandle(a.peerHandle,peerWsId):null,targetWs=owner?.wsId||peerWsId||null;if(targetWs&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:"chat",to:targetWs,msgType:"circle",src:r.result,fromUser:me.u,fromName:me.n}));pushMsg({type:"circle",src:r.result,o:1});closeMedia()};r.readAsDataURL(blob)};recorder.start();recBtn.textContent="Отправить кружочек";mediaHint.textContent="Идёт запись...";setTimeout(()=>{if(recorder&&recorder.state==="recording")recorder.stop()},15000)}else recorder.stop()};
+
+boot();
+</script>
+</body>
+</html>
