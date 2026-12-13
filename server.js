@@ -4,10 +4,12 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
+const { Pool } = require('pg');
 
 const PORT = process.env.PORT || 3000;
 const DB_FILE = path.join(__dirname, 'db.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const DATABASE_URL = process.env.DATABASE_URL || '';
 
 if (!fs.existsSync(PUBLIC_DIR)) {
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
@@ -24,38 +26,79 @@ function createEmptyDB() {
   };
 }
 
-function loadDB() {
+let pool = null;
+if (DATABASE_URL) {
+  pool = new Pool({
+    connectionString: DATABASE_URL,
+    ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
+  });
+}
+
+let db = createEmptyDB();
+let saveTimer = null;
+
+async function initDB() {
+  if (pool) {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS app_state (
+        id INTEGER PRIMARY KEY,
+        payload JSONB NOT NULL,
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+      )
+    `);
+    const res = await pool.query('SELECT payload FROM app_state WHERE id = 1');
+    if (res.rows.length > 0 && res.rows[0].payload) {
+      db = { ...createEmptyDB(), ...res.rows[0].payload };
+      console.log(`База загружена из PostgreSQL (пользователей: ${db.users.length})`);
+    } else {
+      await pool.query('INSERT INTO app_state (id, payload) VALUES (1, $1)', [JSON.stringify(db)]);
+      console.log('Создана новая постоянная база в PostgreSQL');
+    }
+    return;
+  }
+
   try {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf8');
-      const parsed = JSON.parse(raw);
-      return { ...createEmptyDB(), ...parsed };
+      db = { ...createEmptyDB(), ...JSON.parse(raw) };
+      console.log(`База загружена из db.json (пользователей: ${db.users.length})`);
+      return;
     }
   } catch (err) {
     console.error('Ошибка чтения db.json:', err.message);
   }
-  const empty = createEmptyDB();
-  saveDB(empty);
-  return empty;
+  saveDB(db, true);
 }
 
-let db = loadDB();
-let saveTimer = null;
-
 function saveDB(targetDb = db, immediate = false) {
-  const write = () => {
+  const write = async () => {
+    const json = JSON.stringify(targetDb);
+    if (pool) {
+      try {
+        await pool.query(
+          `INSERT INTO app_state (id, payload, updated_at)
+           VALUES (1, $1::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+          [json]
+        );
+      } catch (err) {
+        console.error('Ошибка сохранения в PostgreSQL:', err.message);
+      }
+      return;
+    }
     try {
       fs.writeFileSync(DB_FILE, JSON.stringify(targetDb, null, 2), 'utf8');
     } catch (err) {
       console.error('Ошибка записи db.json:', err.message);
     }
   };
+
   if (immediate) {
     clearTimeout(saveTimer);
     write();
   } else {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(write, 150);
+    saveTimer = setTimeout(write, 200);
   }
 }
 
@@ -115,7 +158,7 @@ function findUserByIdentifier(identifier) {
   return partial.length === 1 ? partial[0] : null;
 }
 
-const activeSocketsByUser = new Map(); // userId -> Set<WebSocket>
+const activeSocketsByUser = new Map();
 
 function isUserOnline(u) {
   if (!u || u.hideOnline) return false;
@@ -261,8 +304,17 @@ function broadcastPresence() {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '18mb' }));
 app.use(express.static(PUBLIC_DIR));
+
+app.get('/healthz', (req, res) => {
+  res.status(200).json({
+    ok: true,
+    storage: pool ? 'postgresql' : 'local-json',
+    usersCount: db.users.length,
+  });
+});
 
 function authMiddleware(req, res, next) {
   const auth = req.headers.authorization || '';
@@ -708,7 +760,6 @@ wss.on('connection', (ws, req) => {
       }
     }
 
-    // WebRTC сигналинг (работает для онлайн-абонентов и при подключении оффлайн-абонента)
     if (
       data.type === 'call:offer' ||
       data.type === 'call:answer' ||
@@ -738,6 +789,8 @@ wss.on('connection', (ws, req) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`DOTstax сервер запущен: http://localhost:${PORT}`);
+initDB().then(() => {
+  server.listen(PORT, () => {
+    console.log(`DOTstax сервер запущен на порту ${PORT}`);
+  });
 });
