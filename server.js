@@ -717,4 +717,122 @@ wss.on('connection', (ws, req) => {
           msgType = orig.msgType;
           content = orig.content;
           mediaSrc = orig.mediaSrc || '';
-          forwardedFrom
+          forwardedFromName = origSender?.displayName || 'Пользователь';
+        }
+      }
+
+      const msg = {
+        id: genId('msg'),
+        chatId: chat.id,
+        senderId: user.id,
+        msgType,
+        content,
+        mediaSrc,
+        replyToId: data.replyToId || null,
+        forwardedFromName,
+        createdAt: new Date().toISOString(),
+        isRead: chat.type === 'saved',
+      };
+      db.messages.push(msg);
+
+      chat.unreadBy = chat.unreadBy || {};
+      for (const mid of chat.memberIds) {
+        if (mid !== user.id) {
+          chat.unreadBy[mid] = (chat.unreadBy[mid] || 0) + 1;
+        }
+      }
+      saveDB();
+
+      for (const mid of chat.memberIds) {
+        sendToUser(mid, {
+          type: 'message:new',
+          chatId: chat.id,
+          message: formatMessageForUser(msg, mid),
+        });
+      }
+    }
+
+    if (data.type === 'chat:edit') {
+      const msg = db.messages.find((m) => m.id === data.messageId && m.senderId === user.id);
+      if (!msg) return;
+      const chat = db.chats.find((c) => c.id === msg.chatId);
+      if (!chat) return;
+      msg.content = String(data.content || '');
+      msg.editedAt = new Date().toISOString();
+      saveDB();
+      for (const mid of chat.memberIds) {
+        sendToUser(mid, {
+          type: 'message:edited',
+          chatId: chat.id,
+          message: formatMessageForUser(msg, mid),
+        });
+      }
+    }
+
+    if (data.type === 'chat:delete') {
+      const msg = db.messages.find((m) => m.id === data.messageId);
+      if (!msg) return;
+      const chat = db.chats.find((c) => c.id === msg.chatId && c.memberIds.includes(user.id));
+      if (!chat) return;
+
+      if (data.forAll) {
+        msg.deletedForAll = true;
+        msg.content = 'Сообщение удалено';
+        msg.mediaSrc = '';
+        saveDB();
+        for (const mid of chat.memberIds) {
+          sendToUser(mid, {
+            type: 'message:deleted',
+            chatId: chat.id,
+            messageId: msg.id,
+            forAll: true,
+            message: formatMessageForUser(msg, mid),
+          });
+        }
+      } else {
+        msg.hiddenFor = msg.hiddenFor || [];
+        if (!msg.hiddenFor.includes(user.id)) msg.hiddenFor.push(user.id);
+        saveDB();
+        sendToUser(user.id, {
+          type: 'message:deleted',
+          chatId: chat.id,
+          messageId: msg.id,
+          forAll: false,
+        });
+      }
+    }
+
+    if (
+      data.type === 'call:offer' ||
+      data.type === 'call:answer' ||
+      data.type === 'call:ice' ||
+      data.type === 'call:hangup'
+    ) {
+      const targetId = data.targetUserId;
+      if (!targetId || targetId === user.id) return;
+      sendToUser(targetId, {
+        ...data,
+        fromUserId: user.id,
+        fromName: user.displayName,
+        fromUsername: user.username,
+      });
+    }
+  });
+
+  ws.on('close', () => {
+    const set = activeSocketsByUser.get(user.id);
+    if (set) {
+      set.delete(ws);
+      if (set.size === 0) activeSocketsByUser.delete(user.id);
+    }
+    user.lastSeenAt = new Date().toISOString();
+    saveDB();
+    broadcastPresence();
+  });
+});
+
+initDB().then(() => {
+  server.listen(PORT, () => {
+    console.log(`DOTstax сервер запущен на порту ${PORT}`);
+  });
+});
