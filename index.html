@@ -1079,7 +1079,6 @@ svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width
   <div id="err" style="color:var(--danger);font-size:12.5px;text-align:center"></div>
   <button id="go" class="btn" type="button">Войти</button>
   <button id="authCodeToggleBtn" type="button" class="drawer-sublink" style="justify-content:center">Войти по внутреннему коду</button>
-  <button id="demoQuickLoginBtn" class="btn btn-ghost" type="button" style="font-size:12px">Быстрый демо-вход (локальный режим)</button>
 </div>
 
 <div id="app" class="app">
@@ -1826,7 +1825,7 @@ svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width
 const TOKEN_KEY = 'dotstax_server_token_v2';
 const KCFG = 'ds_settings_v9';
 const THEME_STORAGE_KEY = 'dotstax_theme_v1';
-const DEMO_DB_KEY = 'dotstax_demo_state_v1';
+const LOCAL_DB_KEY = 'dotstax_local_state_v1';
 const GIPHY_API_KEY = 'kxKKWLLLVq9F0b7Er2cXXNgUAN71reqP';
 
 const SCREEN_PRESETS = {
@@ -1915,17 +1914,17 @@ function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
-let useDemoBackend = false;
-const demoChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dotstax_demo_bus_v1') : null;
+let useLocalFallback = false;
+const localBusChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('dotstax_local_bus_v1') : null;
 
-function createSeedDemoDb() {
+function createSeedLocalDb() {
   const now = new Date().toISOString();
   const u1 = {
-    id: 'u_demo_1',
+    id: 'u_local_1',
     displayName: 'Пользователь',
     username: '@user',
     virtualNumber: '+999 101 20 30',
-    password: 'demo',
+    password: 'user',
     bio: '',
     avatarColor: '#4ca3dd',
     lastSeenAt: now,
@@ -1933,7 +1932,7 @@ function createSeedDemoDb() {
   };
   return {
     users: [u1],
-    sessions: { 'demo_token_u1': u1.id },
+    sessions: { 'local_token_u1': u1.id },
     contactsByUser: {
       [u1.id]: [],
     },
@@ -1951,23 +1950,23 @@ function createSeedDemoDb() {
   };
 }
 
-function loadDemoDb() {
+function loadLocalDb() {
   try {
-    const raw = localStorage.getItem(DEMO_DB_KEY);
+    const raw = localStorage.getItem(LOCAL_DB_KEY);
     if (raw) return JSON.parse(raw);
   } catch (_) {}
-  const seed = createSeedDemoDb();
-  saveDemoDb(seed);
+  const seed = createSeedLocalDb();
+  saveLocalDb(seed);
   return seed;
 }
 
-function saveDemoDb(db) {
-  localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db));
+function saveLocalDb(db) {
+  localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db));
 }
 
-function enrichDemoUser(db, user) {
+function enrichLocalUser(db, user) {
   if (!user) return null;
-  const activeDb = db || loadDemoDb();
+  const activeDb = db || loadLocalDb();
   const contactIds = new Set(activeDb.contactsByUser?.[user.id] || []);
   return {
     ...user,
@@ -1976,16 +1975,16 @@ function enrichDemoUser(db, user) {
   };
 }
 
-function getDemoCurrentUser(db) {
-  const activeDb = db || loadDemoDb();
+function getLocalCurrentUser(db) {
+  const activeDb = db || loadLocalDb();
   const token = getToken();
   const mappedId = activeDb.sessions?.[token];
   if (mappedId) {
     const found = activeDb.users.find((u) => u.id === mappedId);
     if (found) return found;
   }
-  if (token?.startsWith('demo_tok_')) {
-    const uid = token.slice('demo_tok_'.length);
+  if (token?.startsWith('local_tok_')) {
+    const uid = token.slice('local_tok_'.length);
     const found = activeDb.users.find((u) => u.id === uid);
     if (found) return found;
   }
@@ -1996,7 +1995,7 @@ function getDemoCurrentUser(db) {
   return activeDb.users[0] || null;
 }
 
-function formatDemoChat(db, chat, me) {
+function formatLocalChat(db, chat, me) {
   const memberIds = chat.memberIds || [];
   const members = memberIds
     .map((id) => db.users.find((u) => u.id === id))
@@ -2047,8 +2046,8 @@ function formatDemoChat(db, chat, me) {
   };
 }
 
-async function handleDemoRequest(path, opts = {}) {
-  const db = loadDemoDb();
+async function handleLocalRequest(path, opts = {}) {
+  const db = loadLocalDb();
   const method = (opts.method || 'GET').toUpperCase();
   const body = opts.body ? JSON.parse(opts.body) : {};
 
@@ -2057,11 +2056,11 @@ async function handleDemoRequest(path, opts = {}) {
     const numTail = String(Math.floor(100000 + Math.random() * 899999));
     const vnum = `+999 ${numTail.slice(0, 3)} ${numTail.slice(3, 5)} ${numTail.slice(5, 6)}0`;
     const newUser = {
-      id: 'u_demo_' + Date.now(),
+      id: 'u_local_' + Date.now(),
       displayName: body.displayName || 'Пользователь',
       username: cleanHandle || '@user' + numTail.slice(-3),
       virtualNumber: vnum,
-      password: body.password || 'demo',
+      password: body.password || 'user',
       bio: '',
       avatarColor: '#4ca3dd',
       lastSeenAt: new Date().toISOString(),
@@ -2077,7 +2076,7 @@ async function handleDemoRequest(path, opts = {}) {
       ownerId: newUser.id,
       createdAt: new Date().toISOString(),
     });
-    saveDemoDb(db);
+    saveLocalDb(db);
     return {
       virtualNumber: newUser.virtualNumber,
       username: newUser.username,
@@ -2110,19 +2109,19 @@ async function handleDemoRequest(path, opts = {}) {
           normQuery(u.username) === q ||
           (digits && cleanDigits(u.virtualNumber).includes(digits))
       ) || db.users[0];
-    const token = 'demo_tok_' + found.id;
+    const token = 'local_tok_' + found.id;
     db.sessions[token] = found.id;
-    saveDemoDb(db);
-    return { token, user: enrichDemoUser(db, found) };
+    saveLocalDb(db);
+    return { token, user: enrichLocalUser(db, found) };
   }
 
-  const me = getDemoCurrentUser(db);
+  const me = getLocalCurrentUser(db);
   if (!me) {
     throw new Error('Сессия не найдена');
   }
 
   if (path === '/api/me') {
-    return { user: enrichDemoUser(db, me) };
+    return { user: enrichLocalUser(db, me) };
   }
 
   if (path === '/api/logout' && method === 'POST') {
@@ -2138,8 +2137,8 @@ async function handleDemoRequest(path, opts = {}) {
     if (body.password && body.password.length >= 4) me.password = body.password;
     if (body.hideOnline !== undefined) me.hideOnline = Boolean(body.hideOnline);
     me.lastSeenAt = new Date().toISOString();
-    saveDemoDb(db);
-    return { user: enrichDemoUser(db, me) };
+    saveLocalDb(db);
+    return { user: enrichLocalUser(db, me) };
   }
 
   if (path.startsWith('/api/users/search')) {
@@ -2187,7 +2186,7 @@ async function handleDemoRequest(path, opts = {}) {
     if (!db.contactsByUser[me.id]) db.contactsByUser[me.id] = [];
     if (!db.contactsByUser[me.id].includes(target.id)) {
       db.contactsByUser[me.id].push(target.id);
-      saveDemoDb(db);
+      saveLocalDb(db);
     }
     return { contact: target };
   }
@@ -2195,7 +2194,7 @@ async function handleDemoRequest(path, opts = {}) {
   if (path === '/api/chats' && method === 'GET') {
     const chats = db.chats
       .filter((c) => c.memberIds.includes(me.id))
-      .map((c) => formatDemoChat(db, c, me));
+      .map((c) => formatLocalChat(db, c, me));
     return { chats };
   }
 
@@ -2218,9 +2217,9 @@ async function handleDemoRequest(path, opts = {}) {
         createdAt: new Date().toISOString(),
       };
       db.chats.push(chat);
-      saveDemoDb(db);
+      saveLocalDb(db);
     }
-    return { chat: formatDemoChat(db, chat, me) };
+    return { chat: formatLocalChat(db, chat, me) };
   }
 
   if (path === '/api/chats/group' && method === 'POST') {
@@ -2244,9 +2243,9 @@ async function handleDemoRequest(path, opts = {}) {
       createdAt: new Date().toISOString(),
     };
     db.chats.push(chat);
-    saveDemoDb(db);
-    broadcastDemoEvent({ type: 'chat:updated', chatId: chat.id });
-    return { chat: formatDemoChat(db, chat, me) };
+    saveLocalDb(db);
+    broadcastLocalEvent({ type: 'chat:updated', chatId: chat.id });
+    return { chat: formatLocalChat(db, chat, me) };
   }
 
   const memberMatch = path.match(/^\/api\/chats\/([^/]+)\/members$/);
@@ -2264,10 +2263,10 @@ async function handleDemoRequest(path, opts = {}) {
     if (!found) throw new Error('Пользователь не найден');
     if (!chat.memberIds.includes(found.id)) {
       chat.memberIds.push(found.id);
-      saveDemoDb(db);
-      broadcastDemoEvent({ type: 'chat:updated', chatId: chat.id });
+      saveLocalDb(db);
+      broadcastLocalEvent({ type: 'chat:updated', chatId: chat.id });
     }
-    return { chat: formatDemoChat(db, chat, me) };
+    return { chat: formatLocalChat(db, chat, me) };
   }
 
   const msgsMatch = path.match(/^\/api\/chats\/([^/]+)\/messages/);
@@ -2288,7 +2287,7 @@ async function handleDemoRequest(path, opts = {}) {
     for (const m of rawMsgs) {
       if (m.senderId !== me.id) m.isRead = true;
     }
-    saveDemoDb(db);
+    saveLocalDb(db);
     return { ok: true };
   }
 
@@ -2296,8 +2295,8 @@ async function handleDemoRequest(path, opts = {}) {
 }
 
 async function req(path, opts = {}) {
-  if (useDemoBackend) {
-    return handleDemoRequest(path, opts);
+  if (useLocalFallback) {
+    return handleLocalRequest(path, opts);
   }
 
   const token = getToken();
@@ -2311,8 +2310,8 @@ async function req(path, opts = {}) {
     const res = await fetch(path, { ...opts, headers });
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      useDemoBackend = true;
-      return handleDemoRequest(path, opts);
+      useLocalFallback = true;
+      return handleLocalRequest(path, opts);
     }
     const data = await res.json();
     if (!res.ok) {
@@ -2321,15 +2320,15 @@ async function req(path, opts = {}) {
     return data;
   } catch (err) {
     if (err instanceof TypeError || /Failed to fetch|NetworkError/i.test(err?.message || '')) {
-      useDemoBackend = true;
-      return handleDemoRequest(path, opts);
+      useLocalFallback = true;
+      return handleLocalRequest(path, opts);
     }
     throw err;
   }
 }
 
-function broadcastDemoEvent(ev) {
-  if (!demoChannel) return;
+function broadcastLocalEvent(ev) {
+  if (!localBusChannel) return;
   try {
     const safeEvent = {
       ...ev,
@@ -2352,7 +2351,7 @@ function broadcastDemoEvent(ev) {
             }
         : undefined,
     };
-    demoChannel.postMessage(safeEvent);
+    localBusChannel.postMessage(safeEvent);
   } catch (err) {
     console.warn('BroadcastChannel serialization skipped:', err);
   }
@@ -2390,7 +2389,7 @@ class ServerSocketBus {
     this.connected = false;
     this.reconnectTimer = null;
     this.shouldRun = false;
-    this.demoMode = false;
+    this.localMode = false;
   }
 
   connect() {
@@ -2398,8 +2397,8 @@ class ServerSocketBus {
     const token = getToken();
     if (!token) return;
 
-    if (useDemoBackend || this.demoMode) {
-      this.enableDemoSocket();
+    if (useLocalFallback || this.localMode) {
+      this.enableLocalSocket();
       return;
     }
 
@@ -2412,7 +2411,7 @@ class ServerSocketBus {
     ws.onopen = () => {
       if (this.ws !== ws) return;
       this.connected = true;
-      this.handlers.onStatusChange?.(true, false);
+      this.handlers.onStatusChange?.(true);
     };
 
     ws.onmessage = (ev) => {
@@ -2427,24 +2426,24 @@ class ServerSocketBus {
       if (this.ws !== ws) return;
       this.ws = null;
       this.connected = false;
-      if (this.shouldRun && !this.demoMode) {
-        this.enableDemoSocket();
+      if (this.shouldRun && !this.localMode) {
+        this.enableLocalSocket();
       }
     };
 
     ws.onerror = () => {
-      if (!this.demoMode) {
-        this.enableDemoSocket();
+      if (!this.localMode) {
+        this.enableLocalSocket();
       }
     };
   }
 
-  enableDemoSocket() {
-    this.demoMode = true;
-    useDemoBackend = true;
+  enableLocalSocket() {
+    this.localMode = true;
+    useLocalFallback = true;
     this.connected = true;
-    this.handlers.onStatusChange?.(true, true);
-    const db = loadDemoDb();
+    this.handlers.onStatusChange?.(true);
+    const db = loadLocalDb();
     this.handlers.onEvent?.({
       type: 'presence:update',
       onlineUserIds: db.users.filter((u) => !u.hideOnline).map((u) => u.id),
@@ -2463,25 +2462,25 @@ class ServerSocketBus {
       current.close();
     }
     this.connected = false;
-    this.handlers.onStatusChange?.(false, this.demoMode);
+    this.handlers.onStatusChange?.(false);
   }
 
   send(payload) {
-    if (this.demoMode || useDemoBackend) {
-      this.handleDemoSend(payload);
+    if (this.localMode || useLocalFallback) {
+      this.handleLocalSend(payload);
       return true;
     }
     if (this.ws && this.ws.readyState === 1) {
       this.ws.send(JSON.stringify(payload));
       return true;
     }
-    this.enableDemoSocket();
-    this.handleDemoSend(payload);
+    this.enableLocalSocket();
+    this.handleLocalSend(payload);
     return true;
   }
 
-  handleDemoSend(payload) {
-    const db = loadDemoDb();
+  handleLocalSend(payload) {
+    const db = loadLocalDb();
     const token = getToken();
     const meId = db.sessions[token] || state.user?.id || db.users[0]?.id;
     const me = db.users.find((u) => u.id === meId) || state.user;
@@ -2530,11 +2529,11 @@ class ServerSocketBus {
       };
       list.push(msg);
       db.messagesByChat[chatId] = list;
-      saveDemoDb(db);
+      saveLocalDb(db);
 
       const ev = { type: 'message:new', chatId, message: { ...msg, isOutgoing: msg.senderId === me.id } };
       this.handlers.onEvent?.(ev);
-      broadcastDemoEvent({ type: 'message:new', chatId, message: msg });
+      broadcastLocalEvent({ type: 'message:new', chatId, message: msg });
       return;
     }
 
@@ -2544,10 +2543,10 @@ class ServerSocketBus {
         if (target) {
           target.content = payload.content;
           target.editedAt = new Date().toISOString();
-          saveDemoDb(db);
+          saveLocalDb(db);
           const ev = { type: 'message:edited', chatId, message: { ...target, isOutgoing: target.senderId === me.id } };
           this.handlers.onEvent?.(ev);
-          broadcastDemoEvent({ type: 'message:edited', chatId, message: target });
+          broadcastLocalEvent({ type: 'message:edited', chatId, message: target });
           break;
         }
       }
@@ -2561,7 +2560,7 @@ class ServerSocketBus {
           if (payload.forAll) {
             arr[idx].deletedForAll = true;
             arr[idx].content = 'Сообщение удалено';
-            saveDemoDb(db);
+            saveLocalDb(db);
             const ev = {
               type: 'message:deleted',
               chatId,
@@ -2570,10 +2569,10 @@ class ServerSocketBus {
               message: { ...arr[idx], isOutgoing: arr[idx].senderId === me.id },
             };
             this.handlers.onEvent?.(ev);
-            broadcastDemoEvent({ type: 'message:deleted', chatId, messageId: payload.messageId, forAll: true, message: arr[idx] });
+            broadcastLocalEvent({ type: 'message:deleted', chatId, messageId: payload.messageId, forAll: true, message: arr[idx] });
           } else {
             arr.splice(idx, 1);
-            saveDemoDb(db);
+            saveLocalDb(db);
             this.handlers.onEvent?.({ type: 'message:deleted', chatId, messageId: payload.messageId, forAll: false });
           }
           break;
@@ -2583,7 +2582,7 @@ class ServerSocketBus {
     }
 
     if (payload.type === 'call:chat') {
-      broadcastDemoEvent({
+      broadcastLocalEvent({
         type: 'call:chat',
         roomId: payload.roomId,
         chatId: payload.chatId,
@@ -2617,7 +2616,7 @@ class ServerSocketBus {
               }
           : undefined,
       };
-      broadcastDemoEvent({
+      broadcastLocalEvent({
         ...normalizedPayload,
         fromUserId: me.id,
         fromName: me.displayName,
@@ -2647,7 +2646,6 @@ const state = {
   newChatKind: 'group',
   activeSearchCat: 'chats',
   wsConnected: false,
-  demoBannerActive: false,
   activeCallRoomId: null,
   activeCallChatId: null,
   screenPresetKey: '1080p60',
@@ -2660,6 +2658,7 @@ let localStream = null;
 let callPeerUserId = null;
 let callIsVideo = false;
 let callOfflineMode = false;
+let pendingIceCandidates = [];
 let ac = null;
 let analyser = null;
 let lvlRaf = null;
@@ -2689,8 +2688,25 @@ let searchDebounce = null;
 
 const $ = (id) => document.getElementById(id);
 
-if (demoChannel) {
-  demoChannel.onmessage = (e) => {
+async function flushPendingIceCandidates(peerConn) {
+  if (!peerConn || !peerConn.remoteDescription) return;
+  while (pendingIceCandidates.length > 0) {
+    const cand = pendingIceCandidates.shift();
+    await peerConn.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+  }
+}
+
+async function handleIncomingIceCandidate(candidate) {
+  if (!candidate) return;
+  if (!pc || !pc.remoteDescription) {
+    pendingIceCandidates.push(candidate);
+    return;
+  }
+  await pc.addIceCandidate(new RTCIceCandidate(candidate)).catch(() => {});
+}
+
+if (localBusChannel) {
+  localBusChannel.onmessage = (e) => {
     const ev = e.data;
     if (!ev || !state.user) return;
     if (ev.type === 'chat:updated') {
@@ -2719,15 +2735,16 @@ if (demoChannel) {
       stopDialTone();
       callOfflineMode = false;
       if (pc && ev.sdp) {
-        pc.setRemoteDescription(new RTCSessionDescription(ev.sdp)).then(() => {
-          $('callSt').textContent = 'Соединение установлено';
-          startCallTimer();
-        }).catch(() => {});
+        pc.setRemoteDescription(new RTCSessionDescription(ev.sdp))
+          .then(async () => {
+            await flushPendingIceCandidates(pc);
+            $('callSt').textContent = 'Соединение установлено';
+            startCallTimer();
+          })
+          .catch(() => {});
       }
     } else if (ev.type === 'call:ice' && ev.targetUserId === state.user.id) {
-      if (pc && ev.candidate) {
-        pc.addIceCandidate(new RTCIceCandidate(ev.candidate)).catch(() => {});
-      }
+      handleIncomingIceCandidate(ev.candidate);
     } else if (ev.type === 'call:hangup' && ev.targetUserId === state.user.id) {
       cleanupCallResources(false);
       $('callMod').classList.remove('on');
@@ -2934,10 +2951,9 @@ function getTypingLabel(chatId) {
 }
 
 const socket = new ServerSocketBus({
-  onStatusChange: (connected, isDemo) => {
+  onStatusChange: (connected) => {
     state.wsConnected = connected;
-    state.demoBannerActive = Boolean(isDemo);
-    const label = isDemo ? 'Демо' : connected ? 'Онлайн' : 'Оффлайн';
+    const label = connected ? 'Онлайн' : 'Оффлайн';
     $('wsBadge').textContent = label;
     $('drawerWsPill').textContent = label;
   },
@@ -3053,6 +3069,7 @@ const socket = new ServerSocketBus({
       callOfflineMode = false;
       if (pc && ev.sdp) {
         await pc.setRemoteDescription(new RTCSessionDescription(ev.sdp));
+        await flushPendingIceCandidates(pc);
         $('callSt').textContent = 'Соединение установлено';
         startCallTimer();
       }
@@ -3060,9 +3077,7 @@ const socket = new ServerSocketBus({
     }
 
     if (ev.type === 'call:ice') {
-      if (pc && ev.candidate) {
-        await pc.addIceCandidate(new RTCIceCandidate(ev.candidate)).catch(() => {});
-      }
+      await handleIncomingIceCandidate(ev.candidate);
       return;
     }
 
@@ -3176,18 +3191,6 @@ $('authCodeToggleBtn').onclick = () => {
   resetAuthView();
 };
 
-$('demoQuickLoginBtn').onclick = async () => {
-  useDemoBackend = true;
-  const db = loadDemoDb();
-  const u = db.users[0];
-  const token = 'demo_tok_' + u.id;
-  db.sessions[token] = u.id;
-  saveDemoDb(db);
-  setToken(token);
-  state.user = enrichDemoUser(db, u);
-  await bootAuthenticated();
-};
-
 $('copyIssuedVnumBtn').onclick = () => {
   const txt = $('issuedVnumText').textContent.trim();
   const ta = document.createElement('textarea');
@@ -3260,12 +3263,6 @@ $('go').onclick = async () => {
 };
 
 $('shareScreenBtn').onclick = () => toggleScreenShare(state.screenPresetKey);
-
-$('dcScreenArrowBtn').onclick = (e) => {
-  e.stopPropagation();
-  $('dcMoreMenu').classList.remove('open');
-  $('dcScreenMenu').classList.toggle('open');
-};
 
 $('dcScreenSizeMenuBtn').onclick = () => {
   cycleScreenStageSize();
@@ -4667,75 +4664,58 @@ function playRingtoneCycle() {
             { f: 783.99, t: 0.28, d: 0.14, type: 'sine' },
             { f: 1046.5, t: 0.42, d: 0.18, type: 'sine' },
             { f: 880.00, t: 0.60, d: 0.14, type: 'sine' },
-            { f: 783.99, t: 0.74, d: 0.14, type: 'sine' },
-            { f: 659.25, t: 0.88, d: 0.14, type: 'sine' },
-            { f: 587.33, t: 1.02, d: 0.22, type: 'sine' },
+            { f: 1046.5, t: 0.74, d: 0.24, type: 'sine' },
           ]
-        : s.ringtone === 'pulse'
+        : s.ringtone === 'reflection'
         ? [
-            { f: 587.33, t: 0.00, d: 0.12, type: 'triangle' },
-            { f: 587.33, t: 0.16, d: 0.12, type: 'triangle' },
-            { f: 880.00, t: 0.32, d: 0.16, type: 'triangle' },
-            { f: 783.99, t: 0.54, d: 0.14, type: 'triangle' },
-            { f: 987.77, t: 0.72, d: 0.22, type: 'triangle' },
+            { f: 659.25, t: 0.00, d: 0.13, type: 'triangle' },
+            { f: 783.99, t: 0.14, d: 0.13, type: 'triangle' },
+            { f: 1174.66, t: 0.28, d: 0.18, type: 'triangle' },
+            { f: 987.77, t: 0.48, d: 0.15, type: 'triangle' },
+            { f: 783.99, t: 0.65, d: 0.15, type: 'triangle' },
+            { f: 1318.51, t: 0.82, d: 0.26, type: 'triangle' },
           ]
         : s.ringtone === 'opening'
         ? [
-            { f: 440, t: 0, d: 0.18, type: 'sine' },
-            { f: 554.37, t: 0.14, d: 0.18, type: 'sine' },
-            { f: 659.25, t: 0.28, d: 0.2, type: 'sine' },
-            { f: 880, t: 0.42, d: 0.32, type: 'sine' },
-            { f: 659.25, t: 0.68, d: 0.2, type: 'sine' },
-            { f: 880, t: 0.84, d: 0.38, type: 'sine' },
+            { f: 587.33, t: 0.00, d: 0.14, type: 'sine' },
+            { f: 880.00, t: 0.15, d: 0.14, type: 'sine' },
+            { f: 783.99, t: 0.30, d: 0.14, type: 'sine' },
+            { f: 1174.66, t: 0.45, d: 0.20, type: 'sine' },
+            { f: 1046.50, t: 0.68, d: 0.22, type: 'sine' },
           ]
         : [
-            { f: 659.25, t: 0, d: 0.22, type: 'sine' },
-            { f: 830.61, t: 0.13, d: 0.22, type: 'sine' },
-            { f: 987.77, t: 0.26, d: 0.24, type: 'sine' },
-            { f: 1318.51, t: 0.39, d: 0.36, type: 'sine' },
-            { f: 987.77, t: 0.62, d: 0.22, type: 'sine' },
-            { f: 1108.73, t: 0.76, d: 0.24, type: 'sine' },
-            { f: 830.61, t: 0.9, d: 0.28, type: 'sine' },
-            { f: 659.25, t: 1.06, d: 0.42, type: 'sine' },
+            { f: 784, t: 0, d: 0.12, type: 'square' },
+            { f: 988, t: 0.16, d: 0.12, type: 'square' },
+            { f: 1175, t: 0.32, d: 0.18, type: 'square' },
           ];
 
     for (const n of seq) {
-      const o1 = ringAudioCtx.createOscillator();
-      const o2 = ringAudioCtx.createOscillator();
-      const g = ringAudioCtx.createGain();
-      const hg = ringAudioCtx.createGain();
-      o1.type = n.type || 'sine';
-      o1.frequency.setValueAtTime(n.f, now + n.t);
-      o2.type = 'triangle';
-      o2.frequency.setValueAtTime(n.f * 2, now + n.t);
-      hg.gain.setValueAtTime(0.16, now + n.t);
-      g.gain.setValueAtTime(0.0001, now + n.t);
-      g.gain.linearRampToValueAtTime(0.24 * vol, now + n.t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d + 0.1);
-      o1.connect(g);
-      o2.connect(hg);
-      hg.connect(g);
-      g.connect(ringAudioCtx.destination);
-      o1.start(now + n.t);
-      o2.start(now + n.t);
-      o1.stop(now + n.t + n.d + 0.13);
-      o2.stop(now + n.t + n.d + 0.13);
+      const osc = ringAudioCtx.createOscillator();
+      const gain = ringAudioCtx.createGain();
+      osc.type = n.type || 'sine';
+      osc.frequency.setValueAtTime(n.f, now + n.t);
+      gain.gain.setValueAtTime(0.0001, now + n.t);
+      gain.gain.exponentialRampToValueAtTime(0.24 * vol, now + n.t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+      osc.connect(gain);
+      gain.connect(ringAudioCtx.destination);
+      osc.start(now + n.t);
+      osc.stop(now + n.t + n.d + 0.03);
     }
   } catch (_) {}
 }
+
 function startRingtone() {
   stopRingtone();
   playRingtoneCycle();
-  ringInterval = setInterval(() => playRingtoneCycle(), 2400);
+  ringInterval = setInterval(playRingtoneCycle, 2100);
 }
 function stopRingtone() {
-  if (ringInterval) {
-    clearInterval(ringInterval);
-    ringInterval = null;
-  }
+  clearInterval(ringInterval);
+  ringInterval = null;
 }
 
-function playDialBeep() {
+function playDialTonePulse() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!dialAudioCtx) dialAudioCtx = new Ctx();
@@ -4745,103 +4725,51 @@ function playDialBeep() {
     const gain = dialAudioCtx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(425, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
     osc.connect(gain);
     gain.connect(dialAudioCtx.destination);
     osc.start(now);
-    osc.stop(now + 1.0);
+    osc.stop(now + 0.95);
   } catch (_) {}
 }
 function startDialTone() {
   stopDialTone();
-  playDialBeep();
-  dialInterval = setInterval(() => playDialBeep(), 3200);
+  playDialTonePulse();
+  dialInterval = setInterval(playDialTonePulse, 2600);
 }
 function stopDialTone() {
-  if (dialInterval) {
-    clearInterval(dialInterval);
-    dialInterval = null;
-  }
+  clearInterval(dialInterval);
+  dialInterval = null;
 }
 
 async function populateAudioDevices() {
-  if (!navigator.mediaDevices?.enumerateDevices) return;
   try {
-    const devs = await navigator.mediaDevices.enumerateDevices();
-    const mics = devs.filter((d) => d.kind === 'audioinput');
-    const spks = devs.filter((d) => d.kind === 'audiooutput');
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const mics = devices.filter((d) => d.kind === 'audioinput');
+    const spks = devices.filter((d) => d.kind === 'audiooutput');
     const s = getSettings();
-    $('micDeviceSel').innerHTML = mics.length
-      ? mics.map((m, i) => `<option value="${escapeAttr(m.deviceId)}">${escapeHtml(m.label || `Микрофон ${i + 1}`)}</option>`).join('')
-      : `<option value="">Микрофон по умолчанию</option>`;
-    if (s.micDeviceId && mics.some((m) => m.deviceId === s.micDeviceId)) $('micDeviceSel').value = s.micDeviceId;
-    $('spkDeviceSel').innerHTML = spks.length
-      ? spks.map((d, i) => `<option value="${escapeAttr(d.deviceId)}">${escapeHtml(d.label || `Динамик ${i + 1}`)}</option>`).join('')
-      : `<option value="">Громкая связь по умолчанию</option>`;
-    if (s.spkDeviceId && spks.some((d) => d.deviceId === s.spkDeviceId)) $('spkDeviceSel').value = s.spkDeviceId;
+    $('micDeviceSel').innerHTML =
+      `<option value="">По умолчанию</option>` +
+      mics.map((m, i) => `<option value="${escapeAttr(m.deviceId)}">${escapeHtml(m.label || `Микрофон ${i + 1}`)}</option>`).join('');
+    $('spkDeviceSel').innerHTML =
+      `<option value="">По умолчанию</option>` +
+      spks.map((sp, i) => `<option value="${escapeAttr(sp.deviceId)}">${escapeHtml(sp.label || `Динамик ${i + 1}`)}</option>`).join('');
+    $('micDeviceSel').value = s.micDeviceId || '';
+    $('spkDeviceSel').value = s.spkDeviceId || '';
   } catch (_) {}
 }
-
-async function applySpeakerSink(deviceId) {
-  if (!deviceId) return;
-  try {
-    if (typeof $('remAudio').setSinkId === 'function') await $('remAudio').setSinkId(deviceId);
-    if (typeof $('remVideo').setSinkId === 'function') await $('remVideo').setSinkId(deviceId);
-  } catch (_) {}
-}
-
-$('micDeviceSel').onchange = () => {
-  saveSettings({ micDeviceId: $('micDeviceSel').value });
-  if (micTestStream) {
-    stopMicTest();
-    startMicTest();
-  }
-};
+$('refreshDevicesBtn').onclick = populateAudioDevices;
+$('micDeviceSel').onchange = () => saveSettings({ micDeviceId: $('micDeviceSel').value });
 $('spkDeviceSel').onchange = () => {
   saveSettings({ spkDeviceId: $('spkDeviceSel').value });
-  applySpeakerSink($('spkDeviceSel').value);
-};
-$('refreshDevicesBtn').onclick = async () => {
-  try {
-    const t = await navigator.mediaDevices.getUserMedia({ audio: true });
-    t.getTracks().forEach((x) => x.stop());
-  } catch (_) {}
-  await populateAudioDevices();
+  applyOutputRouting();
 };
 
-async function startMicTest() {
-  stopMicTest();
-  const s = getSettings();
-  try {
-    micTestStream = await navigator.mediaDevices.getUserMedia({
-      audio: s.micDeviceId ? { deviceId: { exact: s.micDeviceId } } : true,
-    });
-    await populateAudioDevices();
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    micTestCtx = new Ctx();
-    const src = micTestCtx.createMediaStreamSource(micTestStream);
-    micTestAnalyser = micTestCtx.createAnalyser();
-    micTestAnalyser.fftSize = 256;
-    src.connect(micTestAnalyser);
-    $('micTestToggleBtn').textContent = 'Остановить';
-    $('micTestStatus').textContent = 'Уровень сигнала микрофона:';
-    const arr = new Uint8Array(micTestAnalyser.frequencyBinCount);
-    const loop = () => {
-      if (!micTestAnalyser) return;
-      micTestAnalyser.getByteFrequencyData(arr);
-      $('settingsMicBar').style.width = `${Math.min(100, Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 1.8))}%`;
-      micTestRaf = requestAnimationFrame(loop);
-    };
-    loop();
-  } catch (_) {
-    $('micTestStatus').textContent = 'Нет доступа к микрофону';
-  }
-}
 function stopMicTest() {
   cancelAnimationFrame(micTestRaf);
-  micTestAnalyser = null;
+  micTestRaf = null;
   if (micTestStream) {
     micTestStream.getTracks().forEach((t) => t.stop());
     micTestStream = null;
@@ -4853,22 +4781,130 @@ function stopMicTest() {
   if ($('settingsMicBar')) $('settingsMicBar').style.width = '0%';
   if ($('micTestToggleBtn')) $('micTestToggleBtn').textContent = 'Тест микрофона';
 }
-$('micTestToggleBtn').onclick = () => (micTestStream ? stopMicTest() : startMicTest());
 
-function enableDefaultSpeakerphone() {
-  speakerOn = true;
-  $('remAudio').muted = false;
-  $('remAudio').volume = 1;
-  $('remVideo').muted = false;
-  $('remVideo').volume = 1;
-  $('spkBtn').classList.add('is-active');
-  $('speakerBadge').textContent = 'Громкая связь ВКЛ';
-  const s = getSettings();
-  if (s.spkDeviceId) applySpeakerSink(s.spkDeviceId);
+$('micTestToggleBtn').onclick = async () => {
+  if (micTestStream) {
+    stopMicTest();
+    return;
+  }
+  try {
+    const micId = getSettings().micDeviceId;
+    micTestStream = await navigator.mediaDevices.getUserMedia({
+      audio: micId ? { deviceId: { exact: micId } } : true,
+    });
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    micTestCtx = new Ctx();
+    const src = micTestCtx.createMediaStreamSource(micTestStream);
+    micTestAnalyser = micTestCtx.createAnalyser();
+    micTestAnalyser.fftSize = 256;
+    src.connect(micTestAnalyser);
+    $('micTestToggleBtn').textContent = 'Остановить';
+    const buf = new Uint8Array(micTestAnalyser.frequencyBinCount);
+    const loop = () => {
+      if (!micTestAnalyser) return;
+      micTestAnalyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        sum += v * v;
+      }
+      const p = Math.min(100, Math.round(Math.sqrt(sum / buf.length) * 380));
+      $('settingsMicBar').style.width = `${p}%`;
+      micTestRaf = requestAnimationFrame(loop);
+    };
+    loop();
+  } catch (_) {
+    $('micTestStatus').textContent = 'Нет доступа к микрофону';
+  }
+};
+
+function resetCallChatLog(chatId) {
+  state.callChatMessages = [];
+  const log = $('callChatLog');
+  log.innerHTML = '';
+  const existing = state.messagesByChat.get(chatId) || [];
+  const recent = existing.slice(-8);
+  for (const m of recent) {
+    if (m.msgType === 'system') continue;
+    appendCallChatMessage({
+      senderName: m.senderName,
+      text: m.content || `[${m.msgType}]`,
+      createdAt: m.createdAt,
+      syncToMainChat: false,
+    });
+  }
+}
+
+function appendCallChatMessage({ senderName, text, createdAt, syncToMainChat = false }) {
+  state.callChatMessages.push({ senderName, text, createdAt });
+  const log = $('callChatLog');
+  const line = document.createElement('div');
+  line.className = 'call-chat-line';
+  line.innerHTML = `<b>${escapeHtml(senderName)}:</b><span>${escapeHtml(text)}</span> <span style="float:right;font-size:10.5px;color:var(--text-secondary)">${escapeHtml(formatTime(createdAt))}</span>`;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+
+  if (syncToMainChat && state.activeCallChatId) {
+    submitChatMessage({ msgType: 'text', content: text }, state.activeCallChatId);
+  }
+}
+
+$('callChatToggleBtn').onclick = () => {
+  const open = !$('callChatPanel').classList.contains('open');
+  $('callChatPanel').classList.toggle('open', open);
+  $('callChatToggleBtn').classList.toggle('is-active', open);
+};
+
+$('callChatForm').onsubmit = (e) => {
+  e.preventDefault();
+  const text = $('callChatInp').value.trim();
+  if (!text) return;
+  $('callChatInp').value = '';
+  const now = new Date().toISOString();
+  appendCallChatMessage({
+    senderName: state.user?.displayName || 'Вы',
+    text,
+    createdAt: now,
+    syncToMainChat: true,
+  });
+  if (state.activeCallRoomId) {
+    socket.send({
+      type: 'call:chat',
+      roomId: state.activeCallRoomId,
+      chatId: state.activeCallChatId,
+      text,
+    });
+  }
+};
+
+async function startMicMeter(stream) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    ac = new Ctx();
+    const src = ac.createMediaStreamSource(stream);
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    const buf = new Uint8Array(analyser.frequencyBinCount);
+    const tick = () => {
+      if (!analyser) return;
+      analyser.getByteTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        s += v * v;
+      }
+      const p = Math.min(100, Math.round(Math.sqrt(s / buf.length) * 350));
+      $('micBar').style.width = `${p}%`;
+      $('callRing').style.transform = `scale(${1 + p / 450})`;
+      lvlRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (_) {}
 }
 
 function startCallTimer() {
-  clearInterval(callInt);
+  if (callInt) return;
   callSec = 0;
   $('callTimer').textContent = '00:00';
   callInt = setInterval(() => {
@@ -4877,355 +4913,304 @@ function startCallTimer() {
   }, 1000);
 }
 
-function setCallModeUI(mode, withVideo = false) {
+function applyOutputRouting() {
+  const el = $('remAudio');
+  const spkId = getSettings().spkDeviceId;
+  el.volume = speakerOn ? 1 : 0.35;
+  $('speakerBadge').textContent = speakerOn ? 'Громкая связь ВКЛ' : 'Разговорный динамик';
+  $('spkBtn').classList.toggle('is-active', speakerOn);
+  if (typeof el.setSinkId === 'function' && spkId) {
+    el.setSinkId(spkId).catch(() => {});
+  }
+}
+
+function setCallModeUI(mode, showVideo) {
   isIncomingState = mode === 'incoming';
   $('incomingActions').style.display = isIncomingState ? 'flex' : 'none';
   $('activeActions').style.display = isIncomingState ? 'none' : 'flex';
-  const showStage = Boolean((withVideo || state.screenStream) && !isIncomingState);
-  $('videoStage').classList.toggle('on', showStage);
-  $('callRing').style.display = showStage ? 'none' : 'flex';
+  const hasStage = Boolean(showVideo || state.screenStream);
+  $('videoStage').classList.toggle('on', hasStage);
+  if (!hasStage) $('videoStage').classList.remove('compact');
+  $('callRing').style.display = hasStage ? 'none' : 'flex';
+  $('dcCamSplit').classList.toggle('is-active', Boolean(callIsVideo));
 }
-
-function startMicMeter(st) {
-  cancelAnimationFrame(lvlRaf);
-  if (ac) {
-    ac.close().catch(() => {});
-    ac = null;
-  }
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    ac = new Ctx();
-    const src = ac.createMediaStreamSource(st);
-    analyser = ac.createAnalyser();
-    analyser.fftSize = 256;
-    src.connect(analyser);
-    const arr = new Uint8Array(analyser.frequencyBinCount);
-    const tick = () => {
-      if (!analyser) return;
-      analyser.getByteFrequencyData(arr);
-      const v = Math.min(100, Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 1.6));
-      $('micBar').style.width = `${v}%`;
-      $('callRing').style.transform = `scale(${(1 + v / 280).toFixed(2)})`;
-      lvlRaf = requestAnimationFrame(tick);
-    };
-    tick();
-  } catch (_) {}
-}
-
-async function getCallMediaStream(withVideo) {
-  const s = getSettings();
-  const ns = s.noiseSuppression !== false;
-  const audio = {
-    noiseSuppression: ns,
-    echoCancellation: ns,
-    autoGainControl: ns,
-    sampleRate: 48000,
-    ...(s.micDeviceId ? { deviceId: { exact: s.micDeviceId } } : {}),
-  };
-  try {
-    const st = await navigator.mediaDevices.getUserMedia(
-      withVideo ? { audio, video: { facingMode: 'user', width: 1280, height: 720, frameRate: { ideal: 60 } } } : { audio, video: false }
-    );
-    if (withVideo) $('locVideo').srcObject = st;
-    return st;
-  } catch (_) {
-    const fallbackAudio = new MediaStream();
-    return fallbackAudio;
-  }
-}
-
-async function applySenderQuality(peerConn, videoTrack, maxBitrate) {
-  if (!peerConn || !videoTrack) return;
-  const sender = peerConn.getSenders().find((s) => s.track === videoTrack);
-  if (!sender || typeof sender.getParameters !== 'function') return;
-  try {
-    const params = sender.getParameters();
-    params.degradationPreference = 'maintain-framerate';
-    params.encodings = params.encodings && params.encodings.length ? params.encodings : [{}];
-    params.encodings[0].maxBitrate = maxBitrate;
-    params.encodings[0].maxFramerate = 60;
-    params.encodings[0].scaleResolutionDownBy = 1;
-    await sender.setParameters(params);
-  } catch (_) {}
-}
-
-async function toggleScreenShare(presetKey) {
-  const key = SCREEN_PRESETS[presetKey] ? presetKey : $('screenPresetSel').value || '1080p60';
-  state.screenPresetKey = key;
-  const preset = SCREEN_PRESETS[key];
-  $('screenQualityBadge').textContent = `Экран: ${preset.label}`;
-
-  if (state.screenStream) {
-    state.screenStream.getTracks().forEach((t) => t.stop());
-    state.screenStream = null;
-    $('dcScreenSplit').classList.remove('is-active');
-    if (localStream) {
-      $('locVideo').srcObject = localStream;
-    } else {
-      $('locVideo').srcObject = null;
-    }
-    setCallModeUI('active', callIsVideo);
-    return;
-  }
-
-  if (!navigator.mediaDevices?.getDisplayMedia) {
-    alert('Демонстрация экрана не поддерживается в этом браузере');
-    return;
-  }
-
-  try {
-    const displayStream = await navigator.mediaDevices.getDisplayMedia({
-      video: {
-        width: preset.width,
-        height: preset.height,
-        frameRate: preset.frameRate,
-      },
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-      },
-    });
-
-    const [videoTrack] = displayStream.getVideoTracks();
-    if (videoTrack) {
-      videoTrack.contentHint = 'motion';
-      try {
-        await videoTrack.applyConstraints({
-          width: preset.width,
-          height: preset.height,
-          frameRate: preset.frameRate,
-        });
-      } catch (_) {}
-
-      const settings = videoTrack.getSettings?.() || {};
-      const actualW = settings.width || preset.width.ideal;
-      const actualH = settings.height || preset.height.ideal;
-      const actualFps = Math.round(settings.frameRate || 60);
-      $('screenQualityBadge').textContent = `Экран: ${preset.label} (${actualW}x${actualH}@${actualFps})`;
-
-      if (pc) {
-        const existingVidSender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
-        if (existingVidSender && typeof existingVidSender.replaceTrack === 'function') {
-          await existingVidSender.replaceTrack(videoTrack).catch(() => {});
-        } else {
-          pc.addTrack(videoTrack, displayStream);
-        }
-        await applySenderQuality(pc, videoTrack, preset.maxBitrate);
-      }
-
-      videoTrack.onended = () => {
-        if (state.screenStream) toggleScreenShare(state.screenPresetKey);
-      };
-    }
-
-    state.screenStream = displayStream;
-    $('locVideo').srcObject = displayStream;
-    if (!$('remVideo').srcObject) {
-      $('remVideo').srcObject = displayStream;
-    }
-    $('dcScreenSplit').classList.add('is-active');
-    setCallModeUI('active', true);
-  } catch (_) {
-    $('callSt').textContent = 'Демонстрация экрана отменена';
-  }
-}
-
-const screenPresetEl = $('screenPresetSel');
-if (screenPresetEl) {
-  screenPresetEl.onchange = () => {
-    state.screenPresetKey = screenPresetEl.value;
-    const preset = SCREEN_PRESETS[state.screenPresetKey];
-    $('screenQualityBadge').textContent = `Экран: ${preset.label}`;
-    if (state.screenStream) {
-      toggleScreenShare(state.screenPresetKey).then(() => toggleScreenShare(state.screenPresetKey));
-    }
-  };
-}
-
-$('shareScreenBtn').onclick = () => toggleScreenShare(state.screenPresetKey);
-
-$('callChatToggleBtn').onclick = () => {
-  $('callChatPanel').classList.toggle('open');
-};
-
-function appendCallChatMessage({ senderName, text, createdAt, syncToMainChat = true }) {
-  const cleanText = String(text || '').trim();
-  if (!cleanText) return;
-  const item = {
-    senderName: senderName || state.user?.displayName || 'Участник',
-    text: cleanText,
-    createdAt: createdAt || new Date().toISOString(),
-  };
-  state.callChatMessages.push(item);
-
-  const line = document.createElement('div');
-  line.className = 'call-chat-line';
-  line.innerHTML = `<b>${escapeHtml(item.senderName)}</b><span>${escapeHtml(item.text)}</span><span style="float:right;font-size:10.5px;color:var(--text-secondary)">${escapeHtml(formatTime(item.createdAt))}</span>`;
-  $('callChatLog').appendChild(line);
-  $('callChatLog').scrollTop = $('callChatLog').scrollHeight;
-
-  if (syncToMainChat && state.activeCallChatId) {
-    submitChatMessage({ msgType: 'text', content: `[Звонок] ${item.text}` }, state.activeCallChatId);
-  }
-}
-
-$('callChatForm').onsubmit = (e) => {
-  e.preventDefault();
-  const txt = $('callChatInp').value.trim();
-  if (!txt) return;
-  $('callChatInp').value = '';
-  appendCallChatMessage({
-    senderName: state.user?.displayName || 'Вы',
-    text: txt,
-    createdAt: new Date().toISOString(),
-    syncToMainChat: true,
-  });
-  if (state.activeCallRoomId) {
-    socket.send({
-      type: 'call:chat',
-      roomId: state.activeCallRoomId,
-      chatId: state.activeCallChatId,
-      text: txt,
-    });
-  }
-};
 
 function createPeerConnection(targetUserId) {
-  const peerConn = new RTCPeerConnection({
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-    ],
+  const conn = new RTCPeerConnection({
+    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
   });
-  peerConn.onicecandidate = (e) => {
+  conn.onicecandidate = (e) => {
     if (e.candidate && targetUserId) {
-      const candidateInit = typeof e.candidate.toJSON === 'function'
-        ? e.candidate.toJSON()
-        : {
-            candidate: e.candidate.candidate || '',
-            sdpMid: e.candidate.sdpMid ?? null,
-            sdpMLineIndex: e.candidate.sdpMLineIndex ?? null,
-            usernameFragment: e.candidate.usernameFragment ?? null,
-          };
-      socket.send({ type: 'call:ice', targetUserId, candidate: candidateInit });
+      socket.send({
+        type: 'call:ice',
+        targetUserId,
+        candidate: typeof e.candidate.toJSON === 'function' ? e.candidate.toJSON() : e.candidate,
+      });
     }
   };
-  peerConn.ontrack = (e) => {
+  conn.onconnectionstatechange = () => {
+    if (conn !== pc) return;
+    if (conn.connectionState === 'connected') {
+      stopDialTone();
+      stopRingtone();
+      $('callSt').textContent = 'Соединение установлено';
+      startCallTimer();
+    } else if (conn.connectionState === 'failed' || conn.connectionState === 'disconnected') {
+      $('callSt').textContent = 'Переподключение...';
+    }
+  };
+  conn.oniceconnectionstatechange = () => {
+    if (conn !== pc) return;
+    if (conn.iceConnectionState === 'connected' || conn.iceConnectionState === 'completed') {
+      stopDialTone();
+      stopRingtone();
+      $('callSt').textContent = 'Соединение установлено';
+      startCallTimer();
+    }
+  };
+  conn.ontrack = (e) => {
     const stream = e.streams[0] || new MediaStream([e.track]);
     if (e.track.kind === 'video') {
       $('remVideo').srcObject = stream;
       setCallModeUI('active', true);
     } else {
       $('remAudio').srcObject = stream;
-      enableDefaultSpeakerphone();
+      $('remAudio').play().catch(() => {});
+      applyOutputRouting();
     }
   };
-  return peerConn;
+  return conn;
+}
+
+async function getCallUserMedia(withVideo) {
+  const s = getSettings();
+  const audioConstraints = {
+    echoCancellation: true,
+    noiseSuppression: s.noiseSuppression !== false,
+    autoGainControl: true,
+    ...(s.micDeviceId ? { deviceId: { exact: s.micDeviceId } } : {}),
+  };
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: audioConstraints,
+      video: withVideo ? { facingMode: 'user', width: 1280, height: 720, frameRate: { ideal: 60 } } : false,
+    });
+  } catch (_) {
+    if (withVideo) {
+      return navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+    }
+    throw _;
+  }
+}
+
+async function toggleScreenShare(presetKey = '1080p60') {
+  state.screenPresetKey = presetKey;
+  $('screenQualityBadge').textContent = `Экран: ${SCREEN_PRESETS[presetKey].label}`;
+
+  if (state.screenStream) {
+    state.screenStream.getTracks().forEach((t) => t.stop());
+    state.screenStream = null;
+    $('dcScreenSplit').classList.remove('is-active');
+    if (callIsVideo && localStream) {
+      $('locVideo').srcObject = localStream;
+      const camTrack = localStream.getVideoTracks()[0];
+      if (pc && camTrack) {
+        const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+        if (sender && sender.replaceTrack) await sender.replaceTrack(camTrack).catch(() => {});
+      }
+      setCallModeUI('active', true);
+    } else {
+      $('locVideo').srcObject = null;
+      setCallModeUI('active', false);
+    }
+    return;
+  }
+
+  const preset = SCREEN_PRESETS[presetKey] || SCREEN_PRESETS['1080p60'];
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: {
+        width: preset.width,
+        height: preset.height,
+        frameRate: preset.frameRate,
+        cursor: 'always',
+      },
+      audio: true,
+    });
+    state.screenStream = stream;
+    $('dcScreenSplit').classList.add('is-active');
+    $('locVideo').srcObject = stream;
+    setCallModeUI('active', true);
+
+    const screenTrack = stream.getVideoTracks()[0];
+    if (screenTrack) {
+      try {
+        await screenTrack.applyConstraints({
+          width: preset.width,
+          height: preset.height,
+          frameRate: preset.frameRate,
+        });
+      } catch (_) {}
+
+      if (pc) {
+        const sender = pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+        if (sender && sender.replaceTrack) {
+          await sender.replaceTrack(screenTrack).catch(() => {});
+        } else {
+          pc.addTrack(screenTrack, stream);
+        }
+        try {
+          const activeSender = pc.getSenders().find((s) => s.track === screenTrack);
+          if (activeSender && activeSender.getParameters) {
+            const params = activeSender.getParameters();
+            if (!params.encodings) params.encodings = [{}];
+            params.encodings[0].maxBitrate = preset.maxBitrate;
+            params.encodings[0].maxFramerate = 60;
+            await activeSender.setParameters(params);
+          }
+        } catch (_) {}
+      }
+
+      screenTrack.onended = () => {
+        if (state.screenStream) {
+          toggleScreenShare(state.screenPresetKey);
+        }
+      };
+    }
+  } catch (_) {
+    $('dcScreenSplit').classList.remove('is-active');
+  }
 }
 
 async function startVoiceCall(withVideo = false) {
   const chat = getActiveChat();
   if (!chat || chat.type === 'saved') return;
 
-  const isGroupOrChannel = chat.type === 'group' || chat.type === 'channel';
-  const targetUserId = isGroupOrChannel ? null : chat.peer?.id;
-  if (!isGroupOrChannel && !targetUserId) return;
+  const isRoom = chat.type === 'group' || chat.type === 'channel';
+  const targetUser = isRoom
+    ? (chat.members || []).find((m) => m.id !== state.user?.id) || null
+    : chat.peer;
 
-  if (!isGroupOrChannel && isUserBlocked(chat.peer?.username)) {
-    alert('Пользователь заблокирован');
-    return;
-  }
+  if (!isRoom && !targetUser) return;
 
   cleanupCallResources(false);
+  callPeerUserId = targetUser?.id || null;
   callIsVideo = withVideo;
-  callPeerUserId = targetUserId;
+  speakerOn = true;
   state.activeCallChatId = chat.id;
-  state.activeCallRoomId = isGroupOrChannel ? `room_${chat.id}` : `dm_${state.user?.id}_${targetUserId}`;
-  state.callChatMessages = [];
-  $('callChatLog').innerHTML = '';
+  state.activeCallRoomId = isRoom ? `room_${chat.id}` : `dm_${[state.user?.id, callPeerUserId].sort().join('_')}`;
+  resetCallChatLog(chat.id);
 
-  const isPeerOnline = isGroupOrChannel || Boolean(chat.peer?.isOnline);
-  callOfflineMode = !isPeerOnline;
-
-  const titleLabel = isGroupOrChannel
+  $('callPeer').textContent = isRoom
     ? `${chat.title} (${chat.type === 'channel' ? 'Канал' : 'Группа'})`
-    : `${chat.peer.displayName} (${chat.peer.virtualNumber})`;
-  $('callPeer').textContent = titleLabel;
-  $('callSt').textContent = isGroupOrChannel
-    ? 'Звонок в канале/группе • Чат звонка и экран доступны'
-    : callOfflineMode
-    ? 'Собеседник оффлайн (звонок в чат)'
-    : 'Вызов...';
+    : `${targetUser.displayName} (${targetUser.virtualNumber})`;
+  $('callTimer').textContent = '00:00';
   $('callMod').classList.add('on');
   setCallModeUI('active', withVideo);
-  enableDefaultSpeakerphone();
 
-  localStream = await getCallMediaStream(withVideo);
-  if (localStream.getAudioTracks().length) startMicMeter(localStream);
+  try {
+    localStream = await getCallUserMedia(withVideo);
+    if (withVideo && localStream.getVideoTracks().length) {
+      $('locVideo').srcObject = localStream;
+    } else {
+      callIsVideo = false;
+      setCallModeUI('active', false);
+    }
+    startMicMeter(localStream);
+    applyOutputRouting();
 
-  if (!isGroupOrChannel && !callOfflineMode) {
-    startDialTone();
-    pc = createPeerConnection(targetUserId);
-    for (const track of localStream.getTracks()) pc.addTrack(track, localStream);
-    const offer = await pc.createOffer({
-      offerToReceiveAudio: true,
-      offerToReceiveVideo: true,
-    });
+    if (isRoom || !callPeerUserId) {
+      callOfflineMode = false;
+      $('callSt').textContent = 'В эфире • можно включить демонстрацию экрана';
+      startCallTimer();
+      return;
+    }
+
+    const isPeerOnline = Boolean(chat.peer?.isOnline);
+    callOfflineMode = !isPeerOnline;
+
+    pc = createPeerConnection(callPeerUserId);
+    localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+    const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
+
     socket.send({
       type: 'call:offer',
-      targetUserId,
-      sdp: pc.localDescription,
-      withVideo,
-      roomId: state.activeCallRoomId,
-      chatId: chat.id,
+      targetUserId: callPeerUserId,
+      isVideo: callIsVideo,
+      sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
     });
-  } else {
-    startCallTimer();
+
+    if (callOfflineMode) {
+      $('callSt').textContent = 'Оффлайн-вызов (абонент не в сети)';
+      startCallTimer();
+    } else {
+      $('callSt').textContent = 'Вызов...';
+      startDialTone();
+    }
+  } catch (_) {
+    $('callSt').textContent = 'Нет доступа к микрофону/камере';
   }
 }
 
-async function showIncomingCall(ev) {
+function showIncomingCall(ev) {
   cleanupCallResources(false);
+  incomingOffer = ev;
   callPeerUserId = ev.fromUserId;
-  callIsVideo = Boolean(ev.withVideo);
-  incomingOffer = ev.sdp;
-  state.activeCallRoomId = ev.roomId || `dm_${ev.fromUserId}_${state.user?.id}`;
-  state.activeCallChatId = ev.chatId || null;
-  state.callChatMessages = [];
-  $('callChatLog').innerHTML = '';
+  callIsVideo = Boolean(ev.isVideo);
+  state.activeCallRoomId = `dm_${[state.user?.id, callPeerUserId].sort().join('_')}`;
+  const matchingChat = state.chats.find((c) => c.peer?.id === callPeerUserId);
+  state.activeCallChatId = matchingChat?.id || null;
+  if (state.activeCallChatId) resetCallChatLog(state.activeCallChatId);
 
-  $('callPeer').textContent = `${ev.fromName || 'Абонент'} (${ev.fromUsername || ''})`;
-  $('callSt').textContent = ev.withVideo ? 'Входящий видеозвонок...' : 'Входящий звонок...';
+  $('callPeer').textContent = `${ev.fromName || 'Собеседник'} (${ev.fromUsername || ''})`;
+  $('callTimer').textContent = '00:00';
+  $('callSt').textContent = callIsVideo ? 'Входящий видеозвонок...' : 'Входящий звонок...';
   $('callMod').classList.add('on');
-  setCallModeUI('incoming', callIsVideo);
+  setCallModeUI('incoming', false);
   startRingtone();
 }
 
 $('acceptBtn').onclick = async () => {
-  stopRingtone();
-  if (!callPeerUserId || !incomingOffer) return;
-  setCallModeUI('active', callIsVideo);
-  enableDefaultSpeakerphone();
-  $('callSt').textContent = 'Соединение...';
-
-  localStream = await getCallMediaStream(callIsVideo);
-  if (localStream.getAudioTracks().length) startMicMeter(localStream);
-
-  pc = createPeerConnection(callPeerUserId);
-  for (const track of localStream.getTracks()) pc.addTrack(track, localStream);
-  await pc.setRemoteDescription(new RTCSessionDescription(incomingOffer));
-  const answer = await pc.createAnswer();
-  await pc.setLocalDescription(answer);
-  socket.send({ type: 'call:answer', targetUserId: callPeerUserId, sdp: pc.localDescription });
+  if (!incomingOffer) return;
+  const offer = incomingOffer;
   incomingOffer = null;
-  startCallTimer();
+  stopRingtone();
+  setCallModeUI('active', callIsVideo);
+  $('callSt').textContent = 'Подключение...';
+  try {
+    localStream = await getCallUserMedia(callIsVideo);
+    if (callIsVideo && localStream.getVideoTracks().length) {
+      $('locVideo').srcObject = localStream;
+    } else {
+      callIsVideo = false;
+      setCallModeUI('active', false);
+    }
+    startMicMeter(localStream);
+    applyOutputRouting();
+
+    pc = createPeerConnection(offer.fromUserId);
+    localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+    await pc.setRemoteDescription(new RTCSessionDescription(offer.sdp));
+    await flushPendingIceCandidates(pc);
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    socket.send({
+      type: 'call:answer',
+      targetUserId: offer.fromUserId,
+      sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
+    });
+    $('callSt').textContent = 'Соединение установлено';
+    startCallTimer();
+  } catch (_) {
+    $('callSt').textContent = 'Ошибка подключения';
+  }
 };
 
 $('declineBtn').onclick = () => {
-  stopRingtone();
-  if (callPeerUserId) socket.send({ type: 'call:hangup', targetUserId: callPeerUserId });
+  if (incomingOffer) {
+    socket.send({ type: 'call:hangup', targetUserId: incomingOffer.fromUserId });
+  }
   cleanupCallResources(false);
   $('callMod').classList.remove('on');
 };
@@ -5235,44 +5220,23 @@ $('muteBtn').onclick = () => {
   muted = !muted;
   localStream.getAudioTracks().forEach((t) => (t.enabled = !muted));
   $('dcMicSplit').classList.toggle('is-danger', muted);
-  $('muteBtn').title = muted ? 'Включить микрофон' : 'Выключить микрофон';
 };
 
 $('spkBtn').onclick = () => {
   speakerOn = !speakerOn;
-  $('remAudio').muted = !speakerOn;
-  $('remVideo').muted = !speakerOn;
-  $('spkBtn').classList.toggle('is-active', speakerOn);
-  $('speakerBadge').textContent = speakerOn ? 'Громкая связь ВКЛ' : 'Громкая связь ВЫКЛ';
+  applyOutputRouting();
 };
 
-$('hangBtn').onclick = () => {
-  if (callPeerUserId && !callOfflineMode) {
-    socket.send({ type: 'call:hangup', targetUserId: callPeerUserId });
-  }
-  cleanupCallResources(true);
-  $('callMod').classList.remove('on');
-};
-
-function cleanupCallResources(postOfflineNotice = false) {
+function cleanupCallResources(notifyRemote = true) {
   stopRingtone();
   stopDialTone();
-  $('dcScreenMenu').classList.remove('open');
-  $('dcMoreMenu').classList.remove('open');
-  if (postOfflineNotice && callOfflineMode && state.activeCallChatId) {
-    submitChatMessage(
-      {
-        msgType: 'text',
-        content: `Пропущенный ${callIsVideo ? 'видеозвонок' : 'звонок'} (абонент был оффлайн)`,
-      },
-      state.activeCallChatId
-    );
+  if (notifyRemote && callPeerUserId) {
+    socket.send({ type: 'call:hangup', targetUserId: callPeerUserId });
   }
   clearInterval(callInt);
   callInt = null;
-  callSec = 0;
-  $('callTimer').textContent = '00:00';
   cancelAnimationFrame(lvlRaf);
+  lvlRaf = null;
   analyser = null;
   if (ac) {
     ac.close().catch(() => {});
@@ -5282,7 +5246,6 @@ function cleanupCallResources(postOfflineNotice = false) {
     state.screenStream.getTracks().forEach((t) => t.stop());
     state.screenStream = null;
   }
-  $('dcScreenSplit').classList.remove('is-active');
   if (localStream) {
     localStream.getTracks().forEach((t) => t.stop());
     localStream = null;
@@ -5291,24 +5254,31 @@ function cleanupCallResources(postOfflineNotice = false) {
     pc.close();
     pc = null;
   }
-  $('locVideo').srcObject = null;
+  pendingIceCandidates = [];
   $('remVideo').srcObject = null;
-  $('remAudio').srcObject = null;
-  callPeerUserId = null;
-  callIsVideo = false;
-  callOfflineMode = false;
-  incomingOffer = null;
-  state.activeCallRoomId = null;
-  state.activeCallChatId = null;
-  muted = false;
-  speakerOn = true;
-  $('dcMicSplit').classList.remove('is-danger');
+  $('locVideo').srcObject = null;
+  $('videoStage').classList.remove('on', 'compact');
+  $('dcScreenSplit').classList.remove('is-active');
   $('dcCamSplit').classList.remove('is-active');
-  $('spkBtn').classList.add('is-active');
+  $('dcMicSplit').classList.remove('is-danger');
+  $('dcScreenMenu').classList.remove('open');
+  $('dcMoreMenu').classList.remove('open');
   $('micBar').style.width = '0%';
   $('callRing').style.transform = 'scale(1)';
-  setCallModeUI('active', false);
+  $('callRing').style.display = 'flex';
+  callPeerUserId = null;
+  incomingOffer = null;
+  callIsVideo = false;
+  callOfflineMode = false;
+  muted = false;
+  state.activeCallRoomId = null;
+  state.activeCallChatId = null;
 }
+
+$('hangBtn').onclick = () => {
+  cleanupCallResources(true);
+  $('callMod').classList.remove('on');
+};
 
 $('callBtn').onclick = () => startVoiceCall(false);
 $('videoCallBtn').onclick = () => startVoiceCall(true);
