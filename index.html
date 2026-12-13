@@ -932,6 +932,22 @@ svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width
 #remVideo{width:100%;height:100%;object-fit:contain;background:#05080d}
 #locVideo{position:absolute;bottom:8px;right:8px;width:128px;height:86px;border-radius:8px;object-fit:cover;border:1px solid rgba(255,255,255,.25);background:#000}
 .video-stage:fullscreen #locVideo{width:200px;height:135px;bottom:20px;right:20px}
+.video-stage:-webkit-full-screen #locVideo{width:200px;height:135px;bottom:20px;right:20px}
+.stage-size-bar{
+  position:absolute;top:8px;right:8px;z-index:6;
+  display:flex;gap:6px;
+}
+.stage-size-btn{
+  padding:5px 10px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(15,20,28,.78);color:#fff;
+  font-size:11.5px;font-weight:600;cursor:pointer;
+  backdrop-filter:blur(6px);
+}
+.stage-size-btn:hover{background:rgba(30,40,56,.92);border-color:rgba(255,255,255,.42)}
+.dc-dock-wrap{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  gap:8px;flex-wrap:wrap;
   margin-top:8px;
 }
 .dc-pill-group{
@@ -1695,6 +1711,10 @@ svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width
     </div>
 
     <div id="videoStage" class="video-stage">
+      <div class="stage-size-bar">
+        <button id="stageShrinkBtn" class="stage-size-btn" type="button" title="Уменьшить / вернуть размер">Меньше</button>
+        <button id="stageFullscreenBtn" class="stage-size-btn" type="button" title="На весь экран">Весь экран</button>
+      </div>
       <video id="remVideo" autoplay playsinline></video>
       <video id="locVideo" autoplay playsinline muted></video>
     </div>
@@ -1718,6 +1738,8 @@ svg.tg-ico-lg{width:24px;height:24px;min-width:24px;min-height:24px;stroke-width
         <div id="dcScreenMenu" class="dc-menu">
           <button type="button" class="dc-menu-item on" data-preset="1080p60"><span>1080p • 60 FPS</span><span>✓</span></button>
           <button type="button" class="dc-menu-item" data-preset="1440p60"><span>1440p • 60 FPS</span><span></span></button>
+          <button type="button" class="dc-menu-item" id="dcScreenSizeMenuBtn"><span>Размер / Весь экран</span><span>⤢</span></button>
+          <button type="button" class="dc-menu-item" id="dcScreenDevicesMenuBtn"><span>Настройки устройств</span><span>›</span></button>
         </div>
         <div id="dcMoreMenu" class="dc-menu">
           <button type="button" class="dc-menu-item" id="dcNoiseMenuBtn"><span>Шумоподавление</span><span id="dcNoiseState">ВКЛ</span></button>
@@ -3239,7 +3261,23 @@ $('go').onclick = async () => {
 
 $('shareScreenBtn').onclick = () => toggleScreenShare(state.screenPresetKey);
 
-$('dcScreenArrowBtn').onclick = async () => {
+$('dcScreenArrowBtn').onclick = (e) => {
+  e.stopPropagation();
+  $('dcMoreMenu').classList.remove('open');
+  $('dcScreenMenu').classList.toggle('open');
+};
+
+$('dcScreenSizeMenuBtn').onclick = () => {
+  cycleScreenStageSize();
+};
+
+$('dcScreenDevicesMenuBtn').onclick = () => {
+  $('dcScreenMenu').classList.remove('open');
+  $('callMod').classList.remove('on');
+  openSettingsModal('stDevices');
+};
+
+async function cycleScreenStageSize() {
   $('dcScreenMenu').classList.remove('open');
   $('dcMoreMenu').classList.remove('open');
   const stage = $('videoStage');
@@ -3255,23 +3293,54 @@ $('dcScreenArrowBtn').onclick = async () => {
     return;
   }
 
-  const hasScreenOrVideo = Boolean(state.screenStream || callIsVideo || $('remVideo').srcObject || $('locVideo').srcObject);
-  if (hasScreenOrVideo && !stage.classList.contains('on')) {
+  if (!stage.classList.contains('on')) {
     stage.classList.add('on');
     $('callRing').style.display = 'none';
   }
 
-  if (stage.classList.contains('on')) {
-    if (!stage.classList.contains('compact')) {
-      stage.classList.add('compact');
-    } else {
-      stage.classList.remove('compact');
-      try {
-        if (stage.requestFullscreen) await stage.requestFullscreen();
-        else if (stage.webkitRequestFullscreen) await stage.webkitRequestFullscreen();
-      } catch (_) {}
-    }
+  if (!stage.classList.contains('compact')) {
+    stage.classList.add('compact');
+  } else {
+    stage.classList.remove('compact');
+    try {
+      if (stage.requestFullscreen) await stage.requestFullscreen();
+      else if (stage.webkitRequestFullscreen) await stage.webkitRequestFullscreen();
+    } catch (_) {}
   }
+}
+
+$('dcScreenArrowBtn').onclick = cycleScreenStageSize;
+
+$('stageShrinkBtn').onclick = async (e) => {
+  e.stopPropagation();
+  const stage = $('videoStage');
+  if (!stage) return;
+  const isFs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage;
+  if (isFs) {
+    try {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    } catch (_) {}
+  }
+  stage.classList.toggle('compact');
+};
+
+$('stageFullscreenBtn').onclick = async (e) => {
+  e.stopPropagation();
+  const stage = $('videoStage');
+  if (!stage) return;
+  stage.classList.remove('compact');
+  const isFs = document.fullscreenElement === stage || document.webkitFullscreenElement === stage;
+  try {
+    if (isFs) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    } else if (stage.requestFullscreen) {
+      await stage.requestFullscreen();
+    } else if (stage.webkitRequestFullscreen) {
+      await stage.webkitRequestFullscreen();
+    }
+  } catch (_) {}
 };
 
 $('dcMoreBtn').onclick = () => {
@@ -4792,8 +4861,7 @@ function enableDefaultSpeakerphone() {
   $('remAudio').volume = 1;
   $('remVideo').muted = false;
   $('remVideo').volume = 1;
-  $('spkBtn').classList.remove('btn-ghost');
-  $('spkBtn').textContent = 'Громкая связь';
+  $('spkBtn').classList.add('is-active');
   $('speakerBadge').textContent = 'Громкая связь ВКЛ';
   const s = getSettings();
   if (s.spkDeviceId) applySpeakerSink(s.spkDeviceId);
@@ -4890,9 +4958,7 @@ async function toggleScreenShare(presetKey) {
   if (state.screenStream) {
     state.screenStream.getTracks().forEach((t) => t.stop());
     state.screenStream = null;
-    $('shareScreenBtn').textContent = 'Показать экран';
-    $('shareScreenBtn').classList.remove('btn-ok');
-    $('shareScreenBtn').classList.add('btn-ghost');
+    $('dcScreenSplit').classList.remove('is-active');
     if (localStream) {
       $('locVideo').srcObject = localStream;
     } else {
@@ -4958,9 +5024,7 @@ async function toggleScreenShare(presetKey) {
     if (!$('remVideo').srcObject) {
       $('remVideo').srcObject = displayStream;
     }
-    $('shareScreenBtn').textContent = 'Остановить экран';
-    $('shareScreenBtn').classList.remove('btn-ghost');
-    $('shareScreenBtn').classList.add('btn-ok');
+    $('dcScreenSplit').classList.add('is-active');
     setCallModeUI('active', true);
   } catch (_) {
     $('callSt').textContent = 'Демонстрация экрана отменена';
