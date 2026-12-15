@@ -31,13 +31,20 @@ if (DATABASE_URL) {
 }
 
 let db = createEmptyDB();
+let saveQueue = Promise.resolve();
 
 async function reloadFromStorage() {
   if (pool) {
     try {
       const res = await pool.query('SELECT payload FROM app_state WHERE id = 1');
       if (res.rows.length > 0 && res.rows[0].payload) {
-        db = { ...createEmptyDB(), ...res.rows[0].payload };
+        const remote = res.rows[0].payload;
+        db = {
+          ...createEmptyDB(),
+          ...remote,
+          sessions: { ...(remote.sessions || {}), ...(db.sessions || {}) },
+          codes: { ...(remote.codes || {}), ...(db.codes || {}) },
+        };
       }
     } catch (err) {
       console.error('Ошибка чтения из PostgreSQL:', err.message);
@@ -47,30 +54,41 @@ async function reloadFromStorage() {
   try {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf8');
-      db = { ...createEmptyDB(), ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      db = {
+        ...createEmptyDB(),
+        ...parsed,
+        sessions: { ...(parsed.sessions || {}), ...(db.sessions || {}) },
+        codes: { ...(parsed.codes || {}), ...(db.codes || {}) },
+      };
     }
   } catch (err) {
     console.error('Ошибка чтения db.json:', err.message);
   }
 }
 
-async function saveDBNow() {
+async function writeDBOnce() {
   const json = JSON.stringify(db);
   if (pool) {
-    try {
-      await pool.query(
-        `INSERT INTO app_state (id, payload, updated_at)
-         VALUES (1, $1::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [json]
-      );
-    } catch (err) {
-      console.error('Ошибка сохранения в PostgreSQL:', err.message);
-      throw err;
-    }
+    await pool.query(
+      `INSERT INTO app_state (id, payload, updated_at)
+       VALUES (1, $1::jsonb, NOW())
+       ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+      [json]
+    );
     return;
   }
-  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+  await fs.promises.writeFile(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+}
+
+function saveDBNow() {
+  saveQueue = saveQueue
+    .then(() => writeDBOnce())
+    .catch((err) => {
+      console.error('Ошибка сохранения базы:', err.message);
+      throw err;
+    });
+  return saveQueue;
 }
 
 function saveDB() {
@@ -113,6 +131,29 @@ function cleanDigits(s) {
   return String(s || '').replace(/\D/g, '');
 }
 
+// Строгий поиск для регистрации, входа и добавления по точному ID
+function findUserExact(identifier) {
+  const raw = String(identifier || '').trim().toLowerCase();
+  if (!raw) return null;
+
+  const h = raw.replace(/^@+/, '').trim();
+  const d = cleanDigits(raw);
+
+  // Если передан номер телефона (только цифры, +, пробелы, дефисы)
+  const isPhoneInput = /^[\d\s+\-()]+$/.test(raw);
+
+  if (isPhoneInput) {
+    if (d.length < 7) return null;
+    return db.users.find((u) => cleanDigits(u.virtualNumber) === d) || null;
+  }
+
+  if (!h) return null;
+  return (
+    db.users.find((u) => String(u.username || '').toLowerCase().replace(/^@+/, '') === h) || null
+  );
+}
+
+// Частичный поиск ТОЛЬКО для поисковой строки контактов/чатов
 function matchesUserSearch(u, rawQuery) {
   const raw = String(rawQuery || '').trim().toLowerCase();
   if (!raw) return false;
@@ -143,29 +184,29 @@ function matchesUserSearch(u, rawQuery) {
   return false;
 }
 
-function findUserByIdentifier(identifier) {
-  const raw = String(identifier || '').trim().toLowerCase();
-  if (!raw) return null;
-  const h = raw.replace(/^@+/, '');
-  const d = cleanDigits(raw);
-
-  const exact = db.users.find(
-    (u) =>
-      (h && u.username.toLowerCase().replace(/^@+/, '') === h) ||
-      (d.length >= 4 && cleanDigits(u.virtualNumber) === d)
-  );
-  if (exact) return exact;
-
-  const partial = db.users.filter((u) => matchesUserSearch(u, raw));
-  return partial.length === 1 ? partial[0] : null;
-}
-
 const activeSocketsByUser = new Map();
+
+function cleanupSocket(userId, ws) {
+  const set = activeSocketsByUser.get(userId);
+  if (!set) return false;
+  const existed = set.delete(ws);
+  for (const s of Array.from(set)) {
+    if (s.readyState !== 1) set.delete(s);
+  }
+  if (set.size === 0) {
+    activeSocketsByUser.delete(userId);
+  }
+  return existed;
+}
 
 function isUserOnline(u) {
   if (!u || u.hideOnline) return false;
   const sockets = activeSocketsByUser.get(u.id);
-  return Boolean(sockets && sockets.size > 0);
+  if (!sockets || sockets.size === 0) return false;
+  for (const ws of sockets) {
+    if (ws.readyState === 1 && ws.isAlive !== false) return true;
+  }
+  return false;
 }
 
 function getOnlineUserIds() {
@@ -290,10 +331,16 @@ function sendToUser(userId, payload) {
   if (!set || set.size === 0) return false;
   const raw = JSON.stringify(payload);
   let sent = false;
-  for (const ws of set) {
+  for (const ws of Array.from(set)) {
     if (ws.readyState === 1) {
-      ws.send(raw);
-      sent = true;
+      try {
+        ws.send(raw);
+        sent = true;
+      } catch (_) {
+        cleanupSocket(userId, ws);
+      }
+    } else {
+      cleanupSocket(userId, ws);
     }
   }
   return sent;
@@ -302,16 +349,31 @@ function sendToUser(userId, payload) {
 function broadcastPresence() {
   const onlineUserIds = getOnlineUserIds();
   const payload = JSON.stringify({ type: 'presence:update', onlineUserIds });
-  for (const set of activeSocketsByUser.values()) {
-    for (const ws of set) {
-      if (ws.readyState === 1) ws.send(payload);
+  for (const [uid, set] of Array.from(activeSocketsByUser.entries())) {
+    for (const ws of Array.from(set)) {
+      if (ws.readyState === 1) {
+        try {
+          ws.send(payload);
+        } catch (_) {
+          cleanupSocket(uid, ws);
+        }
+      } else {
+        cleanupSocket(uid, ws);
+      }
     }
   }
 }
 
 function buildIceServers() {
   const servers = [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    {
+      urls: [
+        'stun:stun.l.google.com:19302',
+        'stun:stun1.l.google.com:19302',
+        'stun:stun2.l.google.com:19302',
+        'stun:stun.cloudflare.com:3478',
+      ],
+    },
   ];
 
   const envUrls = String(process.env.TURN_URLS || '')
@@ -366,12 +428,11 @@ app.get('/', (req, res) => {
 });
 
 app.get('/healthz', async (req, res) => {
-  await reloadFromStorage();
   res.status(200).json({
     ok: true,
     storage: pool ? 'postgresql' : 'local-json',
     usersCount: db.users.length,
-    onlineSockets: activeSocketsByUser.size,
+    onlineUsersCount: getOnlineUserIds().length,
   });
 });
 
@@ -382,6 +443,8 @@ app.get('/api/ice-servers', (req, res) => {
 async function authMiddleware(req, res, next) {
   const auth = req.headers.authorization || '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  if (!token) return res.status(401).json({ error: 'Не авторизован' });
+
   let userId = db.sessions[token];
   if (!userId && pool) {
     await reloadFromStorage();
@@ -404,8 +467,16 @@ app.post('/api/register', async (req, res) => {
 
     if (!name) return res.status(400).json({ error: 'Введите ваше имя' });
     if (handle.length < 4) return res.status(400).json({ error: 'Username должен быть не короче 3 символов' });
+    if (!/^@[a-zA-Z0-9_]+$/.test(handle)) {
+      return res.status(400).json({ error: 'Username может содержать только латиницу, цифры и _' });
+    }
     if (password.length < 4) return res.status(400).json({ error: 'Пароль должен быть не короче 4 символов' });
-    if (findUserByIdentifier(handle)) return res.status(400).json({ error: 'Этот @username уже занят' });
+
+    // Строгая проверка только по точному совпадению @username
+    const existing = findUserExact(handle);
+    if (existing) {
+      return res.status(400).json({ error: `Юзернейм ${handle} уже занят` });
+    }
 
     let virtualNumber = '';
     do {
@@ -413,7 +484,7 @@ app.post('/api/register', async (req, res) => {
       const p2 = String(Math.floor(10 + Math.random() * 89));
       const p3 = String(Math.floor(10 + Math.random() * 89));
       virtualNumber = `+999 ${p1} ${p2} ${p3}`;
-    } while (findUserByIdentifier(virtualNumber));
+    } while (findUserExact(virtualNumber));
 
     const colors = ['#4ca3dd', '#2ea043', '#c86d7c', '#8b5cf6', '#d97706', '#0d9488'];
     const newUser = {
@@ -436,67 +507,87 @@ app.post('/api/register', async (req, res) => {
     db.codes[virtualNumber] = { code, userId: newUser.id };
 
     await saveDBNow();
-    console.log(`Зарегистрирован новый пользователь: ${handle} (${virtualNumber}), всего в базе: ${db.users.length}`);
-
-    res.json({ virtualNumber, verificationCode: code });
+    return res.json({ virtualNumber, verificationCode: code });
   } catch (err) {
-    res.status(500).json({ error: 'Ошибка регистрации: ' + err.message });
+    return res.status(500).json({ error: 'Ошибка регистрации: ' + err.message });
   }
 });
 
 app.post('/api/login', async (req, res) => {
   await reloadFromStorage();
-  const { identifier, password } = req.body;
-  const u = findUserByIdentifier(identifier);
-  if (!u || u.password !== password) {
-    return res.status(400).json({ error: 'Неверный виртуальный номер, @username или пароль' });
+  const identifier = String(req.body.identifier || '').trim();
+  const password = String(req.body.password || '');
+
+  if (!identifier || !password) {
+    return res.status(400).json({ error: 'Введите номер/@username и пароль' });
   }
+
+  // Только строгий поиск по точному совпадению
+  const u = findUserExact(identifier);
+  if (!u || !u.password || u.password !== password) {
+    return res.status(401).json({ error: 'Аккаунт не найден или неверный пароль' });
+  }
+
   u.lastSeenAt = new Date().toISOString();
   ensureSavedChat(u.id);
   const token = `tok_${crypto.randomBytes(16).toString('hex')}`;
   db.sessions[token] = u.id;
   await saveDBNow();
-  res.json({ token, user: formatUserPublic(u) });
+  return res.json({ token, user: formatUserPublic(u) });
 });
 
 app.post('/api/request-code', async (req, res) => {
   await reloadFromStorage();
-  const u = findUserByIdentifier(req.body.identifier);
+  const identifier = String(req.body.identifier || '').trim();
+  const u = findUserExact(identifier);
   if (!u) return res.status(404).json({ error: 'Аккаунт с таким номером или @username не найден' });
+
   const code = String(Math.floor(100000 + Math.random() * 900000));
   db.codes[u.virtualNumber] = { code, userId: u.id };
   await saveDBNow();
-  res.json({ virtualNumber: u.virtualNumber, username: u.username, verificationCode: code });
+  return res.json({ virtualNumber: u.virtualNumber, username: u.username, verificationCode: code });
 });
 
 app.post('/api/verify-code', async (req, res) => {
   await reloadFromStorage();
-  const u = findUserByIdentifier(req.body.identifier);
+  const identifier = String(req.body.identifier || '').trim();
+  const code = String(req.body.code || '').trim();
+  const u = findUserExact(identifier);
   if (!u) return res.status(404).json({ error: 'Пользователь не найден' });
+
   const rec = db.codes[u.virtualNumber];
-  if (!rec || rec.code !== String(req.body.code || '').trim()) {
+  if (!rec || !code || rec.code !== code) {
     return res.status(400).json({ error: 'Неверный код подтверждения' });
   }
+
   delete db.codes[u.virtualNumber];
   u.lastSeenAt = new Date().toISOString();
   ensureSavedChat(u.id);
   const token = `tok_${crypto.randomBytes(16).toString('hex')}`;
   db.sessions[token] = u.id;
   await saveDBNow();
-  res.json({ token, user: formatUserPublic(u) });
+  return res.json({ token, user: formatUserPublic(u) });
 });
 
 app.get('/api/me', authMiddleware, async (req, res) => {
   req.user.lastSeenAt = new Date().toISOString();
   ensureSavedChat(req.user.id);
   saveDB();
-  res.json({ user: formatUserPublic(req.user) });
+  res.json({ user: formatUserPublic(req.user), onlineUserIds: getOnlineUserIds() });
 });
 
 app.post('/api/logout', authMiddleware, async (req, res) => {
   req.user.lastSeenAt = new Date().toISOString();
   delete db.sessions[req.token];
+  const sockets = activeSocketsByUser.get(req.user.id);
+  if (sockets) {
+    for (const ws of Array.from(sockets)) {
+      try { ws.close(4002, 'Logout'); } catch (_) {}
+    }
+    activeSocketsByUser.delete(req.user.id);
+  }
   await saveDBNow();
+  broadcastPresence();
   res.json({ ok: true });
 });
 
@@ -509,7 +600,7 @@ app.patch('/api/profile', authMiddleware, async (req, res) => {
   if (username !== undefined) {
     const h = cleanHandle(username);
     if (h.length < 4) return res.status(400).json({ error: 'Слишком короткий @username' });
-    const other = findUserByIdentifier(h);
+    const other = findUserExact(h);
     if (other && other.id !== req.user.id) return res.status(400).json({ error: 'Этот @username уже занят' });
     req.user.username = h;
   }
@@ -528,7 +619,6 @@ app.get('/api/users/search', authMiddleware, async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) return res.json({ users: [] });
 
-  await reloadFromStorage();
   const myContacts = new Set(db.contacts[req.user.id] || []);
   const users = db.users
     .filter((u) => u.id !== req.user.id && matchesUserSearch(u, q))
@@ -540,7 +630,6 @@ app.get('/api/users/search', authMiddleware, async (req, res) => {
 });
 
 app.get('/api/contacts', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
   const ids = db.contacts[req.user.id] || [];
   const contacts = ids
     .map((id) => db.users.find((u) => u.id === id))
@@ -550,9 +639,8 @@ app.get('/api/contacts', authMiddleware, async (req, res) => {
 });
 
 app.post('/api/contacts', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
-  const target = findUserByIdentifier(req.body.identifier);
-  if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
+  const target = findUserExact(req.body.identifier);
+  if (!target) return res.status(404).json({ error: 'Пользователь не найден (введите точный @username или +999...)' });
   if (target.id === req.user.id) return res.status(400).json({ error: 'Нельзя добавить себя' });
   db.contacts[req.user.id] = db.contacts[req.user.id] || [];
   if (!db.contacts[req.user.id].includes(target.id)) {
@@ -563,7 +651,6 @@ app.post('/api/contacts', authMiddleware, async (req, res) => {
 });
 
 app.get('/api/chats', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
   ensureSavedChat(req.user.id);
   const chats = db.chats
     .filter((c) => c.memberIds.includes(req.user.id))
@@ -575,11 +662,10 @@ app.get('/api/chats', authMiddleware, async (req, res) => {
     const bTime = b.lastMessage ? new Date(b.lastMessage.createdAt).getTime() : 0;
     return bTime - aTime;
   });
-  res.json({ chats });
+  res.json({ chats, onlineUserIds: getOnlineUserIds() });
 });
 
 app.post('/api/chats/direct', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
   const { targetUserId } = req.body;
   if (targetUserId === req.user.id) {
     const saved = ensureSavedChat(req.user.id);
@@ -614,12 +700,11 @@ app.post('/api/chats/direct', authMiddleware, async (req, res) => {
 });
 
 app.post('/api/chats/group', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
   const { title, type = 'group', members = [] } = req.body;
   if (!String(title || '').trim()) return res.status(400).json({ error: 'Введите название' });
   const memberIds = [req.user.id];
   for (const ident of members) {
-    const u = findUserByIdentifier(ident);
+    const u = findUserExact(ident);
     if (u && !memberIds.includes(u.id)) memberIds.push(u.id);
   }
   const chat = {
@@ -648,11 +733,10 @@ app.post('/api/chats/group', authMiddleware, async (req, res) => {
 });
 
 app.post('/api/chats/:chatId/members', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
   const chat = db.chats.find((c) => c.id === req.params.chatId);
   if (!chat) return res.status(404).json({ error: 'Чат не найден' });
-  const target = findUserByIdentifier(req.body.identifier);
-  if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
+  const target = findUserExact(req.body.identifier);
+  if (!target) return res.status(404).json({ error: 'Пользователь не найден (введите точный @username или +999...)' });
   if (chat.memberIds.includes(target.id)) return res.status(400).json({ error: 'Уже в списке участников' });
 
   chat.memberIds.push(target.id);
@@ -679,7 +763,6 @@ app.post('/api/chats/:chatId/members', authMiddleware, async (req, res) => {
 });
 
 app.get('/api/chats/:chatId/messages', authMiddleware, async (req, res) => {
-  await reloadFromStorage();
   const chat = db.chats.find((c) => c.id === req.params.chatId && c.memberIds.includes(req.user.id));
   if (!chat) return res.status(404).json({ error: 'Чат не найден' });
   const limit = Number(req.query.limit) || 120;
@@ -705,7 +788,7 @@ app.post('/api/chats/:chatId/read', authMiddleware, async (req, res) => {
     }
   }
   if (changed) {
-    saveDB();
+    await saveDBNow();
     for (const mid of chat.memberIds) {
       if (mid !== req.user.id) {
         sendToUser(mid, { type: 'chat:read', chatId: chat.id, readerId: req.user.id });
@@ -719,16 +802,30 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
 const heartbeatInterval = setInterval(() => {
+  let presenceDirty = false;
   wss.clients.forEach((client) => {
     if (client.isAlive === false) {
+      if (client.userId && cleanupSocket(client.userId, client)) {
+        const u = db.users.find((x) => x.id === client.userId);
+        if (u) u.lastSeenAt = new Date().toISOString();
+        presenceDirty = true;
+      }
       return client.terminate();
     }
     client.isAlive = false;
     try {
       client.ping();
-    } catch (_) {}
+    } catch (_) {
+      if (client.userId && cleanupSocket(client.userId, client)) {
+        presenceDirty = true;
+      }
+    }
   });
-}, 25000);
+  if (presenceDirty) {
+    saveDB();
+    broadcastPresence();
+  }
+}, 15000);
 
 server.on('close', () => {
   clearInterval(heartbeatInterval);
@@ -740,17 +837,22 @@ wss.on('connection', async (ws, req) => {
     ws.isAlive = true;
   });
 
-  const url = new URL(req.url, `http://${req.headers.host}`);
-  const token = url.searchParams.get('token') || '';
-  let userId = db.sessions[token];
+  let token = '';
+  try {
+    const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    token = parsedUrl.searchParams.get('token') || '';
+  } catch (_) {
+    ws.close(4000, 'Bad Request');
+    return;
+  }
 
+  let userId = db.sessions[token];
   if (!userId && pool) {
     await reloadFromStorage();
     userId = db.sessions[token];
   }
 
   const user = db.users.find((u) => u.id === userId);
-
   if (!user) {
     ws.close(4001, 'Unauthorized');
     return;
@@ -761,10 +863,13 @@ wss.on('connection', async (ws, req) => {
   activeSocketsByUser.get(user.id).add(ws);
 
   user.lastSeenAt = new Date().toISOString();
-  ws.send(JSON.stringify({ type: 'auth-ok', onlineUserIds: getOnlineUserIds() }));
+  if (ws.readyState === 1) {
+    ws.send(JSON.stringify({ type: 'auth-ok', onlineUserIds: getOnlineUserIds() }));
+  }
   broadcastPresence();
 
   ws.on('message', async (raw) => {
+    ws.isAlive = true;
     let data;
     try {
       data = JSON.parse(raw.toString());
@@ -773,8 +878,14 @@ wss.on('connection', async (ws, req) => {
     }
 
     if (data.type === 'ping') {
-      ws.isAlive = true;
       if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'pong' }));
+      return;
+    }
+
+    if (data.type === 'presence:sync') {
+      if (ws.readyState === 1) {
+        ws.send(JSON.stringify({ type: 'presence:update', onlineUserIds: getOnlineUserIds() }));
+      }
       return;
     }
 
@@ -818,7 +929,7 @@ wss.on('connection', async (ws, req) => {
           chat.unreadBy[mid] = (chat.unreadBy[mid] || 0) + 1;
         }
       }
-      saveDB();
+      await saveDBNow();
 
       for (const mid of chat.memberIds) {
         sendToUser(mid, {
@@ -837,7 +948,7 @@ wss.on('connection', async (ws, req) => {
       if (!chat) return;
       msg.content = String(data.content || '');
       msg.editedAt = new Date().toISOString();
-      saveDB();
+      await saveDBNow();
       for (const mid of chat.memberIds) {
         sendToUser(mid, {
           type: 'message:edited',
@@ -858,7 +969,7 @@ wss.on('connection', async (ws, req) => {
         msg.deletedForAll = true;
         msg.content = 'Сообщение удалено';
         msg.mediaSrc = '';
-        saveDB();
+        await saveDBNow();
         for (const mid of chat.memberIds) {
           sendToUser(mid, {
             type: 'message:deleted',
@@ -871,7 +982,7 @@ wss.on('connection', async (ws, req) => {
       } else {
         msg.hiddenFor = msg.hiddenFor || [];
         if (!msg.hiddenFor.includes(user.id)) msg.hiddenFor.push(user.id);
-        saveDB();
+        await saveDBNow();
         sendToUser(user.id, {
           type: 'message:deleted',
           chatId: chat.id,
@@ -927,16 +1038,16 @@ wss.on('connection', async (ws, req) => {
     }
   });
 
-  ws.on('close', () => {
-    const set = activeSocketsByUser.get(user.id);
-    if (set) {
-      set.delete(ws);
-      if (set.size === 0) activeSocketsByUser.delete(user.id);
+  const handleDisconnect = () => {
+    if (cleanupSocket(user.id, ws)) {
+      user.lastSeenAt = new Date().toISOString();
+      saveDB();
+      broadcastPresence();
     }
-    user.lastSeenAt = new Date().toISOString();
-    saveDB();
-    broadcastPresence();
-  });
+  };
+
+  ws.on('close', handleDisconnect);
+  ws.on('error', handleDisconnect);
 });
 
 initDB().then(() => {
