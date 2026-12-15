@@ -689,8 +689,8 @@
     /* ================= LIQUID GLASS ВСПЛЫВАЮЩЕЕ МЕНЮ ================= */
     .liquid-menu {
       position: fixed;
-      z-index: 130;
-      min-width: 210px;
+      z-index: 165;
+      min-width: 225px;
       padding: 6px;
       border-radius: 22px;
       background: var(--bg-glass);
@@ -714,6 +714,7 @@
     .liquid-menu-item {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       padding: 10px 13px;
       border-radius: 15px;
@@ -726,6 +727,14 @@
     }
     .liquid-menu-item:hover { background: rgba(255, 255, 255, 0.12); transform: translateX(3px); }
     .liquid-menu-item.danger { color: #ff6b7a; }
+    .quality-pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
 
     /* ================= НАСТРОЙКИ В СТИЛЕ TELEGRAM ================= */
     .modal-backdrop {
@@ -876,47 +885,62 @@
     }
     .theme-chip.active { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
 
-    /* ================= ЭКРАН ЗВОНКА ================= */
+    /* ================= ЭКРАН ЗВОНКА И СТРИМА ================= */
     #callOverlay {
       position: fixed;
       inset: 0;
       z-index: 150;
-      background: rgba(6, 6, 10, 0.88);
+      background: rgba(6, 6, 10, 0.9);
       backdrop-filter: blur(24px);
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 32px 20px;
+      padding: 26px 20px;
     }
     #callOverlay.open { display: flex; }
     .call-videos {
       position: relative;
       width: 100%;
-      max-width: 820px;
+      max-width: 1040px;
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 16px 0;
+      margin: 14px 0;
       border-radius: 24px;
       overflow: hidden;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-glass);
     }
-    #remoteVideo { width: 100%; height: 100%; object-fit: cover; }
+    #remoteVideo { width: 100%; height: 100%; object-fit: contain; background: #000; }
     #localVideo {
       position: absolute;
       bottom: 14px;
       right: 14px;
-      width: 160px;
-      height: 110px;
+      width: 180px;
+      height: 116px;
       border-radius: 16px;
       object-fit: cover;
       border: 1px solid var(--border-specular);
       background: #000;
     }
-    .call-controls { display: flex; gap: 14px; }
+    .stream-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .stream-badge.on { display: inline-flex; }
+
+    .call-controls { display: flex; gap: 14px; align-items: center; }
     .call-btn {
       width: 54px;
       height: 54px;
@@ -925,7 +949,10 @@
       background: var(--bg-surface);
       cursor: pointer;
       font-size: 18px;
+      transition: transform 0.2s var(--spring-easing), background 0.15s;
     }
+    .call-btn:active { transform: scale(0.9); }
+    .call-btn.active-stream { background: var(--accent-soft); border-color: var(--accent); }
     .call-btn.hangup { background: #e6192e; border-color: #ff6b7a; }
     .call-btn.answer { background: #16a34a; border-color: #4ade80; }
 
@@ -1022,6 +1049,7 @@
           <div class="chat-header-actions">
             <button class="btn btn-icon" title="Аудиозвонок" onclick="startCall(false)">📞</button>
             <button class="btn btn-icon" title="Видеозвонок" onclick="startCall(true)">📹</button>
+            <button class="btn btn-icon" title="Демонстрация экрана (1080p–4K 60fps)" onclick="openScreenShareMenu(event)">🖥</button>
             <button class="btn btn-icon" title="Меню чата" onclick="openChatActionsMenu(event)">⋮</button>
           </div>
         </header>
@@ -1082,7 +1110,6 @@
       </div>
 
       <div class="tg-set-body">
-        <!-- ГЛАВНЫЙ ЭКРАН НАСТРОЕК (TELEGRAM STYLE) -->
         <div id="tgSub-main">
           <div class="tg-profile-hero">
             <label class="tg-avatar-upload" title="Изменить фото профиля">
@@ -1135,7 +1162,6 @@
           </div>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: МОЙ АККАУНТ И АВАТАРКА -->
         <div class="tg-subpage" id="tgSub-account">
           <div style="display:flex; align-items:center; gap:14px;">
             <div class="avatar" id="accPreviewAvatar" style="width:60px; height:60px; font-size:22px;">M</div>
@@ -1167,7 +1193,6 @@
           <button class="btn btn-primary" onclick="saveProfile()">Сохранить изменения</button>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: УВЕДОМЛЕНИЯ И ЗВУКИ -->
         <div class="tg-subpage" id="tgSub-notif">
           <div class="control-row">
             <div><label>Мелодия звонка</label><small>Ambient / Liquid Glass</small></div>
@@ -1196,7 +1221,6 @@
           </div>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: КОНФИДЕНЦИАЛЬНОСТЬ -->
         <div class="tg-subpage" id="tgSub-privacy">
           <div class="control-row">
             <div><label>Время захода и статус «В сети»</label><small>Скрыть от других пользователей</small></div>
@@ -1205,7 +1229,6 @@
           <button class="btn btn-primary" onclick="saveProfile()">Применить</button>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: НАСТРОЙКИ ЧАТОВ И СТЕКЛО -->
         <div class="tg-subpage" id="tgSub-chats">
           <div class="theme-grid">
             <button class="theme-chip" data-th="nothing" onclick="setTheme('nothing')">Nothing OS</button>
@@ -1241,7 +1264,6 @@
           </div>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: ЗВУК И КАМЕРА (ДИАГНОСТИКА МИКРОФОНА) -->
         <div class="tg-subpage" id="tgSub-media">
           <div>
             <small style="color:var(--text-muted); margin-bottom:4px; display:block;">Микрофон</small>
@@ -1263,7 +1285,6 @@
           </div>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: ПРОДВИНУТЫЕ НАСТРОЙКИ -->
         <div class="tg-subpage" id="tgSub-advanced">
           <div class="control-row">
             <div><label>Скорость анимаций</label></div>
@@ -1288,7 +1309,6 @@
           </div>
         </div>
 
-        <!-- ПОДРАЗДЕЛ: ЯЗЫК -->
         <div class="tg-subpage" id="tgSub-lang">
           <div class="control-row">
             <div><label>Русский</label><small>Russian (Основной)</small></div>
@@ -1315,11 +1335,12 @@
     </div>
   </div>
 
-  <!-- ОВЕРЛЕЙ ЗВОНКА -->
+  <!-- ОВЕРЛЕЙ ЗВОНКА И ДЕМОНСТРАЦИИ ЭКРАНА -->
   <div id="callOverlay">
     <div style="text-align:center;">
       <div style="font-size:20px; font-weight:700;" id="callPeerName">Звонок...</div>
       <div style="font-size:13px; color:var(--text-muted); margin-top:4px;" id="callStatusText">Соединение</div>
+      <div class="stream-badge" id="streamQualityBadge">🖥 Экран: 1080p 60 FPS</div>
     </div>
     <div class="call-videos">
       <video id="remoteVideo" autoplay playsinline></video>
@@ -1327,9 +1348,10 @@
     </div>
     <div class="call-controls">
       <button class="call-btn answer" id="btnAcceptCall" style="display:none;" onclick="acceptIncomingCall()">📞</button>
-      <button class="call-btn" onclick="toggleMic()">🎙</button>
-      <button class="call-btn" onclick="toggleCam()">📷</button>
-      <button class="call-btn hangup" onclick="hangupCall(true)">📵</button>
+      <button class="call-btn" title="Микрофон" onclick="toggleMic()">🎙</button>
+      <button class="call-btn" title="Камера" onclick="toggleCam()">📷</button>
+      <button class="call-btn" id="btnScreenShareCall" title="Демонстрация экрана (1080p / 1440p / 2K / 4K 60fps)" onclick="openScreenShareMenu(event)">🖥</button>
+      <button class="call-btn hangup" title="Завершить" onclick="hangupCall(true)">📵</button>
     </div>
   </div>
 
@@ -1355,8 +1377,6 @@
     let custom = { ...defaultCustom, ...JSON.parse(localStorage.getItem('dotstax_custom') || '{}') };
     let savedMsgCache = {};
     try { savedMsgCache = JSON.parse(sessionStorage.getItem('dotstax_msg_cache') || '{}'); } catch (_) {}
-
-    // Локальное хранилище аватарок по userId / username
     let avatarsMap = JSON.parse(localStorage.getItem('dotstax_avatars') || '{}');
 
     const state = {
@@ -1373,6 +1393,8 @@
       editMsgId: null,
       pc: null,
       localStream: null,
+      screenStream: null,
+      screenPresetLabel: '',
       callPeerId: null,
       incomingOffer: null,
       isVideoCall: false
@@ -1746,7 +1768,7 @@
       const ws = new WebSocket(`${proto}//${location.host}/?token=${encodeURIComponent(state.token)}`);
       state.ws = ws;
 
-      ws.onmessage = (ev) => {
+      ws.onmessage = async (ev) => {
         const msg = JSON.parse(ev.data);
         if (msg.type === 'auth-ok' || msg.type === 'presence:update') {
           const incoming = new Set(msg.onlineUserIds || []);
@@ -1774,10 +1796,23 @@
           else delete state.msgCache[msg.chatId];
           loadChats();
         } else if (msg.type === 'call:offer') {
-          handleIncomingOffer(msg);
+          // Если звонок уже активен и собеседник переключил экран/камеру (renegotiation)
+          if (state.pc && state.callPeerId === msg.fromUserId) {
+            await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+            const answer = await state.pc.createAnswer();
+            await state.pc.setLocalDescription(answer);
+            state.ws.send(JSON.stringify({ type: 'call:answer', targetUserId: msg.fromUserId, sdp: answer }));
+            if (msg.streamLabel) {
+              const badge = document.getElementById('streamQualityBadge');
+              badge.textContent = `🖥 Экран собеседника: ${msg.streamLabel}`;
+              badge.classList.add('on');
+            }
+          } else {
+            handleIncomingOffer(msg);
+          }
         } else if (msg.type === 'call:answer') {
-          if (state.pc) state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          document.getElementById('callStatusText').textContent = 'Разговор идёт';
+          if (state.pc) await state.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          document.getElementById('callStatusText').textContent = state.screenStream ? 'Демонстрация экрана активна' : 'Разговор идёт';
           stopRingtone();
         } else if (msg.type === 'call:ice') {
           if (state.pc && msg.candidate) state.pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(() => {});
@@ -2148,6 +2183,164 @@
       closeModal('circleModal');
     }
 
+    /* ================= ДЕМОНСТРАЦИЯ ЭКРАНА (1080p / 1440p / 2K / 4K @ 60 FPS) ================= */
+    const SCREEN_PRESETS = {
+      '1080p60': { label: '1080p • 60 FPS', width: 1920, height: 1080, fps: 60, maxBitrate: 6000000 },
+      '1440p60': { label: '1440p • 60 FPS', width: 2560, height: 1440, fps: 60, maxBitrate: 10000000 },
+      '2k60':    { label: '2K • 60 FPS',    width: 2048, height: 1080, fps: 60, maxBitrate: 8000000 },
+      '4k60':    { label: '4K • 60 FPS',    width: 3840, height: 2160, fps: 60, maxBitrate: 18000000 }
+    };
+
+    function openScreenShareMenu(e) {
+      const items = [
+        { label: '🖥 1080p • 60 FPS', badge: 'Full HD', action: () => startScreenShare('1080p60') },
+        { label: '🖥 1440p • 60 FPS', badge: 'QHD', action: () => startScreenShare('1440p60') },
+        { label: '🖥 2K • 60 FPS', badge: '2048×1080', action: () => startScreenShare('2k60') },
+        { label: '🖥 4K • 60 FPS', badge: 'Ultra HD', action: () => startScreenShare('4k60') }
+      ];
+      if (state.screenStream) {
+        items.push({ label: '⏹ Остановить демонстрацию', danger: true, action: stopScreenShare });
+      }
+      showLiquidMenu(e, items);
+    }
+
+    async function applyBitrateToVideoSender(pc, maxBitrate) {
+      try {
+        const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (!sender) return;
+        const params = sender.getParameters();
+        if (!params.encodings || params.encodings.length === 0) params.encodings = [{}];
+        params.encodings[0].maxBitrate = maxBitrate;
+        params.encodings[0].maxFramerate = 60;
+        await sender.setParameters(params);
+      } catch (_) {}
+    }
+
+    async function startScreenShare(presetKey) {
+      const preset = SCREEN_PRESETS[presetKey] || SCREEN_PRESETS['1080p60'];
+      const chat = state.chats.find(c => c.id === state.activeChatId);
+      const targetUserId = state.callPeerId || chat?.peer?.id;
+      if (!targetUserId) return alert('Выберите собеседника для демонстрации экрана');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        return alert('Ваш браузер не поддерживает захват экрана');
+      }
+
+      let displayStream;
+      try {
+        displayStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            width: { ideal: preset.width, max: preset.width },
+            height: { ideal: preset.height, max: preset.height },
+            frameRate: { ideal: preset.fps, max: preset.fps }
+          },
+          audio: true
+        });
+      } catch (err) {
+        if (err?.name !== 'AbortError' && err?.name !== 'NotAllowedError') {
+          alert(`Не удалось запустить захват экрана: ${err.message}`);
+        }
+        return;
+      }
+
+      // Останавливаем предыдущий экран, если переключали разрешение на лету
+      if (state.screenStream) {
+        state.screenStream.getTracks().forEach(t => t.stop());
+      }
+
+      state.screenStream = displayStream;
+      state.screenPresetLabel = preset.label;
+      const screenVideoTrack = displayStream.getVideoTracks()[0];
+      if ('contentHint' in screenVideoTrack) screenVideoTrack.contentHint = 'motion';
+
+      screenVideoTrack.onended = () => {
+        stopScreenShare();
+      };
+
+      const badge = document.getElementById('streamQualityBadge');
+      badge.textContent = `🖥 Экран: ${preset.label}`;
+      badge.classList.add('on');
+      document.getElementById('btnScreenShareCall').classList.add('active-stream');
+
+      // Если звонок уже идёт — подменяем видеодорожку без разрыва соединения
+      if (state.pc && state.callPeerId) {
+        document.getElementById('localVideo').srcObject = displayStream;
+        document.getElementById('callStatusText').textContent = `Демонстрация экрана (${preset.label})`;
+
+        const videoSender = state.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (videoSender) {
+          await videoSender.replaceTrack(screenVideoTrack);
+        } else {
+          state.pc.addTrack(screenVideoTrack, displayStream);
+        }
+        await applyBitrateToVideoSender(state.pc, preset.maxBitrate);
+
+        // Отправляем обновлённый offer (renegotiation)
+        const offer = await state.pc.createOffer();
+        await state.pc.setLocalDescription(offer);
+        state.ws.send(JSON.stringify({
+          type: 'call:offer',
+          targetUserId: state.callPeerId,
+          sdp: offer,
+          video: true,
+          streamLabel: preset.label
+        }));
+        return;
+      }
+
+      // Если звонок ещё не был начат — запускаем звонок с голосом + экраном
+      let micStream = null;
+      try {
+        micStream = await getSafeMediaStream(true, false);
+      } catch (_) {}
+
+      const combinedStream = new MediaStream([
+        screenVideoTrack,
+        ...(micStream ? micStream.getAudioTracks() : []),
+        ...displayStream.getAudioTracks()
+      ]);
+
+      state.localStream = combinedStream;
+      state.isVideoCall = true;
+      document.getElementById('callPeerName').textContent = chat.peer.displayName;
+      document.getElementById('callStatusText').textContent = `Демонстрация экрана (${preset.label})...`;
+      document.getElementById('btnAcceptCall').style.display = 'none';
+      document.getElementById('callOverlay').classList.add('open');
+      document.getElementById('localVideo').srcObject = displayStream;
+
+      const pc = await createPeerConnection(targetUserId);
+      await applyBitrateToVideoSender(pc, preset.maxBitrate);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      state.ws.send(JSON.stringify({
+        type: 'call:offer',
+        targetUserId,
+        sdp: offer,
+        video: true,
+        streamLabel: preset.label
+      }));
+    }
+
+    async function stopScreenShare() {
+      if (state.screenStream) {
+        state.screenStream.getTracks().forEach(t => t.stop());
+        state.screenStream = null;
+      }
+      state.screenPresetLabel = '';
+      document.getElementById('streamQualityBadge').classList.remove('on');
+      document.getElementById('btnScreenShareCall').classList.remove('active-stream');
+
+      if (state.pc && state.callPeerId) {
+        document.getElementById('callStatusText').textContent = 'Разговор идёт';
+        const camTrack = state.localStream?.getVideoTracks().find(t => t.readyState === 'live');
+        const videoSender = state.pc.getSenders().find(s => s.track && s.track.kind === 'video');
+        if (videoSender) {
+          await videoSender.replaceTrack(camTrack || null).catch(() => {});
+        }
+        document.getElementById('localVideo').srcObject = camTrack ? state.localStream : null;
+      }
+    }
+
     /* ================= БЕЗОПАСНЫЙ ЗАХВАТ МИКРОФОНА И КАМЕРЫ ================= */
     function explainMediaError(err) {
       if (!window.isSecureContext) {
@@ -2155,13 +2348,13 @@
       }
       const name = err?.name || '';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        return 'Доступ к микрофону запрещён в браузере. Нажмите на значок замка/настроек слева от адресной строки и разрешите «Микрофон».';
+        return 'Доступ к микрофону запрещён в браузере. Нажмите на значок замка слева от адресной строки и разрешите «Микрофон».';
       }
       if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        return 'Микрофон или камера не найдены. Проверьте, подключена ли гарнитура/микрофон в системе.';
+        return 'Микрофон или камера не найдены. Проверьте подключение гарнитуры в системе.';
       }
       if (name === 'NotReadableError' || name === 'TrackStartError') {
-        return 'Микрофон занят другой программой (Discord, OBS, Zoom). Закройте её или выберите другой микрофон в Настройках → Звук и камера.';
+        return 'Микрофон занят другой программой (Discord, OBS, Zoom). Выберите другой микрофон в Настройках → Звук и камера.';
       }
       return `Ошибка аудио/видео (${name || err.message}). Проверьте разрешения микрофона в браузере.`;
     }
@@ -2176,7 +2369,6 @@
       try {
         return await navigator.mediaDevices.getUserMedia({ audio: audioConstraint, video: videoConstraint });
       } catch (err) {
-        // Если просили видео, но у друга нет веб-камеры — автоматически переключаемся на только микрофон
         if (needVideo && needAudio) {
           return await navigator.mediaDevices.getUserMedia({ audio: audioConstraint, video: false });
         }
@@ -2330,7 +2522,7 @@
       items.forEach(item => {
         const btn = document.createElement('button');
         btn.className = `liquid-menu-item ${item.danger ? 'danger' : ''}`;
-        btn.innerHTML = `<span>${item.icon || ''}</span><span>${item.label}</span>`;
+        btn.innerHTML = `<span>${item.icon ? item.icon + ' ' : ''}${item.label}</span>${item.badge ? `<span class="quality-pill">${item.badge}</span>` : ''}`;
         btn.onclick = () => { hideLiquidMenu(); item.action(); };
         menu.appendChild(btn);
       });
@@ -2388,12 +2580,16 @@
       showLiquidMenu(e, [
         { icon: '📞', label: 'Аудиозвонок', action: () => startCall(false) },
         { icon: '📹', label: 'Видеозвонок', action: () => startCall(true) },
+        { icon: '🖥', label: 'Экран 1080p • 60 FPS', action: () => startScreenShare('1080p60') },
+        { icon: '🖥', label: 'Экран 1440p • 60 FPS', action: () => startScreenShare('1440p60') },
+        { icon: '🖥', label: 'Экран 2K • 60 FPS', action: () => startScreenShare('2k60') },
+        { icon: '🖥', label: 'Экран 4K • 60 FPS', action: () => startScreenShare('4k60') },
         { icon: '🎥', label: 'Записать кружок', action: openCircleRecorder },
         { icon: '🎨', label: 'Настройки чатов', action: () => openSettings('chats') }
       ]);
     }
 
-    /* ================= WEBRTC ЗВОНКИ (С ЗАЩИТОЙ ОТ ОШИБОК МИКРОФОНА) ================= */
+    /* ================= WEBRTC ЗВОНКИ ================= */
     async function createPeerConnection(targetUserId) {
       const { iceServers } = await api('/api/ice-servers');
       const pc = new RTCPeerConnection({ iceServers });
@@ -2435,7 +2631,14 @@
       state.callPeerId = msg.fromUserId;
       state.isVideoCall = Boolean(msg.video);
       document.getElementById('callPeerName').textContent = msg.fromName || 'Входящий звонок';
-      document.getElementById('callStatusText').textContent = msg.video ? 'Входящий видеозвонок' : 'Входящий аудиозвонок';
+      document.getElementById('callStatusText').textContent = msg.streamLabel
+        ? `Входящая трансляция экрана (${msg.streamLabel})`
+        : (msg.video ? 'Входящий видеозвонок' : 'Входящий аудиозвонок');
+      if (msg.streamLabel) {
+        const badge = document.getElementById('streamQualityBadge');
+        badge.textContent = `🖥 Экран собеседника: ${msg.streamLabel}`;
+        badge.classList.add('on');
+      }
       document.getElementById('btnAcceptCall').style.display = 'inline-flex';
       document.getElementById('callOverlay').classList.add('open');
       startRingtone();
@@ -2447,7 +2650,7 @@
       if (!offerMsg) return;
 
       try {
-        state.localStream = await getSafeMediaStream(true, Boolean(offerMsg.video));
+        state.localStream = await getSafeMediaStream(true, Boolean(offerMsg.video) && !offerMsg.streamLabel);
       } catch (err) {
         alert(explainMediaError(err));
         hangupCall(true);
@@ -2471,9 +2674,12 @@
         state.ws.send(JSON.stringify({ type: 'call:hangup', targetUserId: state.callPeerId }));
       }
       if (state.pc) { state.pc.close(); state.pc = null; }
+      if (state.screenStream) { state.screenStream.getTracks().forEach(t => t.stop()); state.screenStream = null; }
       if (state.localStream) { state.localStream.getTracks().forEach(t => t.stop()); state.localStream = null; }
       state.callPeerId = null;
       state.incomingOffer = null;
+      document.getElementById('streamQualityBadge').classList.remove('on');
+      document.getElementById('btnScreenShareCall').classList.remove('active-stream');
       document.getElementById('callOverlay').classList.remove('open');
     }
 
